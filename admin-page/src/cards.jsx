@@ -30,8 +30,8 @@ export const CARDS = [
     editorial: true,
     num: '02',
     options: [
-      { label: 'New blog', note: 'Write and publish a new blog.' },
-      { label: 'Edit a blog', note: 'Change a blog or finish a draft.' },
+      { label: 'New blog', note: 'Write and publish a new blog.', ready: true },
+      { label: 'Edit a blog', note: 'Change a blog or finish a draft.', ready: true },
     ],
     icon: (
       <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

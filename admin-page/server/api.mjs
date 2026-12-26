@@ -1,7 +1,9 @@
 // Everything the admin page may ask the server for. The browser never talks to a database itself: each request is
 // checked here first, and the person's role is looked up again every time, so removing someone works at once.
 import { createHmac, timingSafeEqual } from 'node:crypto'
+import { createBlogs } from './blogs.mjs'
 
+const ADMINS = ['admin']
 const COOKIE = 'studio_session'
 const HOURS = 12
 const MAX_BODY = 8_000_000
@@ -89,27 +91,29 @@ export function createApi({ members, studio, verifyGoogle, googleClientId, secre
       [pick(body, fields), ...params]
     )
 
-  // 'METHOD /path' -> who may use it, and what it does. A trailing /* passes the last part of the address as `id`.
+  const blogs = createBlogs(studio, Refusal)
+
+  // 'METHOD /path' -> which roles may use it, and what it does (`true`: it answers with a file, not JSON). A trailing /* passes the last part of the address as `id`.
   const routes = {
-    'GET /questions': ['admin', async () => (await studio.query(`select ${QUESTION} from questions order by created_at, id`)).rows],
-    'POST /questions': ['admin', async ({ body }) => {
+    'GET /questions': [ADMINS, async () => (await studio.query(`select ${QUESTION} from questions order by created_at, id`)).rows],
+    'POST /questions': [ADMINS, async ({ body }) => {
       if (!Array.isArray(body) || !body.length) throw new Refusal(400, 'There are no questions to add.')
       return (await insert('questions', QUESTION_FIELDS, body, QUESTION)).rows
     }],
-    'PATCH /questions/*': ['admin', async ({ body, id }) =>
+    'PATCH /questions/*': [ADMINS, async ({ body, id }) =>
       one(await update('questions', QUESTION_FIELDS, body, 't.id = $2', [id], QUESTION_FIELDS.reduce((s, f) => `${s}, t.${f}`, 'id')))],
-    'DELETE /questions/*': ['admin', async ({ id }) => one(await studio.query('delete from questions where id = $1 returning id', [id]))],
+    'DELETE /questions/*': [ADMINS, async ({ id }) => one(await studio.query('delete from questions where id = $1 returning id', [id]))],
 
-    'GET /quizzes': ['admin', async () => (await studio.query(`select ${QUIZ} from quizzes q order by q.updated_at desc`)).rows],
-    'POST /quizzes': ['admin', async ({ body }) => one(await insert('quizzes', QUIZ_FIELDS, [body], QUIZ))],
+    'GET /quizzes': [ADMINS, async () => (await studio.query(`select ${QUIZ} from quizzes q order by q.updated_at desc`)).rows],
+    'POST /quizzes': [ADMINS, async ({ body }) => one(await insert('quizzes', QUIZ_FIELDS, [body], QUIZ))],
     // `version` is the updated_at the admin last saw, so two people cannot silently overwrite each other.
-    'PATCH /quizzes/*': ['admin', async ({ body, id, query }) =>
+    'PATCH /quizzes/*': [ADMINS, async ({ body, id, query }) =>
       one(await update('quizzes', QUIZ_FIELDS, body, 't.id = $2 and t.updated_at = $3::timestamptz', [id, query.get('version')],
         QUIZ_FIELDS.reduce((s, f) => `${s}, t.${f}`, 'id') + `, to_json(t.updated_at) #>> '{}' as updated_at`))],
-    'DELETE /quizzes/*': ['admin', async ({ id, query }) =>
+    'DELETE /quizzes/*': [ADMINS, async ({ id, query }) =>
       one(await studio.query('delete from quizzes where id = $1 and updated_at = $2::timestamptz returning id', [id, query.get('version')]))],
 
-    'GET /members': ['admin', async () => {
+    'GET /members': [ADMINS, async () => {
       const [people, editors] = await Promise.all([
         members.query(`select id, first_name, last_name, email, reg_no, domain, role, is_active, deleted_at, ${time('created_at')} from users order by first_name, last_name, id`),
         studio.query('select email from studio_editors'),
@@ -129,7 +133,7 @@ export function createApi({ members, studio, verifyGoogle, googleClientId, secre
         }
       })
     }],
-    'PUT /members/*': ['admin', async ({ body, id, person }) => {
+    'PUT /members/*': [ADMINS, async ({ body, id, person }) => {
       if (!['member', 'editorial'].includes(body?.role)) throw new Refusal(400, 'Choose Member or Editorial.')
       if (!/^\d{1,9}$/.test(id)) throw new Refusal(404, 'This member was not found.')
       const { rows: [user] } = await members.query('select lower(email) as email, role, is_active, deleted_at from users where id = $1', [id])
@@ -142,6 +146,7 @@ export function createApi({ members, studio, verifyGoogle, googleClientId, secre
       }
       return { role: body.role }
     }],
+    ...blogs.routes,
   }
 
   async function logIn(body) {
@@ -164,6 +169,10 @@ export function createApi({ members, studio, verifyGoogle, googleClientId, secre
 
   async function answer({ method, url, headers, body: text }) {
     const { pathname, searchParams } = new URL(url, 'http://studio')
+    if (pathname.startsWith('/journal-live/')) {
+      if (method !== 'GET') throw new Refusal(404, 'Not found.')
+      return blogs.publicAnswer(pathname)
+    }
     const path = pathname.replace(/^\/api/, '')
     let body
     if (method !== 'GET') {
@@ -185,8 +194,9 @@ export function createApi({ members, studio, verifyGoogle, googleClientId, secre
     const route = routes[`${method} ${base}${id ? '/*' : ''}`]
     if (!person) throw new Refusal(401, 'Your login has ended or lost access. Log out and in again.')
     if (!route) throw new Refusal(404, 'Not found.')
-    if (person.role !== route[0]) throw new Refusal(403, 'Your role does not allow this.')
-    return { status: 200, body: await route[1]({ body, id, query: searchParams, person }) }
+    if (!route[0].includes(person.role)) throw new Refusal(403, 'Your role does not allow this.')
+    const result = await route[1]({ body, id, query: searchParams, person })
+    return route[2] ? result : { status: 200, body: result }
   }
 
   // Answers one request given as plain values, and never throws.
@@ -215,10 +225,12 @@ export function createApi({ members, studio, verifyGoogle, googleClientId, secre
     if (size > MAX_BODY) reply = { status: 413, body: { error: 'This is too large to save at once.' } }
     else reply = await handle({ method: req.method, url: req.originalUrl ?? req.url, headers: req.headers, body: Buffer.concat(chunks).toString() })
     res.statusCode = reply.status
-    res.setHeader('content-type', 'application/json')
-    res.setHeader('cache-control', 'no-store')
+    res.setHeader('content-type', reply.type ?? 'application/json')
+    res.setHeader('x-content-type-options', 'nosniff')
+    // Only the public Journal files and pictures may be kept by browsers.
+    res.setHeader('cache-control', reply.keep ? `${reply.type && !req.url.startsWith('/journal-live') ? 'private' : 'public'}, max-age=${reply.keep}` : 'no-store')
     if (reply.cookie) res.setHeader('set-cookie', reply.cookie)
-    res.end(JSON.stringify(reply.body))
+    res.end(reply.bytes ?? JSON.stringify(reply.body))
   }
 
   return { handle, middleware }

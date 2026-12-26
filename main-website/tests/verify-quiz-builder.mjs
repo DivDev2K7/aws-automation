@@ -292,6 +292,7 @@ const checks = {
     await field(page, 'Compute').check()
     await page.getByTestId('to-cards').click()
     await choose(page, 'Unproctored')
+    await page.getByRole('button', { name: 'Swap question 1', exact: true }).waitFor()
     assert.deepEqual(await texts(page), before)
     await page.getByRole('button', { name: 'Swap question 1', exact: true }).click()
     assert.match(await page.getByTestId('quiz-message').innerText(), /^No other easy/)

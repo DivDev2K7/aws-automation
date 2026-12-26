@@ -128,3 +128,34 @@ create trigger touch_updated_at
   before update on public.questions
   for each row
   execute function public.touch_updated_at();
+
+-- Blogs for the SBG Journal. `draft` is what people are working on; `live` is the copy the website shows, so saving a
+-- draft never changes the website. A row with the slug of a story built into the website replaces it while live.
+create table if not exists public.blogs (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique check (slug ~ '^[a-z0-9-]{1,80}$'),
+  draft jsonb not null check (jsonb_typeof(draft) = 'object'),
+  live jsonb check (jsonb_typeof(live) = 'object'),
+  published_on date,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  updated_by text not null,
+  check (live is null or published_on is not null)
+);
+
+create or replace trigger touch_updated_at
+  before update on public.blogs
+  for each row
+  execute function public.touch_updated_at();
+
+-- Pictures uploaded for blogs, already shrunk by the browser: a full size and a small one.
+create table if not exists public.blog_media (
+  id uuid primary key default gen_random_uuid(),
+  type text not null check (type in ('image/webp', 'image/jpeg')),
+  data bytea not null check (octet_length(data) between 1 and 2000000),
+  small bytea not null check (octet_length(small) between 1 and 600000),
+  width integer not null check (width between 1 and 4000),
+  height integer not null check (height between 1 and 4000),
+  added_by text not null,
+  created_at timestamptz not null default now()
+);

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { api } from './api'
+import BlogStudio, { newBlog } from './blog/BlogStudio'
 import CardStage from './CardStage'
 import Dashboard from './Dashboard'
 import Login from './Login'
@@ -21,14 +22,19 @@ const sendLogout = () => api('POST', '/logout', {}, AbortSignal.timeout(2500))
 function Workspace({ admin, onLogout }) {
   const [view, setView] = useState('home')
   const cameFrom = useRef(null)
-  // Kept here so going back to the cards does not lose a half-made quiz.
+  // Kept here so going back to the cards does not lose a half-made quiz or blog.
   const [quizDraft, setQuizDraft] = useState(NEW_QUIZ)
+  const [blogDraft, setBlogDraft] = useState(() => newBlog(admin.name))
+  const [blogTab, setBlogTab] = useState('write')
   const goHome = (from) => {
     cameFrom.current = from
     setView('home')
   }
   if (view === 'quiz') {
     return <QuizBuilder admin={admin} draft={quizDraft} setDraft={setQuizDraft} onBack={() => setView('cards')} onLogout={onLogout} />
+  }
+  if (view === 'blog') {
+    return <BlogStudio admin={admin} start={blogTab} draft={blogDraft} setDraft={setBlogDraft} onBack={() => setView('cards')} onLogout={onLogout} />
   }
   if (view === 'members') return <Members admin={admin} onBack={() => goHome('members')} onLogout={onLogout} />
   if (view === 'cards') {
@@ -37,7 +43,14 @@ function Workspace({ admin, onLogout }) {
         admin={admin}
         onLogout={onLogout}
         onExit={() => goHome('cards')}
-        onChoose={(option) => {
+        onChoose={(option, card) => {
+          if (card === 'upload-blog') {
+            // "New blog" starts afresh, unless there is unsaved writing to come back to.
+            if (option === 'New blog') setBlogDraft((d) => (d.dirty ? d : newBlog(admin.name)))
+            setBlogTab(option === 'New blog' ? 'write' : 'all')
+            setView('blog')
+            return
+          }
           setQuizDraft((draft) => chooseType(draft, option.toLowerCase()))
           setView('quiz')
         }}

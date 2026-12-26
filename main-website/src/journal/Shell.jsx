@@ -19,6 +19,6 @@ export function Header({onSearch,tone='dark'}){
   </Dialog.Root>
  </header>
 }
-export const Footer=()=><footer className="jr-footer"><p><b>SBG Journal</b> is a preview. Its stories, bylines and interview are sample writing made to test the format.</p><p><a href="/">AWS Student Builder Group · VIT Vellore</a></p></footer>
+export const Footer=()=><footer className="jr-footer"><p><b>SBG Journal</b> is a preview. The stories, bylines and interview it opened with are sample writing made to test the format.</p><p><a href="/">AWS Student Builder Group · VIT Vellore</a></p></footer>
 export const Loading=({label='Loading'})=><main className="jr-state" aria-busy="true"><p role="status">{label}…</p></main>
 export const Problem=({missing,what='page',retry})=><main className="jr-state"><h1>{missing?'This '+what+' isn’t here.':'That didn’t load.'}</h1><p>{missing?'It may have moved, or the address may have a typo in it.':'Check your connection, then try again.'}</p><p>{!missing&&retry&&<Button plain onClick={retry}>Try again</Button>}<Button quiet={!missing} to="/journal">Go to SBG Journal</Button></p></main>

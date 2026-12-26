@@ -8,7 +8,7 @@ const int=(v,min,max,other)=>Number.isInteger(v)&&v>=min&&v<=max?v:other
 export const isSlug=v=>typeof v==='string'&&/^[a-z0-9-]{1,160}$/.test(v)
 const colour=v=>typeof v==='string'&&/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(v)?v:undefined
 const isDate=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)&&!isNaN(new Date(v+'T00:00:00'))
-const file=v=>typeof v==='string'&&/^\/journal-data\/media\/[\w-][\w.-]*$/.test(v)?v:undefined
+const file=v=>typeof v==='string'&&/^\/journal-(data|live)\/media\/[\w-][\w.-]*$/.test(v)?v:undefined
 const focus=v=>typeof v==='string'&&/^[a-z0-9.% -]{1,40}$/i.test(v)?v:undefined
 // Lookups by name must not find what every object inherits, such as "constructor".
 export const named=entries=>Object.assign(Object.create(null),Object.fromEntries(entries))
@@ -33,6 +33,12 @@ const blocks=v=>list(v).map(checkBlock).filter(Boolean)
 const issueHead=i=>({...i,number:str(i.number)&&Number.isFinite(+i.number)?+i.number:0,title:str(i.title),cover:str(i.cover),description:str(i.description),ink:colour(i.ink)||'#ffffff',colour:colour(i.colour)||'#1b1430',shade:colour(i.shade),spine:colour(i.spine),on:colour(i.on),pageCount:int(i.pageCount,0,9999,0)})
 const storyHead=s=>({...s,title:str(s.title),dek:str(s.dek),author:str(s.author)||'SBG Journal',date:isDate(s.date)?s.date:'',topic:str(s.topic),tags:list(s.tags).map(str).filter(Boolean),image:str(s.image)||undefined,minutes:int(s.minutes,1,999,1),print:obj(s.print)&&isSlug(s.print.issue)?{...s.print,page:int(s.print.page,0,9999,0)}:undefined})
 
+// Adds published blogs to the built-in index: changed stories stay where they are, new ones go in by date.
+export function withLive(own,live){
+ const all=list(live.stories).filter(obj),changed=new Map(all.map(s=>[s.slug,s])),stories=list(own.stories).map(s=>changed.has(s?.slug)?{...s,image:undefined,...changed.get(s.slug)}:s),known=new Set(stories.map(s=>s?.slug))
+ for(const s of all)if(!known.has(s.slug)){const at=stories.findIndex(o=>str(o?.date)<=str(s.date));stories.splice(at<0?stories.length:at,0,s)}
+ return {...own,stories,media:{...own.media,...obj(live.media)}}
+}
 export function checkIndex(raw){
  if(!obj(raw))throw bad('index')
  const seen=new Set(),keep=(what,ok)=>x=>{const good=obj(x)&&isSlug(x.slug)&&str(x.title)&&!seen.has(what+x.slug)&&ok(x);if(good)seen.add(what+x.slug);else skipped('a broken '+what+' in index.json: '+(str(x?.slug)||'no name'));return good}

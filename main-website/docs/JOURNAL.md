@@ -43,6 +43,8 @@ These were read as search summaries for direction. No layout was copied.
 
 `public/journal-data/` holds everything the reader sees. `src/journal/api.js` is the only file that fetches it, so a CMS needs to return the same shapes there and nothing else changes.
 
+Blogs published in AWS SBG Studio (`admin-page/`) arrive this way. `api.js` also reads `/journal-live/index.json`, waits at most 2.5 seconds, and adds those blogs to the built-in ones by date; a blog with the name of a built-in story replaces it. If the Studio cannot be reached, the built-in stories show alone. On a laptop `vite.config.js` passes `/journal-live/` to port 4209 (change it with `STUDIO_URL`). **When hosted, add a rewrite from `/journal-live/:path*` to the Studio's address in `vercel.json`**; it is not there yet because the Studio has no address.
+
 - `index.json`: `current` issue, `featured` story, `topics`, the `media` library, and summaries of all issues and stories.
 - `issues/<slug>.json`: issue details and `pages[]`. A page is `{id, layout, tone, story?, blocks[]}`.
 - `stories/<slug>.json`: one article with `body[]` blocks (`text`, `heading`, `quote`, `list`, `code`, `image`, `qa`, `note`).
@@ -57,7 +59,7 @@ Text is never treated as HTML. Only `` `code` ``, `*emphasis*` and `[words](http
 
 ## Safety
 
-- `check.js` checks every content file before it is shown. A broken issue or story is left out of the lists, a broken page is replaced by a short notice so page numbers stay true, and the browser console says what was skipped. Colours must be hex values and pictures must be in `/journal-data/media/`.
+- `check.js` checks every content file before it is shown. A broken issue or story is left out of the lists, a broken page is replaced by a short notice so page numbers stay true, and the browser console says what was skipped. Colours must be hex values and pictures must be in `/journal-data/media/` or `/journal-live/media/`.
 - A screen that crashes shows a message under the normal header, and going to any other page starts afresh. A request that takes longer than 15 seconds counts as failed and offers "Try again".
 - `vercel.json` sends security headers for Journal addresses only. Scripts, fonts, pictures and data may come only from this site, and no other site can show the Journal in a frame. Adding an outside service (analytics, embeds, a CMS) means adding its address there first. `npm run preview` sends the same headers; `npm run dev` does not.
 - Everything in `public/` is readable by anyone as soon as it is published. Keep drafts and internal notes out of it.

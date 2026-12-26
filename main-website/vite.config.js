@@ -23,7 +23,13 @@ const journalRoutes=server=>{server.middlewares.use((req,res,next)=>{if(/^\/jour
 const journalHeaders=JSON.parse(readFileSync(new URL('./vercel.json',import.meta.url))).headers.find(h=>h.source==='/journal/:path*').headers
 const journalPreview=server=>{server.middlewares.use((req,res,next)=>{if(/^\/journal([/?]|\.html|$)/.test(req.url))journalHeaders.forEach(h=>res.setHeader(h.key,h.value));next()});journalRoutes(server)}
 
+// Blogs published from AWS SBG Studio (admin-page/) come through this address. When hosted, vercel.json needs a rewrite
+// from /journal-live/:path* to the Studio's address. Without it the Journal shows its built-in stories.
+const proxy={'/journal-live':process.env.STUDIO_URL||'http://127.0.0.1:4209'}
+
 export default defineConfig({
+ server:{proxy},
+ preview:{proxy},
  plugins:[{name:'journal-routes',configureServer:journalRoutes,configurePreviewServer:journalPreview}],
  esbuild:{jsx:'automatic'},
  build:{

@@ -614,7 +614,7 @@ export default function CardStage({ admin, onLogout, onExit, onChoose }) {
                               type="button"
                               className="studio-btn studio-btn-primary card-open-back"
                               tabIndex={backVisible ? 0 : -1}
-                              onClick={() => onChoose(chosen.label)}
+                              onClick={() => onChoose(chosen.label, card.id)}
                               data-testid="card-continue"
                             >
                               Continue

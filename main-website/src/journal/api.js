@@ -1,13 +1,13 @@
 import {useCallback,useEffect,useState} from 'react'
-import {checkIndex,checkIssue,checkStory,isSlug,named} from './check'
+import {checkIndex,checkIssue,checkStory,isSlug,named,withLive} from './check'
 
 // The only file that knows where Journal content comes from. Today it reads static JSON from
 // /journal-data; a CMS can replace `read` as long as it returns the same shapes (docs/JOURNAL.md).
 const cache=new Map(),waiting=new Map()
 const PATIENCE=15000 // a request that has not finished by then counts as failed, so "Try again" can appear
-async function read(path){
- const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),PATIENCE)
- try{return await take(await fetch('/journal-data/'+path,{signal:stop.signal}))}finally{clearTimeout(timer)}
+async function read(path,from='/journal-data/',patience=PATIENCE){
+ const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),patience)
+ try{return await take(await fetch(from+path,{signal:stop.signal}))}finally{clearTimeout(timer)}
 }
 async function take(r){
  // A static host may answer an unknown address with an HTML page instead of a 404.
@@ -22,8 +22,14 @@ function once(key,load){
 }
 // A name that could not belong to a file is never asked for.
 const fetchNamed=async(folder,slug)=>{if(!isSlug(slug))throw Object.assign(Error('Not found'),{missing:true});return read(folder+'/'+slug+'.json')}
-export const getIndex=()=>once('index',async()=>checkIndex(await read('index.json')))
-export const getStory=slug=>once('story:'+slug,async()=>checkStory(await fetchNamed('stories',slug),slug))
+// Blogs published from AWS SBG Studio arrive beside the built-in files. A blog with the name of a built-in story
+// replaces it. If the Studio cannot be reached soon, the Journal opens with its built-in stories alone.
+const LIVE='/journal-live/',getLive=()=>once('live',()=>read('index.json',LIVE,2500).then(l=>Array.isArray(l?.stories)?l:null).catch(()=>null))
+export const getIndex=()=>once('index',async()=>{const [own,live]=await Promise.all([read('index.json'),getLive()]);return checkIndex(live?withLive(own,live):own)})
+export const getStory=slug=>once('story:'+slug,async()=>{
+ const live=await getLive(),found=live?.stories.some(s=>s?.slug===slug)&&isSlug(slug)
+ return checkStory(found?await read('stories/'+slug+'.json',LIVE):await fetchNamed('stories',slug),slug)
+})
 // An issue arrives with the stories its pages refer to, so print excerpts always come from the article itself.
 // A story that fails to load only costs its own excerpt, never the whole issue.
 export const getIssue=slug=>once('issue:'+slug,async()=>{

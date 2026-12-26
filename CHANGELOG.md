@@ -4,6 +4,7 @@ This log describes the current prototype and historical development milestones. 
 
 ## Unreleased
 
+- Added the blog editor: admins and editorial members can write a blog with pictures, save drafts, publish, take it off, and edit the Journal's built-in stories (or go back to the original). Published blogs appear in the Journal without a new build. Run `admin-page/server/schema.sql` on the Studio database to add `blogs` and `blog_media`. Checks: `npm test` in `admin-page/` and `main-website/tests/verify-blog-editor.mjs`.
 - Replaced Supabase with Neon and email passwords with Google login. A small server (`admin-page/server/`) now checks every request; the browser no longer talks to a database. Admins come from the club's `users` table, which is only read. Added the editorial role (blog only) and a Members screen. See `MarkDown Files/admin_change_process.md` for the new settings.
 - Added a question bank (typed in or imported from CSV), saved quiz drafts and publishing. Run `admin-page/supabase/schema.sql` again in Supabase to add the `questions` and `quizzes` tables; only admins can read them. `npm run demo` in `admin-page/` tries it all without Supabase.
 - Added a quiz generator to the admin page: pick topics, difficulty counts and a time limit, then review, swap or regenerate the questions. Checks: `npm test` in `admin-page/` and `main-website/tests/verify-quiz-builder.mjs`.

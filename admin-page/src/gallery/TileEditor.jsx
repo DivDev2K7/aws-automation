@@ -15,11 +15,11 @@ export function Picture({ piece, label }) {
   return <canvas ref={canvas} className="tile-picture" width={W} height={H} role="img" aria-label={label} />
 }
 
-function Colour({ label, value, onChange }) {
+export function Colour({ label, value, onChange, colours = COLOURS }) {
   return (
     <div className="tile-colours" role="group" aria-label={label}>
       <span>{label}</span>
-      {COLOURS.map(([name, hex]) => (
+      {colours.map(([name, hex]) => (
         <button key={hex} type="button" aria-label={name} aria-pressed={value === hex} style={{ background: hex }} onClick={() => onChange(hex)} />
       ))}
       <input type="color" aria-label={`${label}, any other`} value={value} onChange={(e) => onChange(e.target.value)} />

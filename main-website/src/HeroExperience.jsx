@@ -2,13 +2,14 @@ import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
 import gsap from 'gsap'
 import {ScrollTrigger} from 'gsap/ScrollTrigger'
 import EventGenome from './EventGenome'
+import {useEvents} from './events/events-live'
 // Share of the hero exit spent shrinking the emblem away into the aurora.
 // About only starts fading in after that, so the two never overlap.
 const EMBLEM_FLY_END=.6
 // Extra scroll at the end of the stage, in viewport heights, where the About identity screen holds
 // still while the board section wipes in over it. Keep in step with the stage heights in
 // about-manifesto.css and the board's overlap in board-showcase.css.
-import {ABOUT_START,ABOUT_LENGTH,DOMAINS_SPAN,EVENTS_AT,EVENTS_IN,EVENTS_SPAN,EVENT_TURNS,BOARD_PRELUDE,BOARD_HOLD,AFTER_HERO,aboutProgress,aboutDistance,pillarCenter} from './about-timing'
+import {ABOUT_START,ABOUT_LENGTH,DOMAINS_SPAN,EVENTS_AT,EVENTS_IN,BOARD_PRELUDE,BOARD_HOLD,eventsTiming,aboutProgress,aboutDistance,pillarCenter} from './about-timing'
 // The board prelude wipes in over Events with the same curve and share of its timeline as in AboutManifesto.
 const wipeEase=gsap.parseEase('power2.inOut'),PRELUDE_WIPE=.36
 import AboutManifesto from './AboutManifesto'
@@ -34,6 +35,7 @@ function Magnetic({children,href,onClick,extra=''}){return <a className={'hero-m
 // animations wait (paused in CSS by .ax-wait) until the intro starts to clear.
 export default function HeroExperience({still,transition,live=true,Boundary}){
  const root=useRef(),stage=useRef(),frame=useRef(),title=useRef(),motion=useRef({scroll:0,hover:0}),pointer=useRef({tx:0,ty:0,clientX:0,clientY:0,active:false,over:false}),genome=useRef({index:0}),entrance=useRef(still?1:0),aboutApi=useRef(null),[menu,setMenu]=useState(false)
+ const events=useEvents(),turns=events.length,{span:EVENTS_SPAN,extra,after:AFTER_HERO}=eventsTiming(turns)
  const [layers,setLayers]=useState({hero:true,events:still})
  const [onScreen,setOnScreen]=useState(true)
  useEffect(()=>{
@@ -44,8 +46,8 @@ export default function HeroExperience({still,transition,live=true,Boundary}){
  // Scroll offsets inside the stage: the hero exit takes whatever the stage height leaves over.
  const marks=host=>{const pin=stage.current.querySelector('.experience-pin').offsetHeight,hero=Math.max(1,stage.current.offsetHeight-host.clientHeight-AFTER_HERO*pin);return {pin,hero,top:stage.current.offsetTop}}
  const aboutAt=(m,progress)=>m.top+m.hero+(aboutDistance(progress)-aboutDistance(ABOUT_START))*m.pin
- // `turns` is how many boards of the Events book are turned: 0 is the closed cover.
- const eventAt=(m,turns)=>m.top+m.hero+(EVENTS_AT+EVENTS_IN+EVENTS_SPAN*turns/EVENT_TURNS)*m.pin
+ // `turned` is how many boards of the Events book are turned: 0 is the closed cover.
+ const eventAt=(m,turned)=>m.top+m.hero+(EVENTS_AT+EVENTS_IN+EVENTS_SPAN*turned/turns)*m.pin
  const seek=index=>{const host=root.current.closest('.loader-shell');if(!host)return;host.scrollTo({top:eventAt(marks(host),index),behavior:'instant'})}
  const seekPillar=i=>{const host=root.current?.closest(".loader-shell");if(!host)return;host.scrollTo({top:aboutAt(marks(host),pillarCenter(i)),behavior:"smooth"})}
  const go=id=>e=>{e.preventDefault();setMenu(false);const host=root.current?.closest('.loader-shell');if(id==='events'&&!still&&host){focusEvents.current=true;host.scrollTo({top:eventAt(marks(host),0),behavior:'smooth'});return}if(id==='about'&&!still&&host){host.scrollTo({top:aboutAt(marks(host),.23),behavior:'smooth'});return}const el=root.current?.querySelector('#'+id);if(id==='board'&&!still&&host&&el){host.scrollTo({top:el.getBoundingClientRect().top-host.getBoundingClientRect().top+host.scrollTop+(BOARD_HOLD+.1)*host.clientHeight,behavior:'smooth'});return}el?.scrollIntoView({behavior:still?'instant':'smooth',block:'start'});if(id==='events'&&still)el?.focus({preventScroll:true})}
@@ -66,7 +68,7 @@ export default function HeroExperience({still,transition,live=true,Boundary}){
    const a=aboutProgress(aboutDistance(ABOUT_START)+Math.max(0,after)),d=clamp((after-ABOUT_LENGTH)/DOMAINS_SPAN),open=clamp((after-EVENTS_AT)/EVENTS_IN),b=clamp((after-EVENTS_AT-EVENTS_IN-EVENTS_SPAN)/BOARD_PRELUDE),wipe=wipeEase(clamp(b/PRELUDE_WIPE))
    const visibleHero=exit<.999,visibleEvents=open>.005&&wipe<.999
    if(visibleHero!==previousHero||visibleEvents!==previousEvents){previousHero=visibleHero;previousEvents=visibleEvents;setLayers({hero:visibleHero,events:visibleEvents})}
-   motion.current.scroll=exit;entrance.current=open;genome.current.index=clamp((after-EVENTS_AT-EVENTS_IN)/EVENTS_SPAN)*EVENT_TURNS
+   motion.current.scroll=exit;entrance.current=open;genome.current.index=clamp((after-EVENTS_AT-EVENTS_IN)/EVENTS_SPAN)*turns
    hero.style.setProperty('--journey',exit);title.current.style.setProperty('--journey',exit)
    gsap.set(chrome,{opacity:1-clamp(exit*1.7),y:-exit*25}); title.current.style.opacity=1-clamp((exit-.06)/.59)
    // About fades in behind the departing emblem; Events later covers it, until the prelude wipes back over Events.
@@ -81,8 +83,8 @@ export default function HeroExperience({still,transition,live=true,Boundary}){
   }
   const tween=gsap.to(clock,{p:1,ease:'none',onUpdate:render,scrollTrigger:{trigger:stage.current,scroller:host,start:'top top',end:'bottom bottom',scrub:.55,invalidateOnRefresh:true,onRefresh:()=>{measure();render()}}})
   render();return()=>{tween.scrollTrigger?.kill();tween.kill();hero.inert=false;scene.inert=false;about.inert=false;scene.style.clipPath='';scene.style.maskImage='';gsap.set([hero,scene,about],{clearProps:'visibility,opacity,transform,pointerEvents'})}
- },[still])
- useEffect(()=>{if(!transition){ScrollTrigger.refresh()}},[transition])
+ },[still,turns])
+ useEffect(()=>{if(!transition){ScrollTrigger.refresh()}},[transition,turns])
  useLayoutEffect(()=>{if(still)return;const host=root.current.closest('.loader-shell');const ctx=gsap.context(()=>{gsap.fromTo('.hero-chrome-reveal',{opacity:0,y:14},{opacity:1,y:0,duration:1.15,delay:.38,stagger:.09,ease:'power3.out'})},root);const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-visible');observer.unobserve(e.target)}}),{root:host,threshold:.13});root.current.querySelectorAll('.story-rise').forEach(el=>observer.observe(el));return()=>{observer.disconnect();ctx.revert()}},[still])
  // Cursor parallax. The eased position is written as --px / --py on the few layers that use it (never on
  // the whole frame), and the raw position is shared with the 3D emblem and the aurora.
@@ -98,7 +100,7 @@ export default function HeroExperience({still,transition,live=true,Boundary}){
  },[still])
  const overEmblem=over=>{pointer.current.over=over;motion.current.hover=over?1:pointer.current.active?.45:0}
  return <main ref={root} className="hero-experience" aria-label="AWS Student Builder Group landing page">
- <section ref={stage} className="hero-scroll-stage" id="home" style={{'--domains-extra':(DOMAINS_SPAN*100)+'svh'}}><div className="experience-pin">
+ <section ref={stage} className="hero-scroll-stage" id="home" style={{'--domains-extra':((DOMAINS_SPAN+extra)*100)+'svh'}}><div className="experience-pin">
  <div ref={frame} className={'loader-destination hero-frame ax-hero '+(live?'':'ax-wait ')+(transition?'destination-enter':'destination-ready')}>
   <div className="ax-aurora" aria-hidden="true"><Boundary fallback={<div className="ax-aurora-fallback"/>}><AuroraField active={layers.hero&&onScreen} still={still} pointer={pointer}/></Boundary></div>
   <div className="hero-header hero-chrome-reveal">
@@ -115,7 +117,7 @@ export default function HeroExperience({still,transition,live=true,Boundary}){
   <FeatureStrip/>
   <a className="ax-scroll hero-fade" href="#about" onClick={go('about')} aria-label="Scroll to About"><i/></a>
  </div>
- <EventGenome rendering={layers.events&&onScreen} still={still} progressRef={genome} onSeek={seek}/>
+ <EventGenome events={events} rendering={layers.events&&onScreen} still={still} progressRef={genome} onSeek={seek}/>
  <AboutManifesto still={still} api={aboutApi} onSeekPillar={seekPillar}/>
  </div></section>
  <BoardShowcase still={still} intro={BOARD_HOLD}/>

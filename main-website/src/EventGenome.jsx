@@ -1,9 +1,7 @@
 import React from 'react'
 import EventBook from './events/EventBook'
-import {events} from './events/events-data'
 import './event-genome.css'
 
-// Events is a board book of the six published events (see events/EventBook.jsx).
+// Events is a board book (see events/EventBook.jsx). Its events come from HeroExperience (events/events-live.js).
 // The earlier WebGL spiral of concept posters is still in events/EventWorld.jsx, unused.
-export {events}
-export default function EventGenome(props){return <EventBook {...props} events={events}/>}
+export default function EventGenome(props){return <EventBook {...props}/>}

@@ -2,6 +2,7 @@
 // checked here first, and the person's role is looked up again every time, so removing someone works at once.
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { createBlogs } from './blogs.mjs'
+import { createEvents } from './events.mjs'
 import { createGallery } from './gallery.mjs'
 
 const ADMINS = ['admin']
@@ -94,6 +95,7 @@ export function createApi({ members, studio, verifyGoogle, googleClientId, secre
 
   const blogs = createBlogs(studio, Refusal)
   const gallery = createGallery(studio, Refusal)
+  const events = createEvents(studio, Refusal)
 
   // 'METHOD /path' -> which roles may use it, and what it does (`true`: it answers with a file, not JSON). A trailing /* passes the last part of the address as `id`.
   const routes = {
@@ -150,6 +152,7 @@ export function createApi({ members, studio, verifyGoogle, googleClientId, secre
     }],
     ...blogs.routes,
     ...gallery.routes,
+    ...events.routes,
   }
 
   async function logIn(body) {
@@ -172,7 +175,7 @@ export function createApi({ members, studio, verifyGoogle, googleClientId, secre
 
   async function answer({ method, url, headers, body: text }) {
     const { pathname, searchParams } = new URL(url, 'http://studio')
-    const open = { '/journal-live/': blogs, '/gallery-live/': gallery }[/^\/[a-z-]+\//.exec(pathname)?.[0]]
+    const open = { '/journal-live/': blogs, '/gallery-live/': gallery, '/events-live/': events }[/^\/[a-z-]+\//.exec(pathname)?.[0]]
     if (open) {
       if (method !== 'GET') throw new Refusal(404, 'Not found.')
       return open.publicAnswer(pathname)

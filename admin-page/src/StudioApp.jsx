@@ -3,6 +3,7 @@ import { api } from './api'
 import BlogStudio, { newBlog } from './blog/BlogStudio'
 import CardStage from './CardStage'
 import Dashboard from './Dashboard'
+import EventStudio, { newEvent } from './events/EventStudio'
 import GalleryStudio from './gallery/GalleryStudio'
 import Login from './Login'
 import Members from './Members'
@@ -23,10 +24,12 @@ const sendLogout = () => api('POST', '/logout', {}, AbortSignal.timeout(2500))
 function Workspace({ admin, onLogout }) {
   const [view, setView] = useState('home')
   const cameFrom = useRef(null)
-  // Kept here so going back to the cards does not lose a half-made quiz or blog.
+  // Kept here so going back to the cards does not lose a half-made quiz, blog or event.
   const [quizDraft, setQuizDraft] = useState(NEW_QUIZ)
   const [blogDraft, setBlogDraft] = useState(() => newBlog(admin.name))
   const [blogTab, setBlogTab] = useState('write')
+  const [eventDraft, setEventDraft] = useState(() => newEvent(true))
+  const [eventTab, setEventTab] = useState('write')
   const [galleryTab, setGalleryTab] = useState('wall')
   const goHome = (from) => {
     cameFrom.current = from
@@ -39,6 +42,9 @@ function Workspace({ admin, onLogout }) {
     return <BlogStudio admin={admin} start={blogTab} draft={blogDraft} setDraft={setBlogDraft} onBack={() => setView('cards')} onLogout={onLogout} />
   }
   if (view === 'gallery') return <GalleryStudio admin={admin} start={galleryTab} onBack={() => setView('cards')} onLogout={onLogout} />
+  if (view === 'events') {
+    return <EventStudio admin={admin} start={eventTab} draft={eventDraft} setDraft={setEventDraft} onBack={() => setView('cards')} onLogout={onLogout} />
+  }
   if (view === 'members') return <Members admin={admin} onBack={() => goHome('members')} onLogout={onLogout} />
   if (view === 'cards') {
     return (
@@ -57,6 +63,13 @@ function Workspace({ admin, onLogout }) {
           if (card === 'gallery-updation') {
             setGalleryTab(option === 'Tiles' ? 'wall' : 'add')
             setView('gallery')
+            return
+          }
+          if (card === 'showcase-event') {
+            const add = option !== 'Edit an event'
+            if (add) setEventDraft((d) => (d.dirty ? d : newEvent(option === 'Online')))
+            setEventTab(add ? 'write' : 'all')
+            setView('events')
             return
           }
           setQuizDraft((draft) => chooseType(draft, option.toLowerCase()))

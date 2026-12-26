@@ -23,9 +23,9 @@ const journalRoutes=server=>{server.middlewares.use((req,res,next)=>{if(/^\/jour
 const journalHeaders=JSON.parse(readFileSync(new URL('./vercel.json',import.meta.url))).headers.find(h=>h.source==='/journal/:path*').headers
 const journalPreview=server=>{server.middlewares.use((req,res,next)=>{if(/^\/journal([/?]|\.html|$)/.test(req.url))journalHeaders.forEach(h=>res.setHeader(h.key,h.value));next()});journalRoutes(server)}
 
-// Blogs and gallery photos published from AWS SBG Studio (admin-page/) come through these addresses. When hosted, vercel.json needs a rewrite
-// from /journal-live/:path* and /gallery-live/:path* to the Studio's address. Without it the built-in content shows.
-const studio=process.env.STUDIO_URL||'http://127.0.0.1:4209',proxy={'/journal-live':studio,'/gallery-live':studio}
+// Blogs, gallery photos and events published from AWS SBG Studio (admin-page/) come through these addresses. When hosted, vercel.json needs a rewrite
+// from /journal-live/:path*, /gallery-live/:path* and /events-live/:path* to the Studio's address. Without it the built-in content shows.
+const studio=process.env.STUDIO_URL||'http://127.0.0.1:4209',proxy={'/journal-live':studio,'/gallery-live':studio,'/events-live':studio}
 
 export default defineConfig({
  server:{proxy},

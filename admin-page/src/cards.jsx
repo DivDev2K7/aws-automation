@@ -66,8 +66,9 @@ export const CARDS = [
     color: '#9de5c6',
     num: '04',
     options: [
-      { label: 'Online', note: 'Held on a call, such as Google Meet.' },
-      { label: 'Offline', note: 'Held at a venue.' },
+      { label: 'Online', note: 'Add an event held on a call, such as Google Meet.', ready: true },
+      { label: 'Offline', note: 'Add an event held at a venue.', ready: true },
+      { label: 'Edit an event', note: 'Change, reorder or remove events.', ready: true },
     ],
     icon: (
       <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

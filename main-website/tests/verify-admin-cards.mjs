@@ -16,7 +16,7 @@ const EXPECTED_OPTIONS = [
   ['Proctored', 'Unproctored', 'Interview'],
   ['New blog', 'Edit a blog'],
   ['Tiles', 'Photo upload'],
-  ['Online', 'Offline'],
+  ['Online', 'Offline', 'Edit an event'],
 ]
 
 function assert(cond, msg) {
@@ -326,7 +326,7 @@ try {
         await button.click()
         assert((await button.getAttribute('aria-pressed')) === 'true', `${name} should be selected`)
         assert((await back.locator('[aria-pressed=true]').count()) === 1, 'Only one option is selected at a time')
-        const ready = ['Proctored', 'Unproctored', 'New blog', 'Edit a blog', 'Tiles', 'Photo upload'].includes(name)
+        const ready = ['Proctored', 'Unproctored', 'New blog', 'Edit a blog', 'Tiles', 'Photo upload', 'Online', 'Offline', 'Edit an event'].includes(name)
         const tba = name === 'Interview'
         const note = await page.getByTestId('card-option-note').innerText()
         assert((note === 'TBA') === tba, `Wrong TBA note for ${name}`)

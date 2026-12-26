@@ -174,3 +174,16 @@ create table if not exists public.gallery_photos (
 -- What a tile was made from in the tile editor (text, drawing, positions) and its uncropped photo, so it can be edited again.
 alter table public.gallery_photos add column if not exists design jsonb check (jsonb_typeof(design) = 'object');
 alter table public.gallery_photos add column if not exists source bytea check (octet_length(source) between 1 and 2000000);
+
+-- The Events book, as one ordered list. No row means the website shows its built-in events. Posters are in blog_media.
+create table if not exists public.events_book (
+  id smallint primary key default 1 check (id = 1),
+  events jsonb not null check (jsonb_typeof(events) = 'array'),
+  updated_at timestamptz not null default now(),
+  updated_by text not null
+);
+
+create or replace trigger touch_updated_at
+  before update on public.events_book
+  for each row
+  execute function public.touch_updated_at();

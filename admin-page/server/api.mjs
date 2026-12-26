@@ -2,6 +2,7 @@
 // checked here first, and the person's role is looked up again every time, so removing someone works at once.
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { createBlogs } from './blogs.mjs'
+import { createGallery } from './gallery.mjs'
 
 const ADMINS = ['admin']
 const COOKIE = 'studio_session'
@@ -92,6 +93,7 @@ export function createApi({ members, studio, verifyGoogle, googleClientId, secre
     )
 
   const blogs = createBlogs(studio, Refusal)
+  const gallery = createGallery(studio, Refusal)
 
   // 'METHOD /path' -> which roles may use it, and what it does (`true`: it answers with a file, not JSON). A trailing /* passes the last part of the address as `id`.
   const routes = {
@@ -147,6 +149,7 @@ export function createApi({ members, studio, verifyGoogle, googleClientId, secre
       return { role: body.role }
     }],
     ...blogs.routes,
+    ...gallery.routes,
   }
 
   async function logIn(body) {
@@ -169,9 +172,10 @@ export function createApi({ members, studio, verifyGoogle, googleClientId, secre
 
   async function answer({ method, url, headers, body: text }) {
     const { pathname, searchParams } = new URL(url, 'http://studio')
-    if (pathname.startsWith('/journal-live/')) {
+    const open = { '/journal-live/': blogs, '/gallery-live/': gallery }[/^\/[a-z-]+\//.exec(pathname)?.[0]]
+    if (open) {
       if (method !== 'GET') throw new Refusal(404, 'Not found.')
-      return blogs.publicAnswer(pathname)
+      return open.publicAnswer(pathname)
     }
     const path = pathname.replace(/^\/api/, '')
     let body
@@ -227,8 +231,8 @@ export function createApi({ members, studio, verifyGoogle, googleClientId, secre
     res.statusCode = reply.status
     res.setHeader('content-type', reply.type ?? 'application/json')
     res.setHeader('x-content-type-options', 'nosniff')
-    // Only the public Journal files and pictures may be kept by browsers.
-    res.setHeader('cache-control', reply.keep ? `${reply.type && !req.url.startsWith('/journal-live') ? 'private' : 'public'}, max-age=${reply.keep}` : 'no-store')
+    // Only the public website files and pictures may be kept by browsers.
+    res.setHeader('cache-control', reply.keep ? `${req.url.startsWith('/api/') ? 'private' : 'public'}, max-age=${reply.keep}` : 'no-store')
     if (reply.cookie) res.setHeader('set-cookie', reply.cookie)
     res.end(reply.bytes ?? JSON.stringify(reply.body))
   }

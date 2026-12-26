@@ -1,10 +1,10 @@
 // Blogs: what the editor may do, and what the main website may read.
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { readPicture, sendPicture } from './pictures.mjs'
 import { findProblems, isUpload, readingMinutes, slugOf, tidyBlog } from '../src/blog/content.js'
 
 const SITE = new URL('../../main-website/public/', import.meta.url)
 const EDITORS = ['admin', 'editorial']
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const VERSION = `to_json(updated_at) #>> '{}' as version`
 
 // The topics, pictures and stories that are part of the website's own files.
@@ -88,26 +88,19 @@ export function createBlogs(studio, Refusal) {
   }
 
   async function addPicture({ body, person }) {
-    const bytes = [body?.data, body?.small].map((d) => Buffer.from(String(d ?? ''), 'base64'))
-    // Looks at the file itself, not at what it claims to be.
-    const kind = (b) =>
-      b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP' ? 'image/webp'
-        : b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff ? 'image/jpeg' : null
-    const type = kind(bytes[0])
-    if (!type || kind(bytes[1]) !== type) throw new Refusal(400, 'This picture could not be read. Try a JPG or PNG.')
+    const files = readPicture(body)
+    if (!files) throw new Refusal(400, 'This picture could not be read. Try a JPG or PNG.')
     const { rows } = await studio.query(
       `insert into blog_media (type, data, small, width, height, added_by)
        values ($1, decode($2, 'base64'), decode($3, 'base64'), $4, $5, $6) returning id`,
-      [type, ...bytes.map((b) => b.toString('base64')), body.width, body.height, person.email]
+      [...files, body.width, body.height, person.email]
     )
     return rows[0]
   }
 
   async function picture(id, small) {
-    if (UUID.test(id)) {
-      const { rows } = await studio.query(`select type, encode(${small ? 'small' : 'data'}, 'base64') as data from blog_media where id = $1`, [id])
-      if (rows[0]) return { status: 200, type: rows[0].type, bytes: Buffer.from(rows[0].data, 'base64'), keep: 31536000 }
-    }
+    const found = await sendPicture(studio, 'blog_media', id, small)
+    if (found) return found
     throw new Refusal(404, 'Not found.')
   }
 

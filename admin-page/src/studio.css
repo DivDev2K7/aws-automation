@@ -1032,6 +1032,98 @@ a.studio-btn {
   color: var(--accent);
 }
 
+.wall-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wall-grid.is-adding {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 20px;
+}
+
+.wall-grid + .quiz-actions {
+  margin-top: 24px;
+}
+
+.wall-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: inherit;
+  cursor: pointer;
+}
+
+.wall-tile:hover {
+  border-color: var(--accent);
+}
+
+.wall-tile:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.wall-tile img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+}
+
+.wall-tile span {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+
+.wall-tile em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.wall-chosen {
+  margin-top: 24px;
+}
+
+.is-adding .wall-chosen {
+  margin-top: 0;
+}
+
+.wall-chosen img {
+  display: block;
+  width: 100%;
+  margin-bottom: 14px;
+  border-radius: 4px;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+}
+
+.wall-slide {
+  display: block;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.wall-slide input {
+  display: block;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
 .login-lead {
   margin: 10px 0 20px;
   font-size: 14px;

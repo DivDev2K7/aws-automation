@@ -159,3 +159,14 @@ create table if not exists public.blog_media (
   added_by text not null,
   created_at timestamptz not null default now()
 );
+
+-- Photos for the 3D gallery wall. `spot` is the built-in photo this one replaces (0 is the first); empty means a new tile.
+create table if not exists public.gallery_photos (
+  id uuid primary key default gen_random_uuid(),
+  spot smallint unique check (spot >= 0),
+  type text not null check (type in ('image/webp', 'image/jpeg')),
+  data bytea not null check (octet_length(data) between 1 and 2000000),
+  small bytea not null check (octet_length(small) between 1 and 600000),
+  added_by text not null,
+  created_at timestamptz not null default now()
+);

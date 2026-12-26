@@ -1,12 +1,12 @@
 // Checks the blog editor and that published blogs reach the Journal, using the real server code on a local database.
-// Needs the admin page on port 4209 (`npm run demo` in admin-page/) and the built website (`npm run preview -- --port 4210`).
+// Needs the admin page on port 4209 (`npm run demo` in admin-page/) and the built website (`npm run preview -- --port 4208`).
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { createApi } from '../../admin-page/server/api.mjs'
 import { PRACTICE_LOGINS, createPracticeDb } from '../../admin-page/server/practice.mjs'
 
 const ADMIN = 'http://127.0.0.1:4209/studio-k7m4p9x2q8.html'
-const SITE = process.env.SITE_TEST_URL || 'http://127.0.0.1:4210'
+const SITE = process.env.SITE_TEST_URL || 'http://127.0.0.1:4208'
 const PHOTO = new URL('../public/journal-data/media/speaker.webp', import.meta.url)
 const { fileURLToPath } = await import('node:url')
 

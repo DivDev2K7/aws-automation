@@ -51,11 +51,11 @@ async function start(env) {
   return { middleware, close: () => Promise.all(pools.map((p) => p.end())) }
 }
 
-// Lets the Vite server answer /api and /journal-live itself, so there is one program and one address.
+// Lets the Vite server answer /api, /journal-live and /gallery-live itself, so there is one program and one address.
 export function studioServer(env) {
   const attach = async (server) => {
     const api = await start(env)
-    server.middlewares.use((req, res, next) => (/^\/(api|journal-live)\//.test(req.url) ? api.middleware(req, res) : next()))
+    server.middlewares.use((req, res, next) => (/^\/(api|journal-live|gallery-live)\//.test(req.url) ? api.middleware(req, res) : next()))
     server.httpServer?.on('close', () => api.close())
   }
   return { name: 'studio-server', configureServer: attach, configurePreviewServer: attach }

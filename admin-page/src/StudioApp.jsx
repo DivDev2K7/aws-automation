@@ -3,6 +3,7 @@ import { api } from './api'
 import BlogStudio, { newBlog } from './blog/BlogStudio'
 import CardStage from './CardStage'
 import Dashboard from './Dashboard'
+import GalleryStudio from './gallery/GalleryStudio'
 import Login from './Login'
 import Members from './Members'
 import QuizBuilder, { NEW_QUIZ, chooseType } from './quiz/QuizBuilder'
@@ -26,6 +27,7 @@ function Workspace({ admin, onLogout }) {
   const [quizDraft, setQuizDraft] = useState(NEW_QUIZ)
   const [blogDraft, setBlogDraft] = useState(() => newBlog(admin.name))
   const [blogTab, setBlogTab] = useState('write')
+  const [galleryTab, setGalleryTab] = useState('wall')
   const goHome = (from) => {
     cameFrom.current = from
     setView('home')
@@ -36,6 +38,7 @@ function Workspace({ admin, onLogout }) {
   if (view === 'blog') {
     return <BlogStudio admin={admin} start={blogTab} draft={blogDraft} setDraft={setBlogDraft} onBack={() => setView('cards')} onLogout={onLogout} />
   }
+  if (view === 'gallery') return <GalleryStudio admin={admin} start={galleryTab} onBack={() => setView('cards')} onLogout={onLogout} />
   if (view === 'members') return <Members admin={admin} onBack={() => goHome('members')} onLogout={onLogout} />
   if (view === 'cards') {
     return (
@@ -49,6 +52,11 @@ function Workspace({ admin, onLogout }) {
             if (option === 'New blog') setBlogDraft((d) => (d.dirty ? d : newBlog(admin.name)))
             setBlogTab(option === 'New blog' ? 'write' : 'all')
             setView('blog')
+            return
+          }
+          if (card === 'gallery-updation') {
+            setGalleryTab(option === 'Tiles' ? 'wall' : 'add')
+            setView('gallery')
             return
           }
           setQuizDraft((draft) => chooseType(draft, option.toLowerCase()))

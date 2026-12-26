@@ -3,15 +3,16 @@ import gsap from 'gsap'
 import {ScrollTrigger} from 'gsap/ScrollTrigger'
 import GalleryRotunda,{FALL,tileOf} from './GalleryRotunda'
 import {hasWebGL} from './webgl'
-import atlasUrl from './assets/gallery/atlas.webp'
+import {loadWall} from './gallery-live'
+import builtInAtlas from './assets/gallery/atlas.webp'
 import './gallery.css'
 gsap.registerPlugin(ScrollTrigger)
 
 // Event photos: one atlas for the wall (8 across, in file order) and a larger copy of each,
 // loaded only when a photo is opened. Regenerate both together if the set changes.
 const files=import.meta.glob('./assets/gallery/full/*.webp',{eager:true,import:'default',query:'?url'})
-const photos=Object.keys(files).sort().map(key=>files[key])
-const GRID=[8,Math.ceil(photos.length/8)]
+const builtIn=Object.keys(files).sort().map(key=>files[key])
+const BUILT_IN={atlasUrl:builtInAtlas,photos:builtIn,grid:[8,Math.ceil(builtIn.length/8)]}
 const pad=n=>String(n).padStart(2,'0')
 
 // The photo rotunda as a scroll section. On the home page it scrolls inside `.loader-shell`; on the
@@ -19,7 +20,9 @@ const pad=n=>String(n).padStart(2,'0')
 // is pulled off the wall, so a page can hide its own chrome.
 export default function GallerySection({still,standalone=false,onOpenChange}){
  const [selected,setSelected]=useState(null),[landed,setLanded]=useState(false),[near,setNear]=useState(standalone),[onScreen,setOnScreen]=useState(standalone)
- const webgl=useMemo(()=>hasWebGL(),[])
+ const webgl=useMemo(()=>hasWebGL(),[]),[wall,setWall]=useState(null),{atlasUrl,photos,grid}=wall||BUILT_IN
+ // Photos changed in the Studio are fetched before the wall is drawn, so it never changes while someone looks at it.
+ useEffect(()=>{if(webgl&&!near)return;let here=true;loadWall(BUILT_IN).then(w=>{if(here)setWall(w)});return()=>{here=false}},[webgl,near])
  const root=useRef(),track=useRef(),progress=useRef(0),selection=useRef({amount:0,photo:null,id:-1}),tween=useRef(),closeButton=useRef(),lastFocus=useRef()
  const host=()=>root.current?.closest('.loader-shell')||null
  const lock=on=>{const h=host();if(h)h.style.overflowY=on?'hidden':'';else document.documentElement.style.overflow=on?'hidden':''}
@@ -59,7 +62,7 @@ export default function GallerySection({still,standalone=false,onOpenChange}){
  useEffect(()=>{
   const key=e=>{if(selection.current.photo===null)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='ArrowRight'){e.preventDefault();step(1)}else if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}}
   window.addEventListener('keydown',key,true);return()=>window.removeEventListener('keydown',key,true)
- },[still])
+ },[still,photos])
  const isOpen=selected!==null
  useEffect(()=>{onOpenChange?.(isOpen);if(isOpen)closeButton.current?.focus({preventScroll:true})},[isOpen])
  useEffect(()=>()=>{tween.current?.kill();lock(false)},[])
@@ -72,7 +75,7 @@ export default function GallerySection({still,standalone=false,onOpenChange}){
  return <section ref={root} id="gallery" className={'gallery-section'+(standalone?' gallery-standalone':'')+(still?' gallery-still':'')+(landed?' gallery-landed':'')+(isOpen?' gallery-open':'')} aria-label="Event photo gallery">
   <div ref={track} className="gallery-track">
    <div className="gallery-pin">
-    {near&&<GalleryRotunda atlasUrl={atlasUrl} grid={GRID} fullUrls={photos} count={photos.length} progressRef={progress} selection={selection} still={still} active={onScreen} onPick={open}/>}
+    {near&&wall&&<GalleryRotunda atlasUrl={atlasUrl} grid={grid} fullUrls={photos} count={photos.length} progressRef={progress} selection={selection} still={still} active={onScreen} onPick={open}/>}
     <div className="gallery-intro"><p>AWS SBG · VIT Vellore</p><Title>Gallery<span>.</span></Title><p className="gallery-cue">{photos.length} photos from our events · scroll to drop in</p></div>
     <p className="gallery-hint"><span className="hint-desktop">Click a photo to pull it off the wall</span><span className="hint-touch">Tap a photo to pull it off the wall</span></p>
     {still&&!isOpen&&<div className="gallery-turn"><button type="button" onClick={()=>turn(-1)} aria-label="Turn the wall left">←</button><span>Turn the wall</span><button type="button" onClick={()=>turn(1)} aria-label="Turn the wall right">→</button></div>}

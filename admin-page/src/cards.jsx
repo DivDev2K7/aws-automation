@@ -49,8 +49,8 @@ export const CARDS = [
     color: '#8bcbff',
     num: '03',
     options: [
-      { label: 'Tiles', note: 'Rearrange the photo wall.' },
-      { label: 'Photo upload', note: 'Add new photos.' },
+      { label: 'Tiles', note: 'Replace a photo on the wall.', ready: true },
+      { label: 'Photo upload', note: 'Add photos. Each gets its own tile.', ready: true },
     ],
     icon: (
       <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

@@ -1,6 +1,6 @@
 /* Team page and board showcase: pinned sets with cut-out figures, a glass-pane wipe, then a lineup.
    See BoardShowcase.jsx and team-main.jsx. */
-html:has(.team-page){background:#0b0c0e;color:#e9e4d9;color-scheme:dark;scrollbar-width:none}
+html:has(.team-page){background:var(--custom-bg,#0b0c0e);color:#e9e4d9;color-scheme:dark;scrollbar-width:none}
 html:has(.team-page)::-webkit-scrollbar{display:none}
 .team-page{font-family:Arial,Helvetica,sans-serif}
 .team-header{position:fixed;z-index:20;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:18px 4vw;mix-blend-mode:difference;pointer-events:none}
@@ -10,12 +10,12 @@ html:has(.team-page)::-webkit-scrollbar{display:none}
 .team-header nav{display:flex;gap:26px}
 .team-header nav a{padding:8px 0;border-bottom:1px solid transparent}
 .team-header nav a[aria-current],.team-header nav a:hover{border-color:currentColor}
-.team-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;padding:34px 4vw 40px;background:#0e0e0e;border-top:1px solid #2b2823;font:11px Consolas,monospace;letter-spacing:.13em;text-transform:uppercase;color:#a39b8c}
+.team-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;padding:34px 4vw 40px;background:var(--custom-bg,#0e0e0e);border-top:1px solid #2b2823;font:11px Consolas,monospace;letter-spacing:.13em;text-transform:uppercase;color:#a39b8c}
 .team-footer a{color:#f3eee5;text-decoration:none}
 .team-footer a:hover{color:#ff9900}
 .team-header a:focus-visible,.team-footer a:focus-visible{outline:2px solid #ff9900;outline-offset:4px}
 
-.board{position:relative;background:#0b0c0e;color:#e9e4d9}
+.board{position:relative;background:var(--custom-bg,#0b0c0e);color:#e9e4d9}
 .board-pin{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate}
 .board-top{position:absolute;z-index:8;top:26px;left:0;right:0;display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:0 4vw;font:11px Consolas,monospace;letter-spacing:.13em;color:#b2a99c;pointer-events:none}
 .board-top :is(h1,h2){margin:0;font:inherit;letter-spacing:.13em;text-transform:uppercase;color:#e9e4d9}
@@ -23,8 +23,8 @@ html:has(.team-page)::-webkit-scrollbar{display:none}
 /* --- one member per set --- */
 .board-set,.board-lineup{position:absolute;inset:0;--shift:0;visibility:hidden;will-change:clip-path}
 .board-set:first-of-type{visibility:visible}
-.board-set{background:radial-gradient(ellipse at 50% 58%,color-mix(in srgb,var(--accent) 26%,#101113) 0%,#101114 48%,#0a0b0d 86%)}
-.board-set::after{content:"";position:absolute;z-index:3;left:0;right:0;bottom:0;height:26svh;background:linear-gradient(0deg,#0a0b0dd9,transparent);pointer-events:none}
+.board-set{background:radial-gradient(ellipse at 50% 58%,color-mix(in srgb,var(--accent) 26%,var(--custom-bg,#101113)) 0%,var(--custom-bg,#101114) 48%,var(--custom-bg,#0a0b0d) 86%)}
+.board-set::after{content:"";position:absolute;z-index:3;left:0;right:0;bottom:0;height:26svh;background:linear-gradient(0deg,color-mix(in srgb,var(--custom-bg,#0a0b0d) 85%,transparent),transparent);pointer-events:none}
 .board-set-light{position:absolute;inset:0;opacity:.55;background:repeating-linear-gradient(104deg,transparent 0 7.5vw,color-mix(in srgb,var(--accent) 8%,transparent) 7.5vw 7.7vw,transparent 7.7vw 15vw);-webkit-mask-image:linear-gradient(180deg,#000,transparent 78%);mask-image:linear-gradient(180deg,#000,transparent 78%)}
 .board-word{position:absolute;left:50%;top:50%;white-space:nowrap;text-transform:uppercase;font-weight:800;line-height:.8;letter-spacing:-.055em;font-size:min(calc(136vw / var(--chars)),46svh);pointer-events:none;user-select:none}
 .board-word-back{z-index:1;color:color-mix(in srgb,var(--accent) 70%,#17181b);transform:translate3d(calc(-50% + var(--shift)*22vw),-50%,0)}
@@ -87,7 +87,7 @@ html:has(.team-page)::-webkit-scrollbar{display:none}
  .board-year{display:none}
  .board-word{top:34%;font-size:min(calc(150vw / var(--chars)),24svh)}
  .board-figure{height:min(70svh,158vw)}
- .board-set::after{height:46svh;background:linear-gradient(0deg,#0a0b0df2 22%,transparent)}
+ .board-set::after{height:46svh;background:linear-gradient(0deg,color-mix(in srgb,var(--custom-bg,#0a0b0d) 95%,transparent) 22%,transparent)}
  .board-copy{left:5vw;right:5vw;bottom:max(84px,11svh);max-width:none}
  .board-copy .board-name{font-size:clamp(28px,8.4vw,40px);margin:8px 0}
  .board-copy p{font-size:14px;margin-bottom:14px}

@@ -6,8 +6,11 @@ import GalleryRotunda,{FALL,tileOf} from './GalleryRotunda'
 import {hasWebGL} from './webgl'
 import atlasUrl from './assets/gallery/atlas.webp'
 import club from './vendor/club-mark.svg?url'
+import {fetchSiteBackgroundColor,getInitialBackgroundColor} from './content'
 import './gallery.css'
 gsap.registerPlugin(ScrollTrigger)
+
+getInitialBackgroundColor()
 
 // Event photos: one atlas for the wall (8 across, in file order) and a larger copy of each,
 // loaded only when a photo is opened. Regenerate both together if the set changes.
@@ -21,6 +24,7 @@ function GalleryPage(){
  const [selected,setSelected]=useState(null),[landed,setLanded]=useState(false)
  const webgl=useMemo(()=>hasWebGL(),[])
  const page=useRef(),track=useRef(),progress=useRef(0),selection=useRef({amount:0,photo:null,id:-1}),tween=useRef(),closeButton=useRef(),lastFocus=useRef()
+ useEffect(()=>{void fetchSiteBackgroundColor()},[])
  useEffect(()=>{const q=matchMedia('(prefers-reduced-motion: reduce)'),change=()=>setStill(q.matches);q.addEventListener('change',change);return()=>q.removeEventListener('change',change)},[])
  // Scroll drives the fall and the turn of the wall; the scene eases toward it.
  useLayoutEffect(()=>{

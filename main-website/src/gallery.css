@@ -1,5 +1,5 @@
 /* Gallery page: a pinned rotunda of event photos. See gallery-main.jsx and GalleryRotunda.jsx. */
-html:has(.gallery-page){background:#07080a;color:#e9e4d9;color-scheme:dark;scrollbar-width:none}
+html:has(.gallery-page){background:var(--custom-bg,#07080a);color:#e9e4d9;color-scheme:dark;scrollbar-width:none}
 html:has(.gallery-page)::-webkit-scrollbar{display:none}
 .gallery-page{font-family:Arial,Helvetica,sans-serif;--p:0}
 .gallery-header{position:fixed;z-index:20;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:18px 4vw;pointer-events:none;transition:opacity .4s}
@@ -11,13 +11,13 @@ html:has(.gallery-page)::-webkit-scrollbar{display:none}
 .gallery-header nav{display:flex;gap:26px}
 .gallery-header nav a{padding:8px 0;border-bottom:1px solid transparent}
 .gallery-header nav a[aria-current],.gallery-header nav a:hover{border-color:currentColor}
-.gallery-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;padding:34px 4vw 40px;background:#0e0e0e;border-top:1px solid #2b2823;font:11px Consolas,monospace;letter-spacing:.13em;text-transform:uppercase;color:#a39b8c}
+.gallery-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;padding:34px 4vw 40px;background:var(--custom-bg,#0e0e0e);border-top:1px solid #2b2823;font:11px Consolas,monospace;letter-spacing:.13em;text-transform:uppercase;color:#a39b8c}
 .gallery-footer a{color:#f3eee5;text-decoration:none}
 .gallery-footer a:hover{color:#ff9900}
 .gallery-page :is(a,button):focus-visible{outline:2px solid #ff9900;outline-offset:4px}
 
 .gallery-track{position:relative;height:620svh}
-.gallery-pin{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate;background:#07080a}
+.gallery-pin{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate;background:var(--custom-bg,#07080a)}
 .gallery-webgl{position:absolute!important;inset:0;width:100%!important;height:100%!important}
 /* Title over the mouth of the well; it clears as the fall begins. */
 .gallery-intro{position:absolute;z-index:2;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;pointer-events:none;opacity:calc(1 - var(--p)*11);transform:scale(calc(1 + var(--p)*1.4))}

@@ -2,7 +2,9 @@
 
 ## Runtime overview
 
-The app is a React 18 / Vite 6 frontend with Three.js, React Three Fiber, GSAP/ScrollTrigger and custom GLSL. There is no required backend. See package.json and package-lock.json for pinned versions.
+The repository holds two separate Vite projects, each with its own `package.json` and `node_modules`: `main-website/` (public site, port 4208) and `admin-page/` (private admin page and database schema, port 4209). Both read `.env.local` from the repository root. Paths below are relative to `main-website/` unless they start with `admin-page/`.
+
+The app is a React 18 / Vite 6 frontend with Three.js, React Three Fiber, GSAP/ScrollTrigger and custom GLSL. Public pages (`index.html`, `team.html`, `gallery.html`) have no required backend and optionally read `background_color` from Supabase over plain `fetch` via `src/content.js`, falling back to the last valid cached colour or defaults when offline or unconfigured, and supporting `?preview-bg=rrggbb` without touching `localStorage` or calling Supabase. WebGL scenes (`HelixScene` and `GalleryRotunda`) subscribe to colour updates without rebuilding scenes. An unlisted admin studio page (`admin-page/src/`) uses `@supabase/supabase-js` with Supabase Auth and Row Level Security (`admin-page/supabase/schema.sql`) to authenticate admins and present an animated four-card Studio stage (`CardStage.jsx` + `particles.js`, currently TBA). See each project's package.json and package-lock.json for pinned versions.
 
 ```mermaid
 flowchart TD
@@ -50,4 +52,4 @@ Use refs for per-frame state, reuse geometry/textures where appropriate and disp
 
 ## Verification
 
-Run npm run build and relevant scripts under tests/ from the repository root. Use the actual browser to compare visual states, interrupted transitions and reversibility. Desktop/mobile-sized headless tests are not equivalent to physical-device tests. Older verification scripts are retained as historical evidence and may need updates.
+Run npm run build and relevant scripts under tests/ from `main-website/`. Use the actual browser to compare visual states, interrupted transitions and reversibility. Desktop/mobile-sized headless tests are not equivalent to physical-device tests. Older verification scripts are retained as historical evidence and may need updates.

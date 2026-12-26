@@ -3,6 +3,7 @@ import {Canvas,useFrame,useLoader,useThree} from '@react-three/fiber'
 import * as THREE from 'three'
 import atmosphere from './atmosphere.frag?raw'
 import EventTitle from './EventTitle'
+import {getActiveBackgroundColor,subscribeBackgroundColor} from '../content'
 
 // Curved tile construction adapted from Thakuma07/StudioDialect-WEBGLAnimation
 // js/spiral.js, MIT (README), commit ed31c12d4c5840987cd905b3d579781fbaa0777d.
@@ -74,12 +75,15 @@ const accent=['#b497ff','#ffab50','#8bcbff','#ef8eaa','#9de5c6','#d1a6ff']
 const moodColors=moods.map(value=>new THREE.Color(value))
 function Atmosphere({drive,still}){
  const uniforms=useMemo(()=>({
-  uBackgroundColor:{value:new THREE.Color('#0b0c0e').convertLinearToSRGB()},
+  uBackgroundColor:{value:new THREE.Color(getActiveBackgroundColor()).convertLinearToSRGB()},
   uBlob1Color:{value:new THREE.Color(moods[0]).convertLinearToSRGB()},
   uBlob2Color:{value:new THREE.Color('#22182d').convertLinearToSRGB()},
   uNoiseStrength:{value:.019},uBlobRadius:{value:.62},uBlobRadiusSecondary:{value:.75},
   uBlobStrength:{value:.67},uTime:{value:0},uVelocityIntensity:{value:0}
  }),[])
+ useEffect(()=>subscribeBackgroundColor(hex=>{
+  uniforms.uBackgroundColor.value.set(hex).convertLinearToSRGB()
+ }),[uniforms])
  const c=useMemo(()=>new THREE.Color(),[])
  useFrame(({clock},dt)=>{
   const d=drive.current,i=Math.max(0,Math.min(5,Math.floor(d.index))),j=Math.min(5,i+1)

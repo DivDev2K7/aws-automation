@@ -6,6 +6,7 @@ import {hasWebGL} from './webgl'
 const loadLanding=()=>import('./HeroExperience')
 const HeroExperience=React.lazy(loadLanding)
 import {common} from './rd/presets'
+import {fetchSiteBackgroundColor,getInitialBackgroundColor} from './content'
 import aws from './vendor/aws.svg?url'
 import club from './vendor/club-mark.svg?url'
 import './loader.css'
@@ -22,11 +23,13 @@ class Boundary extends React.Component{
 }
 export default function ParticleLoader(){
  const [still,setStill]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
+ const [bgColor,setBgColor]=useState(()=>getInitialBackgroundColor())
  const [phase,setPhase]=useState(()=>still||!hasWebGL()?'cloud':'gather')
  const phaseRef=useRef(phase),timeline=useRef(),transport=useRef(initial())
  const changePhase=value=>{phaseRef.current=value;setPhase(value)}
  const settings=useMemo(()=>({...common,loader:true,sequence:true,portrait:new URLSearchParams(location.search).get("intro")!=="cloud",count:matchMedia('(max-width: 700px)').matches?18000:42000,size:1.58,density:.69,color:'#f3eee5',shadow:'#777c84',turbulence:.48,noise:.8,attraction:.78,burst:1.55,bloom:.14,camera:7.5}),[])
  transport.current.onGathered=()=>{if(phaseRef.current==='gather')changePhase('cloud')}
+ useEffect(()=>{let active=true;fetchSiteBackgroundColor().then(color=>{if(active)setBgColor(color)});return()=>{active=false}},[])
  useEffect(()=>{if(phase==="cloud"||phase==="burst")void loadLanding()},[phase])
  const replay=()=>{timeline.current?.kill();Object.assign(transport.current,initial());changePhase(still||!hasWebGL()?'cloud':'gather')}
  useEffect(()=>{const q=matchMedia('(prefers-reduced-motion: reduce)'),change=()=>{setStill(q.matches);if(q.matches&&phaseRef.current==='gather')changePhase('cloud');else if(q.matches&&['burst','a','w','s','arrow','club-morph','club','transition'].includes(phaseRef.current)){timeline.current?.kill();transport.current.progress=1;transport.current.clubMorph=1;changePhase('landing')}};q.addEventListener('change',change);return()=>{q.removeEventListener('change',change);timeline.current?.kill()}},[])
@@ -55,7 +58,7 @@ export default function ParticleLoader(){
 
  return <div className="loader-shell" data-phase={phase}>
  {!landing&&<main className={'particle-loader '+(transition?'loader-exit':'')} data-phase={phase} aria-label="AWS particle loading animation" onPointerMove={e=>{transport.current.pointer=point(e);transport.current.over=true}} onPointerLeave={()=>{transport.current.over=false;transport.current.pointer={x:0,y:0}}}>
-  <Boundary fallback={fallback}><Canvas flat frameloop={still?'demand':'always'} dpr={[1,1.5]} gl={{antialias:false,alpha:true}} camera={{position:[0,0,7.5],fov:37}} fallback={fallback}>{!landing&&<color attach="background" args={['#0b0c0e']}/>}<Field settings={settings} variant={0} transport={transport} still={still} report={ignore}/></Canvas></Boundary>
+  <Boundary fallback={fallback}><Canvas flat frameloop={still?'demand':'always'} dpr={[1,1.5]} gl={{antialias:false,alpha:true}} camera={{position:[0,0,7.5],fov:37}} fallback={fallback}>{!landing&&<color attach="background" args={[bgColor]} key={bgColor}/>}<Field settings={settings} variant={0} transport={transport} still={still} report={ignore}/></Canvas></Boundary>
   {settings.portrait&&<div className={'portrait-nameplate '+(phase==='cloud'?'is-visible':'is-hidden')} aria-hidden={phase!=='cloud'}><div className="portrait-name-mask"><strong>ANDY JASSY</strong></div><div className="portrait-role-mask"><span>Founding CEO of AWS</span></div></div>}
   {phase==='cloud'&&<div className="loader-enter-hint" aria-hidden="true"><span className="hint-desktop">Click to enter</span><span className="hint-touch">Tap to enter</span></div>}
   {!landing&&<button className="loader-interaction" type="button" disabled={!['gather','cloud'].includes(phase)} aria-label={phase==='gather'?'Wait for particle formation':'Reveal AWS logo'} onClick={phase==='gather'?()=>{transport.current.ready=true;transport.current.start=performance.now()-4000;changePhase('cloud')}:reveal}/>}

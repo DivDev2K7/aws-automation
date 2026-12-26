@@ -6,7 +6,7 @@ Welcome! This is a collaborative creative website, not a place to experiment dir
 
 **Do not push directly to main.** Every feature, fix, design change and documentation update must have its own branch and pull request. Never force-push main, bypass required checks or merge unreviewed code.
 
-1. Clone the repository using your authorized GitHub account. Install Node.js 22.12+ and run `npm ci`.
+1. Clone the repository using your authorized GitHub account. Install Node.js 22.12+ and run `npm ci` inside `main-website/`, and inside `admin-page/` if you are changing it.
 2. Synchronize main and create a branch:
 
    ```bash
@@ -16,7 +16,7 @@ Welcome! This is a collaborative creative website, not a place to experiment dir
    ```
 
 3. Make focused changes on your branch. Use names such as `feature/...`, `fix/...`, `docs/...` or `refactor/...`.
-4. Run the site with `npm run dev -- --port 4208`. Run `npm run build`, the relevant tests and visual checks. Fix regressions before opening a PR.
+4. From `main-website/`, run the site with `npm run dev -- --port 4208`. Run `npm run build`, the relevant tests and visual checks. Fix regressions before opening a PR.
 5. Review your diff and commit only intended files:
 
    ```bash

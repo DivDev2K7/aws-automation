@@ -4,6 +4,14 @@ This log describes the current prototype and historical development milestones. 
 
 ## Unreleased
 
+- Split the repository into two separate projects, `main-website/` and `admin-page/`, sharing one root `.env.local`.
+- Extended dynamic background colour (`--custom-bg`, `theme-color`, and WebGL scene backgrounds) to Events, Team, and Gallery (`main-website/src/content.js`, `HelixScene.jsx`, `GalleryRotunda.jsx`, `team-main.jsx`, `gallery-main.jsx`), preserved cached colours on Supabase errors, and added `?preview-bg=rrggbb` preview support.
+- Replaced the trial colour changer in `admin-page/` with an animated four-card Studio stage (`CardStage.jsx`, `particles.js`) with 3D deal, hover/focus tilt, selection particle bursts, TBA views, and reduced-motion support.
+- Added `main-website/tests/verify-admin-cards.mjs` and narrowed `main-website/tests/verify-background.mjs` to public-site checks.
+- Fixed circular chunk dependency between `react` and `r3f` in `vite.config.js` (`scheduler` moved to `react` chunk) and updated `tests/verify-about-v5.mjs` scroll math for `BOARD_HOLD`.
+- Added `admin-page/supabase/schema.sql` with `public.admins`, `public.site_settings`, RLS policies, and column-level update grants.
+- Wired dynamic background colour loading (`main-website/src/content.js`) with CSS variables, `localStorage` startup cache, 2.5s timeout, and default fallback on the main page.
+- Added an unlisted admin studio page (`admin-page/src/`) for authenticated admins to preview and publish the main page background colour with WCAG 7:1 contrast enforcement.
 - Added developer documentation, contribution workflow, design guidelines, attribution index and roadmap.
 
 ## Initial repository snapshot — 2026-12-06

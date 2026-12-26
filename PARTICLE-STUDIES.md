@@ -8,7 +8,7 @@ Run `npm ci` and `npm run dev -- --port 4215` for development, or open **Start L
 
 ## Hero implementation
 
-- `src/rd/geometry.js` generates stable cloud and AWS attributes. The raster scan is adapted from fytseng under MIT. Full notices are in public/notices.
+- `main-website/src/rd/geometry.js` generates stable cloud and AWS attributes. The raster scan is adapted from fytseng under MIT. Full notices are in public/notices.
 - `field.vert` implements volumetric contraction, staggered gather, a two-frequency curl field, local pointer displacement, a radial burst and scroll-driven double helix. The mature glyph is made entirely of particles.
 - `Field.jsx` owns the camera, renderer, optional UnrealBloomPass, adaptive DPR and FPS measurement. No position buffers are updated per frame.
 - `presets.js` contains all five initial conditions. Mobile starts at up to 12,000 particles. Users can still select the high count manually.

@@ -2,7 +2,7 @@
 .hero-experience .hero-scroll-stage{height:390svh}
 .experience-pin{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate}
 .experience-pin .hero-frame.loader-destination{position:absolute;inset:0;height:100%;width:100%}
-.genome-scene{position:absolute;inset:0;z-index:8;overflow:hidden;isolation:isolate;color:#f0ece7;background:radial-gradient(ellipse at 71% 51%,#1b1729 0%,#101014 44%,#0b0c0e 78%);opacity:0;visibility:hidden;pointer-events:none}
+.genome-scene{position:absolute;inset:0;z-index:8;overflow:hidden;isolation:isolate;color:#f0ece7;background:var(--events-bg,radial-gradient(ellipse at 71% 51%,#1b1729 0%,#101014 44%,#0b0c0e 78%));opacity:0;visibility:hidden;pointer-events:none}
 .genome-grid{position:absolute;inset:0;background:linear-gradient(90deg,#bca0ff0a 1px,transparent 1px),linear-gradient(#bca0ff0a 1px,transparent 1px);background-size:8.333vw 12.5vh;mask-image:linear-gradient(90deg,transparent,#000);pointer-events:none}
 .genome-top,.genome-footer{position:absolute;left:4.4vw;right:4.4vw;display:flex;justify-content:space-between;align-items:center;font:10px/1.4 Consolas,monospace;letter-spacing:.14em;color:#9e98ab;z-index:4}
 .genome-top{top:4.5vh;padding-bottom:14px;border-bottom:1px solid #a58bc52d}
@@ -47,7 +47,7 @@
 .genome-detail-image{object-fit:contain} .genome-copy{will-change:transform,opacity}
 
 /* V2: full-screen, real WebGL exhibition, not a split-layout DOM carousel. */
-.genome-v2{background:#0b0c0e}
+.genome-v2{background:var(--custom-bg,#0b0c0e)}
 .genome-v2 .genome-visual{inset:0;mask-image:none;z-index:0;touch-action:pan-y;cursor:grab;overflow:hidden}
 .genome-v2 .genome-webgl{position:absolute!important;inset:0;width:100%!important;height:100%!important}
 .genome-v2 .genome-top{top:4.5vh;left:4.4vw;right:4.4vw;align-items:start;border:0;padding:0;pointer-events:none;z-index:4}

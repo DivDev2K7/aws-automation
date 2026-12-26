@@ -5,12 +5,14 @@ import {defineConfig} from 'vite'
 const vendorChunks=[
  ['three-postprocessing',/[\\/]node_modules[\\/]three[\\/]examples[\\/]/],
  ['three',/[\\/]node_modules[\\/]three[\\/]/],
- ['r3f',/[\\/]node_modules[\\/](@react-three|zustand|its-fine|react-reconciler|scheduler|suspend-react|react-use-measure|debounce)[\\/]/],
+ ['r3f',/[\\/]node_modules[\\/](@react-three|zustand|its-fine|react-reconciler|suspend-react|react-use-measure|debounce)[\\/]/],
  ['gsap',/[\\/]node_modules[\\/]gsap[\\/]/],
- ['react',/[\\/]node_modules[\\/](react|react-dom)[\\/]/],
+ ['react',/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/],
 ]
 
 export default defineConfig({
+ // Shares the settings file in the repository root with admin-page.
+ envDir:'..',
  esbuild:{jsx:'automatic'},
  build:{
   // three.js is a single ~700 kB module and cannot be split further.

@@ -8,12 +8,15 @@ This is the AWS Student Builder Group VIT Vellore creative website. Preserve its
 
 - Stack: React 18, Vite 6, Three.js, React Three Fiber, GLSL and GSAP/ScrollTrigger.
 - Use Node.js 22.12+ and `npm ci` for reproducible installs.
-- Development: `npm run dev -- --port 4208`.
+- The repository holds two separate Vite projects, each with its own `package.json` and `node_modules`: `main-website/` (public site, port 4208) and `admin-page/` (private admin page and database schema, port 4209). Both read `.env.local` from the repository root.
+- Development, inside `main-website/`: `npm run dev -- --port 4208`. Inside `admin-page/`: `npm run dev`.
 - Production check: `npm run build`.
 - Preview: `npm run preview -- --port 4208`. Do not start a competing server if the port is already in use.
-- Run commands from the repository root. Inspect `git status` before editing; preserve unrelated work.
+- Run npm commands and tests from the relevant project folder, and Git commands from the repository root. Inspect `git status` before editing; preserve unrelated work.
 
 ## Architecture
+
+Paths in this file are relative to `main-website/` unless they start with `admin-page/`.
 
 | Location | Responsibility |
 | --- | --- |
@@ -24,6 +27,8 @@ This is the AWS Student Builder Group VIT Vellore creative website. Preserve its
 | `src/AboutManifesto.jsx` | Scroll-scrubbed manifesto, media portal and identity |
 | `src/BuilderPhilosophy.jsx` | Learn / Build / Connect interactive environments |
 | `src/vendor/`, `public/notices/` | Third-party integrations and attribution |
+| `src/content.js` | Site settings from Supabase, with timeout and fallback |
+| `admin-page/src/`, `admin-page/supabase/schema.sql` | Admin login and four-card studio stage; database tables and security rules |
 | `tests/` | Playwright browser verification scripts |
 
 The intro, hero, Events and About V5 are established. The later community section is preliminary. Do not assume experimental or legacy modules are safe to delete.
@@ -43,7 +48,7 @@ The intro, hero, Events and About V5 are established. The later community sectio
 
 Before substantial visual changes, capture a baseline. Build, run the actual site, and compare the rendered result. A successful build alone does not establish visual correctness.
 
-- Run the relevant scripts in `tests/` from the root with the site running at port 4208. Playwright scripts use installed Microsoft Edge on the development machine.
+- Run the relevant scripts in `tests/` from `main-website/` with the site running at port 4208. Playwright scripts use installed Microsoft Edge on the development machine.
 - `node tests/verify-about-v5.mjs` exercises the intro, Events, About, rapid selection and reverse scrolling. Some checks expect local review media; older version-specific scripts may need updating to match current markup and stage lengths.
 - Test desktop and mobile-sized viewports, reduced motion, rapid clicks, reverse scroll, interrupted transitions, resize, keyboard and Escape, hidden scrollbars and browser/shader errors.
 - Report actual test outcomes, limitations and measured performance. Do not claim visual review or real-device benchmarking unless performed.

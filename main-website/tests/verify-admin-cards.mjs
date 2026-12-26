@@ -7,10 +7,16 @@ const { chromium } = await import(
 
 const ADMIN_URL = 'http://127.0.0.1:4209/studio-k7m4p9x2q8.html'
 const EXPECTED_LABELS = [
-  'Create a testing environment',
+  'Create a quiz',
   'Upload a blog',
   'Gallery updation',
   'Showcase an event',
+]
+const EXPECTED_OPTIONS = [
+  ['Proctored', 'Unproctored', 'Interview'],
+  ['New', 'Draft'],
+  ['Tiles', 'Photo upload'],
+  ['Online', 'Offline'],
 ]
 
 function assert(cond, msg) {
@@ -84,6 +90,7 @@ async function login(page) {
   await page.getByTestId('login-email').fill('admin@example.com')
   await page.getByTestId('login-password').fill('FakePassword123!')
   await page.getByTestId('login-submit').click()
+  await page.getByTestId('open-cards').click()
   await page.getByTestId('dashboard').waitFor()
   await page.waitForFunction(
     () => document.querySelector('[data-testid="dashboard"]')?.getAttribute('data-stage') === 'ready'
@@ -143,6 +150,8 @@ try {
       await pZ.getByTestId('login-email').fill('admin@example.com')
       await pZ.getByTestId('login-password').fill('FakePassword123!')
       await pZ.getByTestId('login-submit').click()
+      // Open the cards without moving the resting mouse
+      await pZ.getByTestId('open-cards').press('Enter')
       await pZ.waitForFunction(
         () => document.querySelector('[data-testid="dashboard"]')?.getAttribute('data-stage') === 'ready'
       )
@@ -337,12 +346,24 @@ try {
       await page.waitForFunction(
         () => document.querySelector('[data-testid="dashboard"]')?.getAttribute('data-stage') === 'open'
       )
-      const tbaText = await page.getByTestId('card-tba').innerText()
-      assert(tbaText.includes('TBA') && tbaText.toLowerCase().includes(EXPECTED_LABELS[i].toLowerCase()), `Unexpected TBA content: ${tbaText}`)
+      const back = page.getByTestId('card-options')
+      const title = await back.getByRole('heading').innerText()
+      assert(title === EXPECTED_LABELS[i], `Unexpected title on opened card: ${title}`)
+      const options = await page.getByTestId('card-option').allInnerTexts()
+      assert(options.join() === EXPECTED_OPTIONS[i].join(), `Unexpected options: ${options}`)
+      assert((await page.getByTestId('card-option-note').innerText()) === 'Choose an option.', 'Options start unselected')
       const backFocused = await page.evaluate(
         () => document.activeElement?.getAttribute('data-testid') === 'card-back'
       )
       assert(backFocused, 'Focus should move to Back button when card opens')
+
+      for (const name of EXPECTED_OPTIONS[i]) {
+        const button = back.getByRole('button', { name, exact: true })
+        await button.click()
+        assert((await button.getAttribute('aria-pressed')) === 'true', `${name} should be selected`)
+        assert((await back.locator('[aria-pressed=true]').count()) === 1, 'Only one option is selected at a time')
+        assert((await page.getByTestId('card-option-note').innerText()).endsWith('Not built yet.'), `${name} needs a note`)
+      }
 
       if (i % 2 === 0) {
         await page.getByTestId('card-back').click()
@@ -438,7 +459,7 @@ try {
 
     await page.reload({ waitUntil: 'domcontentloaded' })
     await page.getByTestId('login-submit').waitFor({ timeout: 4000 })
-    assert((await page.getByTestId('dashboard').count()) === 0, `Expected login form after failed logout (${mode}) + reload`)
+    assert((await page.getByTestId('home').count()) === 0, `Expected login form after failed logout (${mode}) + reload`)
 
     assert(errors.length === 0, `Page errors on failed logout (${mode}): ${errors.join('; ')}`)
     await ctx.close()
@@ -461,12 +482,12 @@ try {
     await page.getByTestId('login-email').fill('admin@example.com')
     await page.getByTestId('login-password').fill('FakePassword123!')
     await page.getByTestId('login-submit').click()
-    await page.getByTestId('dashboard').waitFor()
+    await page.getByTestId('home').waitFor()
     await page.waitForTimeout(3500)
-    assert((await page.getByTestId('dashboard').count()) === 1, 'Z2: Late sign-out reply logged out new session')
+    assert((await page.getByTestId('home').count()) === 1, 'Z2: Late sign-out reply logged out new session')
 
     await page.reload({ waitUntil: 'domcontentloaded' })
-    await page.getByTestId('dashboard').waitFor({ timeout: 4000 })
+    await page.getByTestId('home').waitFor({ timeout: 4000 })
     assert(errors.length === 0, `Page errors on Z2 slow logout: ${errors.join('; ')}`)
     await ctx.close()
     console.log('PASS Z2: Slow 5s sign-out does not affect new session or refresh')
@@ -500,6 +521,82 @@ try {
     await ctx.close()
     console.log('PASS 3: Reduced motion and 390px layout')
   }
+
+  // 4. Dashboard: red button opens the cards; Dashboard button and Escape return, with focus on the red button
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+    await mockSupabase(ctx)
+    const page = await ctx.newPage()
+    const errors = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    await login(page)
+    for (const leave of [() => page.getByTestId('to-home').click(), () => page.keyboard.press('Escape')]) {
+      await leave()
+      const red = page.getByTestId('open-cards')
+      await red.waitFor()
+      assert((await red.innerText()) === 'Main website updation', 'Red button label')
+      assert((await page.getByTestId('dashboard').count()) === 0, 'Cards close when returning to the dashboard')
+      assert(await red.evaluate((el) => el === document.activeElement), 'Focus returns to the red button')
+      await page.keyboard.press('Enter')
+      await page.waitForFunction(
+        () => document.querySelector('[data-testid="dashboard"]')?.getAttribute('data-stage') === 'ready'
+      )
+    }
+    // Leaving halfway through the deal, then logging out and in again, starts at the dashboard
+    await page.keyboard.press('Escape')
+    await page.getByTestId('open-cards').click()
+    await page.waitForTimeout(300)
+    await page.getByTestId('to-home').click()
+    await page.getByTestId('open-cards').click()
+    await page.getByTestId('logout').click()
+    await page.getByTestId('login-email').fill('admin@example.com')
+    await page.getByTestId('login-password').fill('FakePassword123!')
+    await page.getByTestId('login-submit').click()
+    await page.getByTestId('home').waitFor()
+    assert(errors.length === 0, `Page errors on dashboard: ${errors.join('; ')}`)
+    await ctx.close()
+    console.log('PASS 4: Dashboard, red button, Escape, focus and logout')
+  }
+
+  // 5. Every screen size, with and without motion: nothing overflows and every option fits its card and the window
+  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [844, 390], [1024, 768], [1440, 900]]) {
+    for (const reducedMotion of ['no-preference', 'reduce']) {
+      const where = `${width}x${height} ${reducedMotion}`
+      const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion })
+      await mockSupabase(ctx)
+      const page = await ctx.newPage()
+      await login(page)
+      const overflows = () => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
+      assert(!(await overflows()), `Cards overflow at ${where}`)
+      await clickCard(page.getByTestId('studio-card').first())
+      await page.waitForFunction(
+        () => document.querySelector('[data-testid="dashboard"]')?.getAttribute('data-stage') === 'open'
+      )
+      await page.getByTestId('card-option').first().click()
+      const bad = await page.evaluate(() => {
+        const card = document.querySelector('[data-testid="card-options"]').getBoundingClientRect()
+        const parts = document.querySelectorAll(
+          '.card-open-title, [data-testid="card-option"], [data-testid="card-option-note"], [data-testid="card-back"]'
+        )
+        const rects = [...parts].map((el) => el.getBoundingClientRect())
+        return rects.some(
+          (r, i) =>
+            r.top < Math.max(0, card.top) || r.bottom > Math.min(innerHeight, card.bottom) + 0.5 ||
+            r.left < card.left || r.right > card.right + 0.5 || (i > 0 && r.top < rects[i - 1].bottom - 0.5)
+        )
+      })
+      assert(!bad, `Options do not fit at ${where}`)
+      await page.keyboard.press('Escape')
+      await page.waitForFunction(
+        () => document.querySelector('[data-testid="dashboard"]')?.getAttribute('data-stage') === 'ready'
+      )
+      await page.getByTestId('to-home').click()
+      await page.getByTestId('home').waitFor()
+      assert(!(await overflows()), `Dashboard overflows at ${where}`)
+      await ctx.close()
+    }
+  }
+  console.log('PASS 5: Six screen sizes, with and without motion')
 } finally {
   await browser.close()
 }

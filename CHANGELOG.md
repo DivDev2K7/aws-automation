@@ -4,6 +4,7 @@ This log describes the current prototype and historical development milestones. 
 
 ## Unreleased
 
+- Added an admin dashboard with a red "Main website updation" button that opens the four cards. The first card is now `Create a quiz`, and each card shows its options instead of TBA.
 - Replaced `main-website/` with the official site at commit `2b20fda`. This removes the trial background colour (`src/content.js` and its test); `admin-page/` is unchanged.
 - Split the repository into two separate projects, `main-website/` and `admin-page/`, sharing one root `.env.local`.
 - Extended dynamic background colour (`--custom-bg`, `theme-color`, and WebGL scene backgrounds) to Events, Team, and Gallery (`main-website/src/content.js`, `HelixScene.jsx`, `GalleryRotunda.jsx`, `team-main.jsx`, `gallery-main.jsx`), preserved cached colours on Supabase errors, and added `?preview-bg=rrggbb` preview support.

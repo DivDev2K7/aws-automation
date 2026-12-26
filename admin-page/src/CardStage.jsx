@@ -1,63 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { CARDS } from './cards'
+import StageHeader from './StageHeader'
 import { createParticleSystem } from './particles'
-
-const CARDS = [
-  {
-    id: 'testing-env',
-    label: 'Create a testing environment',
-    color: '#ff9900',
-    num: '01',
-    icon: (
-      <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect x="4" y="6" width="28" height="24" rx="3" />
-        <path d="M4 13h28" />
-        <path d="M11 19l4 3-4 3" />
-        <path d="M18 25h7" />
-      </svg>
-    ),
-  },
-  {
-    id: 'upload-blog',
-    label: 'Upload a blog',
-    color: '#b497ff',
-    num: '02',
-    icon: (
-      <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M8 5h14l6 6v20H8V5z" />
-        <path d="M22 5v6h6" />
-        <path d="M13 17h10" />
-        <path d="M13 22h10" />
-        <path d="M13 27h6" />
-      </svg>
-    ),
-  },
-  {
-    id: 'gallery-updation',
-    label: 'Gallery updation',
-    color: '#8bcbff',
-    num: '03',
-    icon: (
-      <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect x="4" y="7" width="28" height="22" rx="3" />
-        <circle cx="13" cy="14" r="2.5" />
-        <path d="M5 26l8-7 6 5 4-3 8 5" />
-      </svg>
-    ),
-  },
-  {
-    id: 'showcase-event',
-    label: 'Showcase an event',
-    color: '#9de5c6',
-    num: '04',
-    icon: (
-      <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect x="5" y="8" width="26" height="23" rx="3" />
-        <path d="M12 5v5M24 5v5M5 15h26" />
-        <path d="M18 19l1.8 3.5 3.7.5-2.7 2.6.6 3.7-3.4-1.8-3.4 1.8.6-3.7-2.7-2.6 3.7-.5L18 19z" />
-      </svg>
-    ),
-  },
-]
 
 function ClubMarkSvg() {
   return (
@@ -68,12 +12,15 @@ function ClubMarkSvg() {
   )
 }
 
-export default function CardStage({ admin, onLogout }) {
+export default function CardStage({ admin, onLogout, onExit }) {
   const [stage, setStage] = useState('dealing')
   const [hoverReady, setHoverReady] = useState(false)
   const [selectedIndex, setSelectedIndex] = useState(null)
   const [announcement, setAnnouncement] = useState('')
+  const [option, setOption] = useState(null)
 
+  const onExitRef = useRef(onExit)
+  onExitRef.current = onExit
   const stageRef = useRef('dealing')
   const selectedRef = useRef(null)
   const lastOpenedRef = useRef(null)
@@ -316,6 +263,12 @@ export default function CardStage({ admin, onLogout }) {
     }
   }
 
+  // The opened card grows to about 330px wide on every screen, so its options stay easy to tap.
+  function openScale(rect) {
+    if (!rect?.width) return 1.15
+    return Math.min(330 / rect.width, (window.innerWidth * 0.88) / rect.width, (window.innerHeight * 0.8) / rect.height)
+  }
+
   function openCard(i) {
     if (stageRef.current !== 'ready') return
     const startRaw = card3dRefs.current[i] ? getComputedStyle(card3dRefs.current[i]).transform : 'none'
@@ -329,6 +282,7 @@ export default function CardStage({ admin, onLogout }) {
 
     selectedRef.current = i
     lastOpenedRef.current = i
+    setOption(null)
     setSelectedIndex(i)
     setStageSync('opening')
 
@@ -346,10 +300,19 @@ export default function CardStage({ admin, onLogout }) {
         })
         selAnimsRef.current.push(anim)
       })
+      // No movement here: the card is simply shown at its opened place and size.
+      const el = cards3d[i]
+      const rect = el?.getBoundingClientRect()
+      if (rect) {
+        const dx = window.innerWidth / 2 - (rect.left + rect.width / 2)
+        const dy = window.innerHeight / 2 - (rect.top + rect.height / 2)
+        const place = `translate3d(${dx}px, ${dy}px, 0) scale(${openScale(rect)})`
+        selAnimsRef.current.push(el.animate([{ transform: place }, { transform: place }], { duration: 1, fill: 'both' }))
+      }
       const t = setTimeout(() => {
         if (stageRef.current !== 'opening') return
         setStageSync('open')
-        setAnnouncement(`${CARDS[i].label}. TBA.`)
+        setAnnouncement(`${CARDS[i].label}. Choose an option.`)
         requestAnimationFrame(() => backBtnRefs.current[i]?.focus())
       }, 160)
       timersRef.current.push(t)
@@ -359,9 +322,7 @@ export default function CardStage({ admin, onLogout }) {
     const cx = window.innerWidth / 2
     const cy = window.innerHeight / 2
     const chosenRect = cards3d[i]?.getBoundingClientRect()
-    const chosenScale = chosenRect
-      ? Math.min(1.22, (window.innerWidth * 0.82) / chosenRect.width, (window.innerHeight * 0.72) / chosenRect.height)
-      : 1.15
+    const chosenScale = openScale(chosenRect)
     const openToken = ++openingTokenRef.current
     let chosenAnim = null
 
@@ -433,7 +394,7 @@ export default function CardStage({ admin, onLogout }) {
     const finishOpen = () => {
       if (stageRef.current !== 'opening' || openingTokenRef.current !== openToken) return
       setStageSync('open')
-      setAnnouncement(`${CARDS[i].label}. TBA.`)
+      setAnnouncement(`${CARDS[i].label}. Choose an option.`)
     }
     if (chosenAnim) {
       chosenAnim.finished.then(finishOpen, () => {})
@@ -524,6 +485,9 @@ export default function CardStage({ admin, onLogout }) {
       if (e.key === 'Escape' && (stageRef.current === 'open' || stageRef.current === 'opening')) {
         e.preventDefault()
         closeCard()
+      } else if (e.key === 'Escape' && stageRef.current === 'ready') {
+        e.preventDefault()
+        onExitRef.current()
       }
     }
     window.addEventListener('keydown', onKeyDown)
@@ -539,32 +503,25 @@ export default function CardStage({ admin, onLogout }) {
     >
       <canvas ref={canvasRef} className="studio-particles" aria-hidden="true" />
 
-      <header className="stage-header">
-        <div className="stage-brand">
-          <p className="studio-eyebrow">AWS SBG VIT Vellore</p>
-          <h1>AWS SBG Studio</h1>
-          <p className="studio-admin-name">{admin.name}</p>
-        </div>
-        <button
-          type="button"
-          className="studio-btn studio-btn-secondary"
-          onClick={() => {
-            clearTimers()
-            cancelAnims(dealAnimsRef)
-            cancelAnims(selAnimsRef)
-            onLogout()
-          }}
-          data-testid="logout"
-        >
-          Log out
+      <StageHeader
+        admin={admin}
+        onLogout={() => {
+          clearTimers()
+          cancelAnims(dealAnimsRef)
+          cancelAnims(selAnimsRef)
+          onLogout()
+        }}
+      >
+        <button type="button" className="studio-btn studio-btn-secondary" onClick={onExit} data-testid="to-home">
+          Dashboard
         </button>
-      </header>
+      </StageHeader>
 
       <div className="stage-arena">
         <div className="card-grid">
           {CARDS.map((card, i) => {
             const isSelected = selectedIndex === i
-            const showTbaBack = isSelected && (stage === 'opening' || stage === 'open' || stage === 'closing')
+            const showOptions = isSelected && (stage === 'opening' || stage === 'open' || stage === 'closing')
             const backVisible = isSelected && stage === 'open'
             const frontInteractive = stage === 'ready'
 
@@ -611,20 +568,39 @@ export default function CardStage({ admin, onLogout }) {
                   </button>
 
                   <div
-                    className={'card-face card-back' + (showTbaBack ? ' is-tba' : '')}
+                    className={'card-face card-back' + (showOptions ? ' is-open' : '')}
                     aria-hidden={!backVisible}
-                    data-testid={showTbaBack ? 'card-tba' : undefined}
+                    data-testid={showOptions ? 'card-options' : undefined}
                   >
-                    {showTbaBack ? (
-                      <div className="card-tba-inner">
-                        <p className="card-tba-label">{card.label}</p>
-                        <h2 className="card-tba-title">TBA</h2>
+                    {showOptions ? (
+                      <div className="card-open-inner">
+                        <h2 className="card-open-title">{card.label}</h2>
+                        <div className="card-options" role="group" aria-label={card.label}>
+                          {card.options.map((o) => (
+                            <button
+                              key={o.label}
+                              type="button"
+                              className="card-option"
+                              aria-pressed={option === o.label}
+                              tabIndex={backVisible ? 0 : -1}
+                              onClick={() => setOption(o.label)}
+                              data-testid="card-option"
+                            >
+                              {o.label}
+                            </button>
+                          ))}
+                        </div>
+                        <p className="card-option-note" role="status" data-testid="card-option-note">
+                          {option
+                            ? card.options.find((o) => o.label === option)?.note + ' Not built yet.'
+                            : 'Choose an option.'}
+                        </p>
                         <button
                           ref={(el) => {
                             backBtnRefs.current[i] = el
                           }}
                           type="button"
-                          className="studio-btn studio-btn-secondary card-tba-back"
+                          className="studio-btn studio-btn-secondary card-open-back"
                           tabIndex={backVisible ? 0 : -1}
                           onClick={closeCard}
                           data-testid="card-back"

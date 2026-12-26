@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import CardStage from './CardStage'
+import Dashboard from './Dashboard'
 import './studio.css'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL?.trim()
@@ -31,6 +32,27 @@ function clearSavedSupabaseSession() {
   } catch {
     // Ignore storage errors if unavailable.
   }
+}
+
+// What a signed-in admin sees: the dashboard, or the four cards opened from its red button.
+function Workspace({ admin, onLogout }) {
+  const [view, setView] = useState('home')
+  const cameBack = useRef(false)
+  if (view === 'cards') {
+    return (
+      <CardStage
+        admin={admin}
+        onLogout={onLogout}
+        onExit={() => {
+          cameBack.current = true
+          setView('home')
+        }}
+      />
+    )
+  }
+  return (
+    <Dashboard admin={admin} onLogout={onLogout} onOpenCards={() => setView('cards')} focusButton={cameBack.current} />
+  )
 }
 
 export default function StudioApp() {
@@ -278,5 +300,5 @@ export default function StudioApp() {
     )
   }
 
-  return <CardStage admin={admin} onLogout={handleLogout} />
+  return <Workspace admin={admin} onLogout={handleLogout} />
 }

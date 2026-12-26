@@ -1,0 +1,37 @@
+/* The two photo screens of About, restyled to continue the hero and the manifesto: the same typeface and
+   palette, rounded frames, and the aurora's glow in the corners. Timing and motion are unchanged.
+
+   1. The BUILD portal's photo montage and its label. */
+.about-window .about-montage-full{gap:.55vw;padding:.55vw;background:#08080D}
+.about-window .about-media-tile{border-radius:clamp(8px,1vw,16px);box-shadow:inset 0 0 0 1px #ffffff14}
+.about-window .about-media-tile img,.about-window .about-real-media video{filter:brightness(.97) saturate(1) contrast(1.02)}
+/* The photos and the video are the point of this screen: only a light wash over them, and the caption is
+   plain type in the corner with no panel behind it. */
+.about-window .portal-tone{background:linear-gradient(200deg,#a855f714 0%,#0000 34%),linear-gradient(20deg,#ff6a0014 0%,#0000 30%)}
+.about-window .about-window-label{align-self:flex-start;gap:clamp(4px,.8vh,9px);margin:0 0 3.4vh 3.2vw;padding:0;border:0;border-radius:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;font-family:"Outfit Variable",Outfit,system-ui,Arial,sans-serif;text-shadow:0 1px 2px #000c,0 2px 18px #000b,0 0 34px #0009}
+.about-window .about-window-label strong{font:800 clamp(24px,3.3vw,56px)/1 "Outfit Variable",Outfit,Arial,sans-serif;letter-spacing:-.03em;color:#F5F1FA}
+.about-window .about-window-label strong em{font-style:normal;color:#CBA6FF}
+
+/* 2. "Built by students." */
+.about-panel.about-identity.identity-cinema{font-family:"Outfit Variable",Outfit,system-ui,Arial,sans-serif;background:radial-gradient(ellipse 44% 50% at 3% 104%,#ff6a0033,#0000 70%),radial-gradient(ellipse 48% 58% at 99% 102%,#a855f73d,#0000 70%),#08080D}
+/* A glow behind the photograph (the frame itself is clipped while it wipes in). */
+.identity-cinema::before{content:"";position:absolute;top:4vh;right:1.5vw;width:60vw;height:69vh;pointer-events:none;background:radial-gradient(ellipse at 60% 50%,#a855f738 0%,#ff6a001a 40%,#0000 68%)}
+.identity-cinema .identity-photo{border-radius:clamp(14px,1.6vw,26px);background:#14101f}
+.identity-cinema .identity-photo img{filter:saturate(.96) contrast(1.04) brightness(.95)}
+.identity-cinema .identity-photo::after{background:linear-gradient(90deg,#08080d8c,#0000 36%),linear-gradient(0deg,#08080d80,#0000 32%);border-radius:inherit;box-shadow:inset 0 0 0 1.5px #cba6ff59}
+.identity-cinema .identity-photo-note{font:500 clamp(10px,.82vw,12.5px)/1.3 "Outfit Variable",Outfit,system-ui,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#b9b2c6}
+.identity-cinema .identity-photo-note b{font-weight:600;color:#FF9900}
+.identity-cinema h2.identity-heading{font-family:"Outfit Variable",Outfit,Arial,Helvetica,sans-serif;font-weight:800;line-height:.9;letter-spacing:-.04em;color:#F5F1FA}
+.identity-cinema .identity-heading>.about-word:nth-child(2){color:#F5F1FA}
+.identity-cinema .identity-heading>.identity-future{letter-spacing:-.035em;color:#CBA6FF}
+.identity-cinema .identity-future .about-letter{background:linear-gradient(180deg,#CBA6FF 14%,#A855F7 92%);-webkit-background-clip:text;background-clip:text;color:#0000}
+.identity-cinema .identity-copy p{font-family:inherit;color:#cfc9da}
+.identity-cinema .identity-copy p strong{color:#F5F1FA}
+.identity-cinema .identity-gallery-link{gap:10px;margin-top:2.2vh;padding:0 16px;border:1px solid #cba6ff8c;border-radius:10px;background:#110e1cb8;color:#F5F1FA;font:600 clamp(12.5px,1vw,15px)/1.2 "Outfit Variable",Outfit,system-ui,Arial,sans-serif;transition:border-color .3s,background .3s,box-shadow .3s}
+.identity-cinema .identity-gallery-link svg{color:#CBA6FF}
+.identity-cinema .identity-gallery-link:hover,.identity-cinema .identity-gallery-link:focus-visible{border-color:#CBA6FF;background:#2a2142d9;box-shadow:0 0 26px -10px #cba6ffb3}
+@media(max-width:700px){
+ .about-window .about-window-label{margin:0 4vw 2.4vh}
+ .identity-cinema .identity-photo{border-radius:0}
+ .identity-cinema::before{display:none}
+}

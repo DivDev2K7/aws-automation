@@ -1,6 +1,12 @@
 import {BufferGeometry,Float32BufferAttribute} from 'three'
 import svg from '../vendor/aws.svg?raw'
-import {portraitWidth,portraitHeight,portraitBase64} from './portrait-data'
+import * as jassy from './portrait-data'
+import * as vogels from './portrait-data-vogels'
+import * as garman from './portrait-data-garman'
+// The intro's portraits, left to right. All masks share one size. Each is drawn at PORTRAIT_SIZE of the
+// single-portrait size and PORTRAIT_GAP apart (in the same units); loader.css places the names to match.
+const portraits=[vogels,jassy,garman]
+export const PORTRAIT_SIZE=.8,PORTRAIT_GAP=2.23
 
 let mask,clubMask
 // Four rotated crenellated bars, traced from the supplied club emblem.
@@ -33,10 +39,9 @@ function sampleMark(){
  return mask={points:Uint32Array.from(points),gap,mid:(firstRow+priorRow)/2}
 }
 const lobes=[[-1.56,-.31,-.03,.73,.63,.68],[-.99,-.02,.14,.85,.86,.74],[-.37,.27,-.18,.82,.95,.83],[.22,.40,.07,.95,1.02,.91],[.91,.14,-.12,.78,.79,.74],[1.52,-.24,.04,.78,.69,.66],[.7,-.38,.28,1.05,.57,.70],[-.5,-.44,.31,1.14,.53,.62]]
-let portraitCDF
-function portraitPoints(count){
+function portraitPoints({portraitWidth,portraitHeight,portraitBase64},count){
  const bytes=Uint8Array.from(atob(portraitBase64),c=>c.charCodeAt(0))
- if(!portraitCDF){let sum=0;portraitCDF=Float64Array.from(bytes,v=>sum+=Math.pow(v/255,1.5))}
+ let total=0;const portraitCDF=Float64Array.from(bytes,v=>total+=Math.pow(v/255,1.5))
  let seed=54123;const rand=()=> (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
  const sum=portraitCDF[portraitCDF.length-1]
  return Array.from({length:count},(_,sample)=>{
@@ -69,7 +74,10 @@ export function makeField(count,portraitOnly=false){
  let clubSeed=3817
  const clubRand=()=> (clubSeed=(Math.imul(clubSeed,1664525)+1013904223)>>>0)/4294967296
  const clubPoints=Array.from({length:count},()=>{const pixel=club[Math.floor(clubRand()*club.length)],x=pixel%720,y=Math.floor(pixel/720);return [x+clubRand()-.5,y+clubRand()-.5]}).sort((a,b)=>a[0]-b[0])
- const face=portraitPoints(count)
+ // A third of the particles per portrait, side by side; sorted left to right so each keeps to its side when they
+ // later fly to the AWS mark.
+ const share=Math.ceil(count/portraits.length)
+ const face=portraits.flatMap((data,k)=>portraitPoints(data,share).map(([x,y,z,tone])=>[x*PORTRAIT_SIZE+(k-(portraits.length-1)/2)*PORTRAIT_GAP,y*PORTRAIT_SIZE,z,tone])).sort((a,b)=>a[0]-b[0])
  for(let i=0;i<count;i++){
   attrs.faceTarget.push(face[i][0],face[i][1],face[i][2]);attrs.faceTone.push(face[i][3]);const p=portraitOnly?face[i]:cloud[i], pixel=logo.points[Math.floor((i+rand())/count*logo.points.length)],x=pixel%640,y=Math.floor(pixel/640)
   attrs.position.push(p[0],p[1],p[2]);attrs.lighting.push(p[3]);attrs.target.push((x-320)/140,(logo.mid-y)/140,0)

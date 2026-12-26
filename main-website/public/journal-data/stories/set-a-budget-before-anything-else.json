@@ -1,0 +1,41 @@
+{
+ "slug": "set-a-budget-before-anything-else",
+ "title": "Set a budget before anything else",
+ "dek": "Ten minutes in the billing console, so that your next surprise is a nice one.",
+ "author": "Tara V.",
+ "date": "2026-12-14",
+ "topic": "build",
+ "tags": [
+  "billing",
+  "beginners"
+ ],
+ "body": [
+  {
+   "type": "text",
+   "text": "The first thing to create in a new AWS account is an email to yourself. AWS Budgets will send one when your spending passes a number you choose, and it takes about ten minutes to set up."
+  },
+  {
+   "type": "heading",
+   "text": "Pick a small number"
+  },
+  {
+   "type": "text",
+   "text": "Choose an amount that would annoy you but not hurt you. The aim is to hear about a forgotten database in days, before it has been running for a month."
+  },
+  {
+   "type": "code",
+   "lang": "bash",
+   "code": "aws budgets create-budget \\\n  --account-id 111122223333 \\\n  --budget '{\"BudgetName\":\"student-monthly\",\"BudgetLimit\":{\"Amount\":\"5\",\"Unit\":\"USD\"},\"TimeUnit\":\"MONTHLY\",\"BudgetType\":\"COST\"}' \\\n  --notifications-with-subscribers '[{\"Notification\":{\"NotificationType\":\"ACTUAL\",\"ComparisonOperator\":\"GREATER_THAN\",\"Threshold\":50,\"ThresholdType\":\"PERCENTAGE\"},\"Subscribers\":[{\"SubscriptionType\":\"EMAIL\",\"Address\":\"you@example.com\"}]}]'",
+   "caption": "Emails you once half of a five dollar budget is spent. Replace the account ID and the address."
+  },
+  {
+   "type": "heading",
+   "text": "Know what it does not do"
+  },
+  {
+   "type": "text",
+   "text": "A budget alert is a smoke alarm. It does not turn off the cooker. Billing data also arrives a few times a day at most, so an expensive mistake can run for hours before the email lands. When you finish a tutorial, delete what you made."
+  }
+ ],
+ "minutes": 1
+}

@@ -1,7 +1,14 @@
 import React,{useLayoutEffect,useRef} from 'react'
 import gsap from 'gsap'
 import BuilderPhilosophy from './BuilderPhilosophy'
+import BoardPrelude from './BoardPrelude'
+import ClubDomains from './ClubDomains'
 import './about-manifesto.css'
+import './about-statement.css'
+import './identity-cinema.css'
+import './about-moments.css'
+// A crop of gallery photo 49 that leaves out one person at their request.
+import identityPhoto from './assets/identity-photo.webp'
 
 const photoTiles=[
  {title:'Club team',image:'/about-media/team.webp'},
@@ -21,18 +28,18 @@ function MediaPortal({clip,still}){
   <svg className="about-window-svg" width="0" height="0" aria-hidden="true"><defs>
    <mask id="about-v3-mask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%" style={{maskType:'luminance'}}>
     <rect className="portal-fill" x="0" y="0" width="100%" height="100%" fill="white" opacity="0"/>
-    <text className="portal-mask-type" fill="white" fontFamily="Arial, Helvetica, sans-serif" fontWeight="900" textAnchor="middle" dominantBaseline="central" lengthAdjust="spacingAndGlyphs">BUILD</text>
+    <text className="portal-mask-type" fill="white" fontFamily="Outfit Variable, Outfit, Arial, Helvetica, sans-serif" fontWeight="800" textAnchor="middle" dominantBaseline="central" lengthAdjust="spacingAndGlyphs">BUILD</text>
    </mask>
   </defs></svg>
   <div className="about-portal-surface">
    <div className="about-montage-full about-real-media">{montage.map((e,i)=><div key={e.title} className="about-media-tile" style={{'--tile-i':i}}><img src={e.image} alt=""/>{e.video&&!still&&<video ref={clip} src={e.video} poster={e.image} muted loop playsInline preload="none" aria-hidden="true"/>}</div>)}</div>
    <div className="portal-tone"/>
   </div>
-  <div className="about-window-label"><span>FROM CURIOSITY TO CREATION</span><strong>Ideas in motion.</strong><small>AWS SBG / VIT VELLORE — real club moments</small></div>
+  <div className="about-window-label"><strong>Ideas in <em>motion.</em></strong></div>
  </div>
 }
-export default function AboutManifesto({still,api}){
- const root=useRef(),clip=useRef()
+export default function AboutManifesto({still,api,onSeekPillar}){
+ const root=useRef(),clip=useRef(),pillarApi=useRef(null)
  useLayoutEffect(()=>{
   const el=root.current
   if(still){api.current=()=>{};return()=>{api.current=null}}
@@ -43,6 +50,7 @@ export default function AboutManifesto({still,api}){
    const measure=()=>q('.about-word').forEach(word=>{const rect=word.getBoundingClientRect();word.querySelectorAll('.about-letter').forEach(char=>{const r=char.getBoundingClientRect();char.style.transformOrigin=(rect.left+rect.width*.5-r.left)+'px 50%'})})
    measure()
    const statement=q(".about-statement")[0],philosophy=q(".about-philosophy")[0],identity=q(".about-identity")[0],portal=q(".about-window")[0],surface=q(".about-portal-surface")[0],mask=q(".portal-mask-type")[0],fill=q(".portal-fill")[0],anchor=q(".build-anchor")[0],tiles=q(".about-media-tile"),echoes=q(".type-echo"),build=q(".build-anchor .about-letters")[0],label=q(".about-window-label")[0];
+   const prelude=q(".board-prelude")[0],domains=q(".club-domains")[0];let lastPrelude=-1,lastDomains=-1
    let bounds=null,lastProgress=-1,raf=0,previousPortal=-1,previousPhase="",videoWanted=false,disposed=false
    const syncVideo=()=>{const video=clip.current;if(!video)return;const wanted=!disposed&&lastProgress>=.335&&lastProgress<.60&&!document.hidden;if(wanted===videoWanted)return;videoWanted=wanted;if(wanted)video.play().then(()=>{if(!videoWanted||disposed)video.pause()}).catch(()=>{videoWanted=false});else video.pause()}
    function readBounds(){
@@ -84,14 +92,29 @@ export default function AboutManifesto({still,api}){
    tl.fromTo(q('.world-visual,.world-footer'),{y:25,opacity:0},{y:0,opacity:1,stagger:.012,duration:.065,ease:'power3.out'},.555)
    tl.to(q('.about-philosophy'),{clipPath:'inset(0% 0 100% 0)',duration:.065},.80)
    tl.fromTo(q('.about-identity'),{autoAlpha:1,clipPath:'inset(100% 0 0% 0)'},{autoAlpha:1,clipPath:'inset(0% 0 0% 0)',duration:.075},.80)
-   tl.fromTo(q('.about-identity .about-letter'),{yPercent:105,rotationX:-45,opacity:0},{yPercent:0,rotationX:0,opacity:1,stagger:{each:.0015,from:'start'},duration:.075,ease:'power3.out'},.835)
-   tl.fromTo(q('.identity-copy'),{opacity:0,y:25},{opacity:1,y:0,duration:.075},.91)
+   tl.fromTo(q('.identity-photo'),{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.12,ease:'power2.inOut'},.805)
+   tl.fromTo(q('.identity-photo img'),{scale:1.12},{scale:1,duration:.19,ease:'none'},.805)
+   tl.fromTo(q('.identity-heading > .about-word:not(.identity-future) .about-letters'),{yPercent:115},{yPercent:0,stagger:.018,duration:.07,ease:'power3.out'},.83)
+   tl.fromTo(q('.identity-future .about-letters'),{yPercent:115},{yPercent:0,duration:.075,ease:'power3.out'},.91)
+   tl.fromTo(q('.identity-photo-note'),{opacity:0},{opacity:1,duration:.06},.90)
+   tl.fromTo(q('.identity-copy'),{opacity:0,y:20},{opacity:1,y:0,duration:.09},.87)
    // Explicit end marker: progress remains normalized to the shared sticky stage.
    tl.to({}, {duration:1},0)
-   api.current=p=>{
-    if(p===lastProgress)return;lastProgress=p;tl.progress(p);renderPortal(p);syncVideo()
-    const phase=p<.12?"converging":p<.31?"statement":p<.55?"expansion":p<.81?"pillars":"identity";if(phase!==previousPhase){el.dataset.phase=phase;previousPhase=phase}
-    const a=p<.17||p>=.31,b=p<.59||p>=.80,c=p<.86;if(statement.inert!==a)statement.inert=a;if(philosophy.inert!==b)philosophy.inert=b;if(identity.inert!==c)identity.inert=c
+   const bridge=gsap.timeline({paused:true})
+   // Opaque from the first frame of the wipe: it now crosses Events, and must not show Domains through it.
+   bridge.fromTo(prelude,{autoAlpha:0},{autoAlpha:1,duration:.004,ease:"none"},0)
+   bridge.fromTo(prelude,{clipPath:"inset(0 0 0 100%)"},{clipPath:"inset(0 0 0 0%)",duration:.36,ease:"power2.inOut"},0)
+   bridge.fromTo(q(".prelude-word"),{yPercent:115},{yPercent:0,stagger:.08,duration:.31,ease:"power3.out"},.16)
+   bridge.fromTo(q(".prelude-kicker,.prelude-copy,.prelude-direction"),{opacity:0,y:14},{opacity:1,y:0,stagger:.07,duration:.24,ease:"power2.out"},.33)
+   bridge.fromTo(q(".prelude-photo-frame"),{clipPath:"inset(0 0 0 100%)"},{clipPath:"inset(0 0 0 0%)",duration:.53,ease:"power3.inOut"},.08)
+   bridge.fromTo(q(".prelude-photo-frame img"),{scale:1.06},{scale:1,duration:.70,ease:"power2.out"},.10)
+   bridge.fromTo(q(".prelude-portrait figcaption"),{opacity:0,y:8},{opacity:1,y:0,duration:.23},.48)
+   bridge.to({}, {duration:1},0)
+   api.current=(p,b=0,d=0)=>{
+    if(p===lastProgress&&b===lastPrelude&&d===lastDomains)return;lastProgress=p;lastPrelude=b;lastDomains=d;tl.progress(p);bridge.progress(b);renderPortal(p);pillarApi.current?.(p);syncVideo();prelude.inert=b<.5
+    gsap.set(identity,{yPercent:-180*d});gsap.set(domains,{yPercent:-100*d});domains.style.visibility=d>0?"visible":"hidden";domains.inert=d<.04||b>.5
+    const phase=p<.12?"converging":p<.31?"statement":p<.55?"expansion":p<.81?"pillars":b>.01?"board-prelude":d>.01?"domains":"identity";if(phase!==previousPhase){el.dataset.phase=phase;previousPhase=phase}
+    const a=p<.17||p>=.31,pillarInactive=p<.59||p>=.80,c=p<.86||d>.25||b>.06;if(statement.inert!==a)statement.inert=a;if(philosophy.inert!==pillarInactive)philosophy.inert=pillarInactive;if(identity.inert!==c)identity.inert=c
    }
    api.current(0)
    document.addEventListener("visibilitychange",syncVideo)
@@ -101,20 +124,25 @@ export default function AboutManifesto({still,api}){
  },[still,api])
  return <section ref={root} id="about" className={'about-manifesto '+(still?'about-still':'')} aria-label="About AWS Student Builder Group">
   <div className="about-statement about-panel">
-   <div className="statement-kicker"><span>02 / WHO WE ARE</span><span>THE BUILDER MANIFESTO</span></div>
+   <div className="statement-kicker"><span>THE BUILDER MANIFESTO</span></div>
    <h2 aria-label="We don't just learn. We build." className="statement-heading">
     <span className="statement-line about-word"><Letters word="WE DON'T" trail/></span>
     <span className="statement-line about-word statement-outline"><Letters word="JUST LEARN." trail/></span>
     <span className="statement-line about-word statement-accent"><span className="build-prefix"><Letters word="WE "/></span><span className="build-anchor"><Letters word="BUILD" trail/></span><span className="build-period">.</span></span>
    </h2>
-   <div className="statement-aside"><span>STUDENT-LED. CLOUD-POWERED.</span><span>Ideas into reality <b>↘</b></span></div>
   </div>
   <MediaPortal clip={clip} still={still}/>
-  <BuilderPhilosophy still={still} montage={montage} review={true}/>
-  <div className="about-identity about-panel">
-   <div className="statement-kicker"><span>02 / OUR IDENTITY</span><span>AWS SBG × VIT VELLORE</span></div>
-   <h2 aria-label="Built by students. For the builders of tomorrow."><span className="about-word"><Letters word="Built by students."/></span><span className="about-word"><Letters word="For the builders"/></span><span className="about-word"><Letters word="of tomorrow."/></span></h2>
-   <div className="identity-copy"><span>STUDENT-LED.<br/>CLOUD-POWERED.</span><p>A community at VIT Vellore exploring cloud computing, artificial intelligence and emerging technologies through hands-on experiences and collaborative projects.</p></div>
+  <BuilderPhilosophy still={still} montage={montage} api={pillarApi} onSeek={onSeekPillar}/>
+  <div className="about-identity about-panel identity-cinema">
+   <figure className="identity-photo"><img src={identityPhoto} alt="Club members together at a campus gathering" decoding="async"/></figure>
+   <span className="identity-photo-note"><b>VIT VELLORE</b> Beyond the keyboard.</span>
+   <h2 className="identity-heading" aria-label="Built by students. For the builders of tomorrow.">
+    <span className="about-word"><Letters word="Built by"/></span><span className="about-word"><Letters word="students."/></span>
+    <span className="about-word identity-future"><span className="identity-future-line"><Letters word="For the builders"/></span>{' '}<span className="identity-future-line"><Letters word="of tomorrow."/></span></span>
+   </h2>
+   <div className="identity-copy"><p><strong>A student-led community at VIT Vellore.</strong> We explore cloud computing, AI and emerging technologies through hands-on workshops and collaborative projects.</p><a href="#gallery" className="identity-gallery-link">More club moments <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M6 4h10v10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></a></div>
   </div>
+  <ClubDomains/>
+  <BoardPrelude/>
  </section>
 }

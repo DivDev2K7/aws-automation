@@ -1,0 +1,4 @@
+Caveat (handwriting typeface used on the Events book pages)
+Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
+Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
+Bundled locally from the @fontsource/caveat npm package (latin subset, weights 400 and 700).

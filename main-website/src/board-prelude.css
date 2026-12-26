@@ -1,0 +1,44 @@
+/* The shared About pin holds this chapter until the existing Board glass wipe takes over. */
+.about-panel.board-prelude{display:block;padding:0;z-index:4;visibility:hidden;opacity:0;background:radial-gradient(ellipse at 78% 52%,#241a34 0%,#110f17 39%,#0b0c0e 78%);isolation:isolate}
+.prelude-content{position:absolute;left:5vw;width:48vw;top:50%;transform:translateY(-50%);z-index:1}
+.prelude-kicker{margin:0 0 3vh;color:#ffab4c;font:500 clamp(13px,1.4vw,20px)/1.3 Arial,sans-serif;letter-spacing:.025em}
+.board-prelude h2{font:900 min(10.1vw,17vh)/.82 Arial,Helvetica,sans-serif;letter-spacing:-.068em;margin:0;color:#eee9e3}
+.prelude-mask{display:block;overflow:hidden;padding:.04em .075em .08em 0}
+.prelude-word{display:block;white-space:nowrap}
+.prelude-accent{color:#c6a8ff}
+.prelude-copy{font:400 clamp(15px,1.65vw,24px)/1.4 Arial,sans-serif;color:#d4cedc;margin:3vh 0 0;max-width:95%}
+.prelude-direction{position:absolute;right:5vw;bottom:7vh;display:flex;align-items:center;gap:15px;color:#ffab4c;font:12px Arial,sans-serif}
+.prelude-direction svg{width:36px;height:24px}
+.about-still .board-prelude{visibility:visible;opacity:1;min-height:68svh}
+@media(max-width:700px){
+ .prelude-content{left:6vw;width:88vw;top:7vh;transform:none}
+ .board-prelude h2{font-size:min(16vw,12vh);letter-spacing:-.06em}
+ .prelude-kicker{font-size:13px;margin-bottom:2vh}
+ .prelude-copy{font-size:16px;max-width:90%;margin-top:3vh}
+ .prelude-direction{right:6vw;bottom:6vh}
+}
+@media(max-height:500px) and (min-width:701px){.board-prelude h2{font-size:min(10.1vw,20vh)}.prelude-copy{font-size:14px}.prelude-kicker{font-size:12px}}
+
+/* Keep the entire original group photo in view; never crop individual members. */
+.prelude-portrait{position:absolute;right:5vw;top:50%;width:42vw;max-width:88vh;transform:translateY(-50%);margin:0;z-index:0}
+.prelude-photo-frame{position:relative;aspect-ratio:3/2;overflow:hidden;background:#1b1920;box-shadow:0 0 0 1px #c6a8ff38}
+.prelude-photo-frame img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 50%}
+.prelude-portrait figcaption{display:flex;justify-content:space-between;gap:8px;margin-top:1.5vh;color:#ada4b8;font:10px/1.4 Consolas,monospace;letter-spacing:.08em}
+.prelude-portrait figcaption span:first-child{color:#ffab4c}
+@media(max-width:700px){
+ .prelude-portrait{top:48%;right:6vw;width:88vw;max-width:none;transform:none}
+ .prelude-portrait figcaption{font-size:8px}
+ .board-prelude .prelude-copy{font-size:14px;margin-top:1.8vh}
+ .prelude-direction{bottom:4vh}
+}
+@media(max-width:700px) and (max-height:650px){
+ .prelude-content{top:5vh}
+ .board-prelude h2{font-size:min(15vw,11vh)}
+ .prelude-portrait{top:45%;width:min(88vw,66vh);right:6vw}
+}
+@media(max-height:500px) and (min-width:701px){
+ .prelude-portrait{max-width:72vh}
+ .prelude-content{width:48vw}
+ .prelude-portrait figcaption{font-size:8px}
+}
+.about-still .board-prelude{min-height:100svh}

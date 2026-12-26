@@ -1,6 +1,6 @@
 # Contributing to AWS SBG VIT Creative
 
-Welcome! This is a collaborative creative website, not a place to experiment directly on the stable branch. Read [AGENTS.md](AGENTS.md), [architecture](docs/ARCHITECTURE.md) and [design guidelines](docs/DESIGN.md) before changing an animation or section.
+Welcome! This is a collaborative creative website, not a place to experiment directly on the stable branch. Read [AGENTS.md](AGENTS.md), [architecture](main-website/docs/ARCHITECTURE.md) and [design guidelines](main-website/docs/DESIGN.md) before changing an animation or section.
 
 ## Mandatory workflow: branch, test, PR, review, merge
 
@@ -43,7 +43,7 @@ If main changes during your work, integrate the latest main into your feature br
 - [ ] External code/assets are licensed and attribution updated.
 - [ ] Documentation and changelog updated when appropriate.
 
-See [architecture](docs/ARCHITECTURE.md) for scroll and rendering dependencies. Some tests are historical and others require local review assets; report what actually ran, rather than implying all tests passed.
+See [architecture](main-website/docs/ARCHITECTURE.md) for scroll and rendering dependencies. Some tests are historical and others require local review assets; report what actually ran, rather than implying all tests passed.
 
 ## Maintainers
 

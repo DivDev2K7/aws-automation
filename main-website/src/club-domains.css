@@ -1,0 +1,45 @@
+/* The identity and this continuation travel on one shared vertical scroll clock. */
+.about-panel.club-domains{position:absolute;inset:100% 0 auto;height:180svh;box-sizing:border-box;display:grid;grid-template-rows:auto 1fr auto;gap:3vh;padding:7vh 5vw 6vh;background:#0b0c0e;visibility:hidden;color:#eee9e3;isolation:isolate;overflow:hidden}
+.domains-header{display:grid;grid-template-columns:1.4fr .6fr;align-items:end;column-gap:5vw}
+.domains-kicker{grid-column:1/-1;display:flex;justify-content:space-between;color:#b7adbf;font:11px/1.4 Consolas,monospace;letter-spacing:.13em;border-top:1px solid #c6a8ff42;padding-top:2vh;margin:0 0 3vh}
+.domains-kicker span:first-child{color:#ffab4c}
+.domains-header h2{margin:0;font:900 min(8.5vw,12vh)/.92 Arial,sans-serif;letter-spacing:-.065em}
+.domains-header h2 em{font-style:normal;color:#c6a8ff}
+.domains-header>p:last-child{font:400 clamp(15px,1.4vw,21px)/1.5 Arial,sans-serif;color:#c8c1cf;margin:0 0 .5vh;max-width:350px}
+.domains-list{display:grid;grid-template-rows:repeat(6,minmax(0,1fr));list-style:none;padding:0;margin:0;min-height:0;border-top:1px solid #bda9d333}
+.domain-entry{display:grid;grid-template-columns:3.5vw 5vw minmax(0,1fr) minmax(0,.85fr);column-gap:2vw;align-items:center;border-bottom:1px solid #bda9d333;min-height:0}
+.domain-number{color:#a69bb4;font:11px Consolas,monospace;letter-spacing:.1em}
+.domain-mark{color:#ffab4c;width:clamp(22px,3vw,44px);height:auto}
+.domain-entry h3{font:800 clamp(32px,5.8vw,10vh)/.95 Arial,sans-serif;letter-spacing:-.06em;margin:0}
+.domain-entry h3 span{color:#c6a8ff}
+.domain-copy strong{display:block;color:#eee9e3;font:600 clamp(14px,1.5vw,22px)/1.3 Arial,sans-serif;margin-bottom:.7vh}
+.domain-copy p{font:400 clamp(13px,1.15vw,17px)/1.45 Arial,sans-serif;color:#bcb5c4;margin:0;max-width:380px}
+.domains-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#a69bb4;font:10px/1.4 Consolas,monospace;letter-spacing:.1em}
+.domains-footer span:last-child{color:#ffab4c;display:flex;gap:10px;align-items:center}
+.domains-footer svg{width:20px;height:20px}
+@media(max-width:700px){
+ .about-panel.club-domains{padding:6vh 6vw 5vh;gap:2vh}
+ .domains-header{grid-template-columns:1fr;row-gap:1.4vh}
+ .domains-header h2{font-size:min(11.8vw,8.5vh)}
+ .domains-kicker{font-size:8px;margin-bottom:1vh}
+ .domains-header>p:last-child{font-size:14px}
+ .domain-entry{grid-template-columns:22px 25px 1fr;gap:.65vh 11px;align-content:center;align-items:center}
+ .domain-entry h3{font-size:clamp(26px,8vw,48px)}
+ .domain-copy{grid-column:3}
+ .domain-copy strong{font-size:13px;margin-bottom:3px}
+ .domain-copy p{font-size:12px;line-height:1.35}
+ .domain-mark{width:23px}
+ .domains-footer{font-size:8px;letter-spacing:.02em}
+}
+@media(max-height:550px) and (min-width:701px){
+ .about-panel.club-domains{padding:4vh 5vw;gap:2vh}
+ .domains-header h2{font-size:11vh}
+ .domains-kicker{margin-bottom:1vh;padding-top:1vh;font-size:9px}
+ .domains-header>p:last-child{font-size:13px}
+ .domain-entry h3{font-size:8vh}
+ .domain-copy strong{font-size:13px;margin-bottom:1px}
+ .domain-copy p{font-size:12px;line-height:1.25}
+}
+.about-still .about-panel.club-domains{position:relative;inset:auto;visibility:visible;height:auto;min-height:0}
+.about-still .domains-list{grid-template-rows:repeat(6,minmax(100px,auto))}
+.about-still .domain-entry{padding:22px 0}

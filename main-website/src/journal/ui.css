@@ -1,0 +1,44 @@
+/* Controls. Ink floods in from the arrow, the way a page is inked from one edge. */
+.ui-icon{width:20px;height:20px;flex:none;display:block}
+.ui-button{--fill:#ff9900;--on:#17100a;--flood:#17100a;--on-flood:#ffb547;position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:stretch;min-height:54px;padding:0;border:0;border-radius:2px;background:var(--fill);color:var(--on)!important;font:600 17px/1.1 'Outfit Variable',Arial,sans-serif;text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .3s,transform .18s,box-shadow .3s}
+.ui-button>span{display:flex;align-items:center;padding:12px 22px}
+.ui-button>i{position:relative;display:grid;place-items:center;width:54px;color:var(--on-flood)}
+.ui-button>i::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--flood);transform-origin:100% 50%;transition:transform .45s cubic-bezier(.65,0,.2,1)}
+.ui-button>i .ui-icon{transition:transform .35s cubic-bezier(.2,.75,.2,1)}
+.ui-button:active{transform:scale(.975)}
+.ui-button:disabled,.ui-button[aria-disabled=true]{opacity:.4;cursor:default;pointer-events:none}
+@media(hover:hover){.ui-button:hover{color:var(--on-flood)!important}.ui-button:hover>i::before{transform:scaleX(12)}.ui-button:hover>i .ui-icon{transform:translateX(5px)}}
+.ui-button:focus-visible{color:var(--on-flood)!important}.ui-button:focus-visible>i::before{transform:scaleX(12)}
+.ui-quiet{--fill:transparent;--on:currentColor;--flood:transparent;--on-flood:currentColor;color:inherit!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 38%,transparent)}
+.ui-quiet>span{padding-right:20px}.ui-quiet>span:not(:last-child){padding-right:4px}
+@media(hover:hover){.ui-quiet:hover{color:inherit!important;box-shadow:inset 0 0 0 1.5px currentColor,inset 0 0 0 99px color-mix(in srgb,currentColor 9%,transparent)}}
+.ui-quiet:focus-visible{color:inherit!important}
+.jr-state .ui-button:not(.ui-quiet){--flood:#3b2510}
+/* A slow fetch: after a moment the arrow gives way to a running line. Quick ones never show it. */
+[data-busy] .ui-icon{animation:ui-out .15s .2s forwards}
+[data-busy]>i::after{content:"";position:absolute;width:22px;height:2px;background:linear-gradient(90deg,transparent,currentColor,transparent) 0/200% 100%;opacity:0;animation:ui-in .15s .25s forwards,ui-run .8s linear infinite}
+@keyframes ui-out{to{opacity:0}}@keyframes ui-in{to{opacity:1}}@keyframes ui-run{from{background-position:200% 0}to{background-position:0 0}}
+
+.ui-iconbutton{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:2px;background:none;color:inherit;cursor:pointer;transition:background .2s,color .2s,transform .18s,opacity .2s}
+@media(hover:hover){.ui-iconbutton:not(:disabled):hover{background:#ffffff1f}}
+.ui-iconbutton:not(:disabled):active{transform:scale(.92)}
+.ui-iconbutton[data-state=open][aria-haspopup],.ui-iconbutton[aria-pressed=true]{background:#ffffff26;color:#ffb547}
+.ui-iconbutton:disabled{opacity:.28;cursor:default}
+.ui-iconbutton{position:relative}
+[data-tip]::after{content:attr(data-tip);position:absolute;z-index:30;left:50%;bottom:calc(100% + 10px);padding:9px 12px;border-radius:2px;background:#f6f1ea;color:#17131d;font:500 14px/1 'Outfit Variable',Arial,sans-serif;white-space:nowrap;box-shadow:0 6px 20px #0006;pointer-events:none;opacity:0;visibility:hidden;transform:translate(-50%,4px);transition:opacity .15s,transform .15s,visibility .15s}
+[data-tip][data-side=right]::after{left:calc(100% + 10px);bottom:auto;top:50%;transform:translate(-4px,-50%)}[data-tip][data-side=left]::after{left:auto;right:calc(100% + 10px);bottom:auto;top:50%;transform:translate(4px,-50%)}
+[data-tip]:focus-visible::after{opacity:1;visibility:visible;transform:translate(-50%,0)}[data-side=right]:focus-visible::after,[data-side=left]:focus-visible::after{transform:translate(0,-50%)}
+@media(hover:hover){[data-tip]:not(:disabled):hover::after{opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:.45s}[data-side]:not([data-side=top]):not(:disabled):hover::after{transform:translate(0,-50%)}}
+[data-tip][aria-expanded=true]::after{display:none}
+
+.ui-tabs{position:relative;display:flex;flex-wrap:wrap;gap:0 6px;margin:0 -12px}
+.ui-tabs button{padding:0 12px;min-height:46px;border:0;border-radius:2px;background:none;color:#5d5666;font:500 17px/1 'Outfit Variable',Arial,sans-serif;cursor:pointer;transition:color .2s,background .2s}
+.ui-tabs button[aria-pressed=true]{color:#17131d}
+@media(hover:hover){.ui-tabs button:hover{color:#17131d;background:#17131d0d}}
+.ui-tabs::after{content:"";position:absolute;left:0;top:0;width:1px;height:3px;background:#e87500;transform-origin:0 0;transform:translate(calc(var(--x,0px) + 12px),calc(var(--y,0px) - 6px)) scaleX(calc(var(--w,24) - 24));transition:transform .45s cubic-bezier(.3,.9,.25,1)}
+.ui-search{position:relative;display:flex;align-items:center;gap:10px;min-height:46px;border-bottom:1.5px solid #17131d66;color:#17131d;transition:border-color .2s,box-shadow .2s}
+.ui-search:hover{border-color:#17131d}.ui-search:focus-within{border-color:#e87500;box-shadow:0 1.5px 0 #e87500}
+.ui-search input{flex:1;min-width:0;padding:12px 0;border:0;outline:0!important;border-radius:0;background:none;color:inherit;font:400 17px/1.2 'Outfit Variable',Arial,sans-serif;color-scheme:light;appearance:none}
+.ui-search input::placeholder{color:#6d6575;opacity:1}.ui-search input::-webkit-search-cancel-button{display:none}
+.ui-search button{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;border:0;background:none;color:inherit;cursor:pointer}.ui-search button:hover{color:#b84300}
+@media(prefers-reduced-motion:reduce){.ui-button,.ui-button *,.ui-button>i::before,.ui-tabs::after,.ui-iconbutton{transition:none}[data-tip]::after{transition:none}.ui-button:active{transform:none}[data-busy]>i::after{animation:ui-in .15s .25s forwards}}

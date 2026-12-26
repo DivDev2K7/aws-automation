@@ -1,0 +1,49 @@
+{
+ "slug": "your-first-deploy-will-break",
+ "title": "Your first deploy will break. Good.",
+ "dek": "A short argument for shipping on day one, when there is almost nothing to go wrong.",
+ "author": "Meera N.",
+ "date": "2026-06-05",
+ "topic": "build",
+ "tags": [
+  "deployment",
+  "beginners"
+ ],
+ "image": "stairs",
+ "body": [
+  {
+   "type": "text",
+   "text": "Deploy the empty page. Do it before the logo, before the database, before anyone has agreed on a name. An empty page that is live teaches you more than a finished one that only opens on your laptop."
+  },
+  {
+   "type": "text",
+   "text": "It will break. A build command will be missing, or a path will be wrong, or a variable will exist on your machine and nowhere else. On day one there are perhaps three things it could be. On day thirty there are three hundred."
+  },
+  {
+   "type": "quote",
+   "text": "On day one there are three things it could be. On day thirty there are three hundred."
+  },
+  {
+   "type": "text",
+   "text": "Once the empty page is up, every change after it is small. You push a heading and see a heading. If something breaks, you know which change did it, because there was only one."
+  },
+  {
+   "type": "heading",
+   "text": "A first afternoon"
+  },
+  {
+   "type": "list",
+   "items": [
+    "Make a page that says hello.",
+    "Put it in a repository.",
+    "Connect the repository to a host that deploys on every push.",
+    "Change the word “hello”. Watch it change for everybody."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "The last step is the one people remember. You typed something in a room in Vellore, and a stranger could read it. Everything else you learn is a larger version of that."
+  }
+ ],
+ "minutes": 1
+}

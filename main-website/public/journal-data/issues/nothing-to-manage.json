@@ -1,0 +1,185 @@
+{
+ "slug": "nothing-to-manage",
+ "number": 2,
+ "title": "Nothing to Manage",
+ "date": "2026-09-01",
+ "cover": "cloud",
+ "ink": "#1c1238",
+ "colour": "#b9a4f2",
+ "spine": "#8f74e0",
+ "description": "An issue about letting go: servers you never meet, a pause worth defending, and what is left to do once the machines are someone else’s job.",
+ "pages": [
+  {
+   "layout": "cover",
+   "tone": "image",
+   "blocks": [
+    {
+     "type": "image",
+     "media": "cloud"
+    },
+    {
+     "type": "line",
+     "text": "The server you never meet"
+    },
+    {
+     "type": "line",
+     "text": "In defence of the cold start"
+    }
+   ],
+   "id": "nothing-to-manage-0"
+  },
+  {
+   "layout": "contents",
+   "tone": "paper",
+   "blocks": [],
+   "id": "nothing-to-manage-1"
+  },
+  {
+   "layout": "letter",
+   "tone": "lavender",
+   "blocks": [
+    {
+     "type": "title",
+     "text": "Hands off"
+    },
+    {
+     "type": "text",
+     "text": "We asked for stories about serverless and got stories about trust. What are you happy to stop looking after? What do you still want to touch?"
+    },
+    {
+     "type": "text",
+     "text": "There are two answers in this issue. One hands everything over and explains the price. The other defends the short, awkward pause that comes with it."
+    },
+    {
+     "type": "text",
+     "text": "Neither is trying to convert you."
+    },
+    {
+     "type": "signature",
+     "text": "The editors"
+    }
+   ],
+   "id": "nothing-to-manage-2"
+  },
+  {
+   "layout": "type",
+   "tone": "violet",
+   "story": "the-server-you-never-meet",
+   "blocks": [
+    {
+     "type": "title",
+     "text": "There are servers."
+    },
+    {
+     "type": "text",
+     "text": "You will never meet them. That is the entire product."
+    }
+   ],
+   "id": "nothing-to-manage-3"
+  },
+  {
+   "layout": "columns",
+   "tone": "paper",
+   "story": "the-server-you-never-meet",
+   "blocks": [
+    {
+     "type": "story-text",
+     "from": 0,
+     "count": 1
+    },
+    {
+     "type": "story-text",
+     "from": 1,
+     "count": 1
+    }
+   ],
+   "id": "nothing-to-manage-4"
+  },
+  {
+   "layout": "feature",
+   "tone": "lavender",
+   "story": "the-server-you-never-meet",
+   "blocks": [
+    {
+     "type": "image",
+     "media": "cloud",
+     "focus": "50% 40%"
+    },
+    {
+     "type": "title",
+     "text": "What you give up"
+    },
+    {
+     "type": "story-text",
+     "from": 3,
+     "count": 1
+    }
+   ],
+   "id": "nothing-to-manage-5"
+  },
+  {
+   "layout": "quote",
+   "tone": "orange",
+   "story": "in-defence-of-the-cold-start",
+   "blocks": [
+    {
+     "type": "quote",
+     "text": "It is what it costs to have nothing running when nobody is asking."
+    }
+   ],
+   "id": "nothing-to-manage-6"
+  },
+  {
+   "layout": "plate",
+   "tone": "image",
+   "story": "in-defence-of-the-cold-start",
+   "blocks": [
+    {
+     "type": "image",
+     "media": "ice",
+     "focus": "50% 50%"
+    },
+    {
+     "type": "caption",
+     "text": "Something warm, waiting."
+    }
+   ],
+   "id": "nothing-to-manage-7"
+  },
+  {
+   "layout": "columns",
+   "tone": "paper",
+   "story": "in-defence-of-the-cold-start",
+   "blocks": [
+    {
+     "type": "story-text",
+     "from": 0,
+     "count": 1
+    },
+    {
+     "type": "story-text",
+     "from": 1,
+     "count": 1
+    }
+   ],
+   "id": "nothing-to-manage-8"
+  },
+  {
+   "layout": "back",
+   "tone": "image",
+   "blocks": [
+    {
+     "type": "image",
+     "media": "cloud",
+     "focus": "10% 88%",
+     "zoom": 3
+    },
+    {
+     "type": "title",
+     "text": "Nothing to see here."
+    }
+   ],
+   "id": "nothing-to-manage-9"
+  }
+ ]
+}

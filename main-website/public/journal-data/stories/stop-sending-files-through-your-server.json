@@ -1,0 +1,70 @@
+{
+ "slug": "stop-sending-files-through-your-server",
+ "title": "Stop sending files through your server",
+ "dek": "A presigned URL lets the browser hand a file straight to S3. Your backend only signs the permission slip.",
+ "author": "Kabir S.",
+ "date": "2026-12-02",
+ "topic": "build",
+ "tags": [
+  "s3",
+  "lambda",
+  "javascript"
+ ],
+ "image": "sheet",
+ "body": [
+  {
+   "type": "text",
+   "text": "Most first attempts at file upload look the same. The browser sends the file to your server, your server holds all of it, and then your server sends it again to storage. You pay for the trip twice, and a large video can hit a request size limit long before it reaches a bucket."
+  },
+  {
+   "type": "text",
+   "text": "There is a shorter route. Your backend creates a presigned URL: a normal web address with a signature and an expiry time inside it. Anyone holding that address can upload one object, to one key, until the clock runs out. The file never touches your server."
+  },
+  {
+   "type": "heading",
+   "text": "1. Sign the request"
+  },
+  {
+   "type": "text",
+   "text": "This handler checks nothing except the file type, so treat it as a starting point. In a real app, make sure the person is signed in before you give them a URL."
+  },
+  {
+   "type": "code",
+   "lang": "js",
+   "code": "import {S3Client, PutObjectCommand} from '@aws-sdk/client-s3'\nimport {getSignedUrl} from '@aws-sdk/s3-request-presigner'\nimport {randomUUID} from 'node:crypto'\n\nconst s3 = new S3Client({})\nconst allowed = new Set(['image/png', 'image/jpeg'])\n\nexport const handler = async event => {\n  const {type} = JSON.parse(event.body ?? '{}')\n  if (!allowed.has(type)) return {statusCode: 400}\n\n  const key = `uploads/${randomUUID()}`\n  const command = new PutObjectCommand({\n    Bucket: process.env.BUCKET,\n    Key: key,\n    ContentType: type,\n  })\n  const url = await getSignedUrl(s3, command, {expiresIn: 60})\n  return {statusCode: 200, body: JSON.stringify({url, key})}\n}",
+   "caption": "The function needs s3:PutObject on uploads/* and nothing more."
+  },
+  {
+   "type": "heading",
+   "text": "2. Upload from the browser"
+  },
+  {
+   "type": "code",
+   "lang": "js",
+   "code": "const {url} = await fetch('/upload-url', {\n  method: 'POST',\n  body: JSON.stringify({type: file.type}),\n}).then(r => r.json())\n\nconst sent = await fetch(url, {\n  method: 'PUT',\n  headers: {'Content-Type': file.type},\n  body: file,\n})\nif (!sent.ok) throw new Error('Upload failed')",
+   "caption": "Use the same Content-Type you signed with."
+  },
+  {
+   "type": "heading",
+   "text": "3. Let the browser in"
+  },
+  {
+   "type": "text",
+   "text": "The browser is now talking to a different origin, so the bucket needs a CORS rule that allows `PUT` from your site. If your upload fails with a message about CORS, this is the first place to look. The second is the content type."
+  },
+  {
+   "type": "heading",
+   "text": "Before you ship it"
+  },
+  {
+   "type": "list",
+   "items": [
+    "Keep the expiry short. A minute is plenty for a file someone has already picked.",
+    "Generate the key yourself. Never use the filename the browser sends.",
+    "Keep the bucket private. Presigned URLs work without making anything public.",
+    "A presigned PUT does not cap the file size. If you need a limit, look at presigned POST and its `content-length-range` condition."
+   ]
+  }
+ ],
+ "minutes": 2
+}

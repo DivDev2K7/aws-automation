@@ -1,0 +1,146 @@
+{
+ "slug": "small-steps",
+ "number": 1,
+ "title": "Small Steps",
+ "date": "2026-06-01",
+ "cover": "stairs",
+ "ink": "#fff8ee",
+ "colour": "#f0642a",
+ "spine": "#d9480f",
+ "description": "The first issue is for first attempts. Put an empty page online, run a workshop people stay for, and find out what breaks while it is still small.",
+ "pages": [
+  {
+   "layout": "cover",
+   "tone": "image",
+   "blocks": [
+    {
+     "type": "image",
+     "media": "stairs"
+    },
+    {
+     "type": "line",
+     "text": "Your first deploy will break. Good."
+    },
+    {
+     "type": "line",
+     "text": "A workshop nobody leaves"
+    }
+   ],
+   "id": "small-steps-0"
+  },
+  {
+   "layout": "contents",
+   "tone": "paper",
+   "blocks": [],
+   "id": "small-steps-1"
+  },
+  {
+   "layout": "letter",
+   "tone": "paper",
+   "blocks": [
+    {
+     "type": "title",
+     "text": "Start badly"
+    },
+    {
+     "type": "text",
+     "text": "Every first issue promises something large. Ours promises something small: one page online, one room of people who stay to the end."
+    },
+    {
+     "type": "text",
+     "text": "Both stories here say the same thing in different ways. Do the frightening part first, while there is very little riding on it."
+    },
+    {
+     "type": "signature",
+     "text": "The editors"
+    }
+   ],
+   "id": "small-steps-2"
+  },
+  {
+   "layout": "type",
+   "tone": "orange",
+   "story": "your-first-deploy-will-break",
+   "blocks": [
+    {
+     "type": "title",
+     "text": "It works on my machine"
+    },
+    {
+     "type": "text",
+     "text": "Then let us ship your machine a little further."
+    }
+   ],
+   "id": "small-steps-3"
+  },
+  {
+   "layout": "columns",
+   "tone": "paper",
+   "story": "your-first-deploy-will-break",
+   "blocks": [
+    {
+     "type": "story-text",
+     "from": 0,
+     "count": 1
+    },
+    {
+     "type": "story-text",
+     "from": 1,
+     "count": 1
+    },
+    {
+     "type": "story-text",
+     "from": 3,
+     "count": 1
+    }
+   ],
+   "id": "small-steps-4"
+  },
+  {
+   "layout": "quote",
+   "tone": "ink",
+   "story": "a-workshop-nobody-leaves",
+   "blocks": [
+    {
+     "type": "quote",
+     "text": "They fell behind at step two, and nobody noticed until step nine."
+    }
+   ],
+   "id": "small-steps-5"
+  },
+  {
+   "layout": "tutorial",
+   "tone": "paper",
+   "story": "a-workshop-nobody-leaves",
+   "blocks": [
+    {
+     "type": "steps",
+     "items": [
+      "Run the whole thing on a borrowed laptop.",
+      "Send the installs early, with a picture of success.",
+      "Prepare a finished copy of every stage.",
+      "Cut a third of the material."
+     ]
+    }
+   ],
+   "id": "small-steps-6"
+  },
+  {
+   "layout": "back",
+   "tone": "image",
+   "blocks": [
+    {
+     "type": "image",
+     "media": "stairs",
+     "focus": "62% 32%",
+     "zoom": 2.6
+    },
+    {
+     "type": "title",
+     "text": "Off you go."
+    }
+   ],
+   "id": "small-steps-7"
+  }
+ ]
+}

@@ -1,0 +1,181 @@
+/* The home hero: a 3D emblem on a pedestal at the centre, a GPU particle aurora beneath it, the promise on
+   the left, four glass cards on the right and a strip of what the club runs along the bottom.
+   Sizes hang off --box (the square holding the emblem's lettering) so the whole centrepiece scales as one.
+   --journey (0 -> 1, set by HeroExperience while the hero scrolls away) shrinks and fades it.
+   Blocks marked .hero-fade get an inline opacity and transform from HeroExperience, so they are placed with
+   offsets and margins, never with their own transform. */
+.hero-experience .hero-frame.ax-hero{
+ --orange:#FF9900;--deep-orange:#FF6A00;--lavender:#CBA6FF;--purple:#A855F7;--white:#F5F1FA;--ink:#08080D;
+ --head:clamp(52px,9svh,76px);--box:calc(min(34vw,57svh)*1.0345);--emblem-x:50%;--emblem-y:42svh;
+ --shrink:calc(1 - var(--journey,0)*.45);--away:calc(1 - var(--journey,0)*2.2);
+ font-family:"Outfit Variable",Outfit,system-ui,Arial,sans-serif;color:var(--white);
+ background:radial-gradient(ellipse 70% 62% at 50% 40%,#13101d 0%,#0b0a12 46%,var(--ink) 100%);
+}
+.ax-hero.hero-frame::before{opacity:.12}
+
+/* Built early and hidden under the intro's last frame: hold every entrance animation at its first frame. */
+.ax-hero.ax-wait,.ax-hero.ax-wait *,.ax-hero.ax-wait *::before,.ax-hero.ax-wait *::after{animation-play-state:paused!important}
+
+/* Aurora */
+.ax-aurora{position:absolute;left:0;right:0;bottom:0;height:72%;z-index:1;pointer-events:none;opacity:calc(1 - max(0,var(--journey,0) - .15)*1.5);-webkit-mask-image:linear-gradient(180deg,#0000 0%,#000 18%);mask-image:linear-gradient(180deg,#0000 0%,#000 18%);animation:ax-fade-in 1.4s .3s backwards}
+.ax-aurora::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 42% 48% at 50% 80%,#ff6a0061,#0000 70%),radial-gradient(ellipse 38% 60% at 92% 66%,#a855f77a,#0000 70%),radial-gradient(ellipse 36% 58% at 6% 70%,#ff7a0066,#0000 70%)}
+.ax-aurora::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#08080d99 0%,#08080d33 10%,#0000 20%)}
+.ax-aurora>div{position:absolute!important;inset:0;width:100%!important;height:100%!important}
+/* Without WebGL: still waves of light, no particles. */
+.ax-aurora-fallback{position:absolute;inset:0;background:radial-gradient(ellipse 60% 44% at 12% 96%,#ff6a0059,#0000 70%),radial-gradient(ellipse 58% 52% at 90% 92%,#a855f766,#0000 70%),radial-gradient(ellipse 40% 26% at 50% 100%,#ff990040,#0000 72%)}
+
+/* Header */
+.hero-experience .ax-hero .hero-header{height:var(--head);justify-content:space-between;gap:20px;padding:0 3.4vw;border-bottom:1px solid #ffffff14;background:linear-gradient(180deg,#08080dd9,#08080d80);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.hero-experience .ax-hero .hero-header .campus-lockup{position:static;height:auto;padding:0;border:0;gap:13px;animation:none;flex:none}
+.hero-experience .ax-hero .campus-lockup img{width:calc(var(--head)*.56);height:calc(var(--head)*.56)}
+.hero-experience .ax-hero .campus-lockup .campus-vit{width:calc(var(--head)*.62);height:calc(var(--head)*.62)}
+.ax-brand-rule{width:1px;height:calc(var(--head)*.48);margin:0 6px;background:#ffffff2e}
+/* The AWS mark: white letters and the orange smile, cut from one glyph by two masks. */
+.ax-aws{position:relative;flex:none;width:calc(var(--head)*.66);aspect-ratio:640/512}
+.ax-aws::before,.ax-aws::after{content:"";position:absolute;inset:0;-webkit-mask:url("../vendor/aws.svg") center/contain no-repeat;mask:url("../vendor/aws.svg") center/contain no-repeat}
+.ax-aws::before{background:var(--white);clip-path:inset(0 0 var(--aws-cut,37%) 0)}
+.ax-aws::after{background:var(--orange);clip-path:inset(calc(100% - var(--aws-cut,37%)) 0 0 0)}
+.hero-experience .ax-hero .hero-nav{gap:clamp(16px,2.7vw,46px);font-size:clamp(12.5px,1.02vw,15px);font-weight:500}
+.hero-experience .ax-hero .hero-nav>a:not(.hero-magnetic){color:#e2dcec;padding:10px 0}
+.hero-experience .ax-hero .hero-nav>a:not(.hero-magnetic)::after{bottom:5px;background:var(--orange)}
+.hero-experience .ax-hero .hero-magnetic{min-height:38px;padding:6px 8px 6px 15px;gap:14px;border-radius:9px;border-color:var(--lavender);background:var(--lavender);color:#14101f;font-size:inherit;font-weight:600;box-shadow:0 0 26px -8px #cba6ffb3}
+.hero-experience .ax-hero .hero-magnetic:hover,.hero-experience .ax-hero .hero-magnetic:focus-visible{background:var(--white);border-color:var(--white)}
+.ax-hero .hero-frame a:focus-visible,.ax-hero a:focus-visible,.ax-hero button:focus-visible{outline:2px solid var(--lavender);outline-offset:4px}
+
+/* Central emblem */
+.ax-emblem{position:absolute;z-index:3;left:calc(var(--emblem-x) - var(--box)/2);top:calc(var(--emblem-y) - var(--box)/2);width:var(--box);height:var(--box);pointer-events:none}
+.ax-parallax{translate:calc(var(--px,0)*var(--shift,0px)) calc(var(--py,0)*var(--shift,0px))}
+.ax-emblem-back{position:absolute;inset:0;z-index:0;--shift:-9px;scale:var(--shrink);opacity:var(--away);animation:ax-fade-in 1.9s 1.2s backwards}
+.ax-backlight{position:absolute;inset:-36%;border-radius:50%;background:radial-gradient(circle,#ff8a0040 0%,#a855f72b 33%,#a855f712 50%,#0000 67%);animation:ax-breathe var(--breath,5.2s) var(--breath-delay,0s) infinite}
+.ax-pedestal{position:absolute;left:20%;right:20%;top:97%;height:calc(var(--box)*.12)}
+.ax-pedestal i{position:absolute;left:var(--l);right:var(--l);top:var(--t);height:var(--h);border-radius:50%;background:radial-gradient(ellipse at 50% 34%,var(--fill),#0a0910 74%);border:1.5px solid var(--edge);box-shadow:0 0 calc(var(--box)*.05) var(--halo),inset 0 0 calc(var(--box)*.05) var(--inner),0 calc(var(--box)*.013) 0 -1px #0a0910,0 calc(var(--box)*.015) 0 -1px var(--rim)}
+.ax-pedestal i:nth-of-type(1){z-index:3;--l:7%;--t:0%;--h:74%;--fill:#4a2409;--edge:#ff9900;--halo:#ff8a00c7;--inner:#ff7a008c;--rim:#ff9900a6}
+.ax-pedestal i:nth-of-type(2){z-index:2;--l:-15%;--t:36%;--h:92%;--fill:#22132a;--edge:#ff9900a6;--halo:#ff6a0066;--inner:#ff6a002e;--rim:#ff990059}
+.ax-pedestal i:nth-of-type(3){z-index:1;--l:-36%;--t:80%;--h:108%;--fill:#130e1fd9;--edge:#a855f78c;--halo:#a855f74d;--inner:#a855f714;--rim:#a855f747}
+/* The light the emblem stands in. */
+.ax-pedestal b{position:absolute;z-index:4;left:-6%;right:-6%;top:-170%;height:250%;border-radius:50%;background:radial-gradient(ellipse,#ff8a0057 0%,#ff6a001f 42%,#0000 68%);filter:blur(calc(var(--box)*.028));animation:ax-breathe var(--breath,5.2s) var(--breath-delay,0s) infinite}
+
+.ax-disc{position:absolute;z-index:1;inset:2.4%;border-radius:50%;overflow:hidden;scale:var(--shrink);opacity:var(--away);background:radial-gradient(circle at 50% 38%,#1d172ce6 0%,#110e1cf2 52%,#0a0911f5 100%);box-shadow:inset 0 0 0 1px #ffffff14,inset 0 calc(var(--box)*.02) calc(var(--box)*.09) #a855f72b,inset 0 calc(var(--box)*-.05) calc(var(--box)*.1) #ff6a0024;animation:ax-fade-in 1s .1s backwards}
+/* A thin iridescent film and a passing sheen: the glass. */
+.ax-disc::before{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg,#a855f71f,#0000 22%,#ff99001f 46%,#0000 70%,#a855f71f);animation:ax-rotate 30s linear infinite}
+.ax-disc::after{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(105deg,#0000 42%,#ffffff14 49%,#ffffff06 53%,#0000 58%);animation:ax-sheen 9s ease-in-out 2.6s infinite backwards}
+@keyframes ax-sheen{0%,60%{transform:translateX(-46%)}100%{transform:translateX(46%)}}
+
+.hero-experience .ax-hero .ax-emblem .solid-hero{inset:-11%;z-index:2;transform:none;opacity:calc(1 - var(--journey,0)*1.9);translate:calc(var(--px,0)*7px) calc(var(--py,0)*6px)}
+.ax-emblem .solid-logo-fallback{position:absolute;z-index:2;left:50%;top:50%;width:62%;height:auto;transform:translate(-50%,-50%)}
+.hero-experience .ax-hero .ax-emblem .hero-title-motion{position:absolute;inset:0;z-index:3;display:block;padding:0;transform:none;scale:var(--shrink)}
+.hero-experience .ax-hero .ax-emblem .hero-logo-target{z-index:4;left:50%;top:50%;width:58%;height:58%;pointer-events:auto}
+.ax-tilt{position:absolute;inset:0;--shift:6px;transform-style:preserve-3d;transform:perspective(1100px) rotateX(calc(var(--py,0)*-6deg)) rotateY(calc(var(--px,0)*8deg))}
+.hero-experience .ax-hero .ax-tilt .orbital-title{position:absolute;inset:4.2%;width:auto;height:auto;transform:translateZ(18px);animation:ax-fade-in 1.2s .5s backwards}
+.ax-hero .orbital-club{fill:var(--lavender)}.ax-hero .orbital-campus{fill:#bfa7e6}
+.ax-rings{position:absolute;inset:0;transform-style:preserve-3d}
+/* Main ring: orange on one side, purple on the other, turning slowly. The glow is the same ring, blurred. */
+.ax-ring-spin{position:absolute;inset:1.4%;border-radius:50%;--paint:conic-gradient(from 200deg,#FF9900 0%,#FF6A00 14%,#FF9900 30%,#CBA6FF 46%,#A855F7 62%,#CBA6FF 78%,#FF9900 100%);animation:ax-ring-on 1.5s cubic-bezier(.2,.7,.2,1) .25s backwards,ax-rotate 46s linear 1.75s infinite}
+.ax-ring-main,.ax-ring-glow::before{position:absolute;inset:0;border-radius:50%;background:var(--paint);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - var(--w) - .6px),#000 calc(100% - var(--w)));mask:radial-gradient(farthest-side,#0000 calc(100% - var(--w) - .6px),#000 calc(100% - var(--w)))}
+.ax-ring-main{--w:calc(var(--box)*.011)}
+.ax-ring-glow{position:absolute;inset:calc(var(--box)*-.016);filter:blur(calc(var(--box)*.02));animation:ax-breathe var(--breath,5.2s) var(--breath-delay,0s) infinite}
+.ax-ring-glow::before{content:"";--w:calc(var(--box)*.04)}
+/* Orbital rings, each on its own depth, speed and direction, each carrying a point of light. */
+.ax-orbit{position:absolute;inset:var(--out);border-radius:50%;transform:translateZ(var(--z));animation:ax-fade-in 1.3s var(--in) backwards,ax-rotate var(--turn) linear 1.75s infinite var(--way,normal)}
+.ax-orbit-line{position:absolute;inset:0;border-radius:50%;background:var(--paint);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - var(--w) - .5px),#000 calc(100% - var(--w)));mask:radial-gradient(farthest-side,#0000 calc(100% - var(--w) - .5px),#000 calc(100% - var(--w)))}
+.ax-orbit b{position:absolute;inset:0;rotate:var(--at)}
+.ax-orbit b::after{content:"";position:absolute;left:50%;top:0;width:var(--dot,5px);height:var(--dot,5px);margin:calc(var(--dot,5px)/-2) 0 0 calc(var(--dot,5px)/-2);border-radius:50%;background:#fff;box-shadow:0 0 7px 2px var(--tone),0 0 18px 5px var(--tone)}
+.ax-orbit-a{--out:-3%;--z:34px;--w:1.5px;--turn:26s;--in:.6s;--paint:conic-gradient(from 0deg,#0000 0deg 18deg,#CBA6FF 76deg,#0000 77deg 183deg,#FF9900 241deg,#0000 242deg 360deg)}
+.ax-orbit-b{--out:-6.2%;--z:52px;--w:1px;--turn:40s;--way:reverse;--in:.8s;--dot:4px;--paint:repeating-conic-gradient(#cba6ff73 0deg 1deg,#0000 1deg 3.4deg)}
+.ax-orbit-c{--out:-9.4%;--z:70px;--w:1px;--turn:62s;--in:1s;--dot:4px;--paint:conic-gradient(from 0deg,#0000 0deg 236deg,#A855F7 310deg,#0000 311deg 360deg)}
+.ax-motes{position:absolute;inset:-22% -30%;z-index:3;opacity:var(--away)}
+.ax-motes i{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);border-radius:50%;background:var(--tone);box-shadow:0 0 6px var(--tone);opacity:0;animation:ax-mote var(--time) ease-in-out var(--delay) infinite}
+@keyframes ax-mote{0%{opacity:0;transform:translate(0,0)}25%{opacity:.85}100%{opacity:0;transform:translate(var(--dx),-64px)}}
+
+/* Left column */
+.ax-copy{position:absolute;z-index:5;left:5vw;top:var(--head);bottom:29svh;width:min(27.5vw,470px);display:flex;flex-direction:column;justify-content:center;--shift:-4px;isolation:isolate}
+/* A soft shade behind the text where the aurora rises towards it. */
+.ax-copy::before{content:"";position:absolute;z-index:-1;inset:30% -22% -16% -30%;background:radial-gradient(ellipse 62% 62% at 42% 58%,#08080dd9 0%,#08080d99 45%,#08080d00 78%);animation:none}
+.ax-copy>*{animation:ax-rise .9s cubic-bezier(.2,.8,.2,1) calc(.55s + var(--n,0)*.09s) backwards}
+.ax-copy>:nth-child(2){--n:1}.ax-copy>:nth-child(3){--n:2}.ax-copy>:nth-child(4){--n:3}.ax-copy>:nth-child(5){--n:4}
+.ax-eyebrow{display:flex;align-items:center;gap:14px;margin:0;font-weight:600;font-size:clamp(13px,1.28vw,19px);letter-spacing:-.005em;color:var(--white)}
+.ax-eyebrow i{flex:1;max-width:76px;height:1.5px;background:linear-gradient(90deg,var(--orange),#ff990000)}
+.ax-place{margin:.45em 0 0;font-size:clamp(11.5px,1vw,15px);color:#b9b2c6}
+.ax-headline{margin:clamp(10px,2.2svh,26px) 0 0;font-weight:700;font-size:clamp(32px,min(4.85vw,9.4svh),88px);line-height:1.04;letter-spacing:-.03em;color:var(--white)}
+.ax-headline span{display:block;white-space:nowrap}
+.ax-accent{width:fit-content;padding-right:.04em;background:linear-gradient(92deg,var(--lavender) 0%,var(--purple) 96%);-webkit-background-clip:text;background-clip:text;color:#0000}
+.ax-desc{margin:clamp(10px,2.2svh,24px) 0 0;max-width:31ch;font-size:clamp(13px,1.12vw,17px);line-height:1.5;color:#cfc9da}
+.ax-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(14px,3svh,32px)}
+.ax-hero .ax-cta{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px;border-radius:10px;font-weight:600;font-size:clamp(12.5px,1.02vw,15px);white-space:nowrap;transition:box-shadow .3s,background .3s,border-color .3s,scale .15s}
+.ax-cta svg{width:18px;height:18px;flex:none}
+.ax-cta:active{scale:.97}
+.ax-cta-arrow{display:grid;transition:translate .3s}
+.ax-cta:hover .ax-cta-arrow,.ax-cta:focus-visible .ax-cta-arrow{translate:2px -2px}
+.ax-hero .ax-cta-primary{color:#170d02;background:linear-gradient(180deg,#FFA51F,#FF7A00);box-shadow:inset 0 0 0 1px #ffc16685,0 8px 26px -8px #ff8a00b3,0 0 34px -10px #ff6a0099}
+.ax-hero .ax-cta-primary:hover,.ax-hero .ax-cta-primary:focus-visible{box-shadow:inset 0 0 0 1px #ffd699,0 10px 34px -6px #ff8a00e6,0 0 54px -8px #ff6a00cc}
+.ax-hero .ax-cta-ghost{color:var(--white);border:1px solid #cba6ff8c;background:#110e1cb8;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.ax-hero .ax-cta-ghost:hover,.ax-hero .ax-cta-ghost:focus-visible{border-color:var(--lavender);background:#2a2142d9;box-shadow:0 0 26px -10px #cba6ffb3}
+.ax-cta-ghost svg{color:var(--lavender)}
+
+/* Glass cards */
+.ax-cards{position:absolute;z-index:5;right:3.6vw;top:var(--head);bottom:27svh;width:min(22.5vw,304px);margin:0;padding:0;list-style:none;display:flex;flex-direction:column;justify-content:center;gap:clamp(9px,2.3svh,22px);perspective:900px;--shift:12px}
+.ax-card{--c1:var(--lavender);--c2:var(--purple);margin-left:var(--ml,0%);margin-right:calc(var(--ml,0%)*-.35);transform-origin:100% 50%;transform:rotateY(-17deg) rotateX(2deg) rotateZ(var(--rz,0deg));animation:ax-card-in 1s cubic-bezier(.2,.8,.2,1) calc(1s + var(--i)*.13s) backwards;transition:translate .4s cubic-bezier(.2,.8,.2,1),scale .4s cubic-bezier(.2,.8,.2,1)}
+.ax-card-warm{--c1:var(--orange);--c2:var(--deep-orange)}
+.ax-card:nth-child(1){--ml:9%;--rz:-2.2deg}.ax-card:nth-child(2){--ml:15%;--rz:.8deg}.ax-card:nth-child(3){--ml:1%;--rz:-1deg}.ax-card:nth-child(4){--ml:8%;--rz:1.8deg}
+.ax-card:hover{translate:-7px -6px;scale:1.035}
+.ax-card-body{display:flex;align-items:center;gap:clamp(10px,1.1vw,16px);padding:clamp(9px,1.7svh,16px) clamp(12px,1.3vw,20px);border-radius:15px;border:1px solid #0000;background:linear-gradient(135deg,#1c1631d9,#100d1ce0) padding-box,linear-gradient(120deg,color-mix(in srgb,var(--c1) 70%,#0000),#ffffff1a 46%,color-mix(in srgb,var(--c2) 80%,#0000)) border-box;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 18px 40px -18px #000d,0 0 28px -12px var(--c2),inset 0 1px 0 #ffffff17;animation:ax-float 7s ease-in-out calc(var(--i)*-1.7s) infinite alternate;transition:box-shadow .4s}
+.ax-card:hover .ax-card-body{box-shadow:0 24px 46px -18px #000,0 0 40px -8px var(--c2),inset 0 1px 0 #ffffff26,inset 0 0 0 1px color-mix(in srgb,var(--c1) 55%,#0000)}
+.ax-card-icon{flex:none;width:clamp(26px,2.6vw,40px);color:var(--c1);filter:drop-shadow(0 0 8px color-mix(in srgb,var(--c1) 60%,#0000))}
+.ax-card-icon svg,.ax-strip-icon svg{display:block;width:100%;height:auto}
+.ax-card-text strong{display:block;font-weight:600;font-size:clamp(13.5px,1.32vw,20px);line-height:1.2;color:var(--white)}
+.ax-card-text small{display:block;margin-top:2px;font-size:clamp(10px,.93vw,13.5px);line-height:1.3;color:#cfc9da}
+@keyframes ax-float{from{translate:0 -5px;rotate:-.4deg}to{translate:0 6px;rotate:.5deg}}
+@keyframes ax-card-in{from{opacity:0;transform:translateX(46px) rotateY(-34deg)}}
+
+/* Bottom strip and scroll cue */
+.ax-strip{position:absolute;z-index:5;left:calc(50% - min(76vw,1010px)/2);bottom:max(4.6svh,34px);width:min(76vw,1010px);margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);isolation:isolate}
+/* A soft dark band behind the labels, so they stay readable over the particles. */
+.ax-strip::before{content:"";position:absolute;z-index:-1;inset:-22px -7vw -40px;background:linear-gradient(180deg,#08080d00,#08080dc7 34%,#08080de6);-webkit-mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000);mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000)}
+.ax-strip li{display:flex;align-items:center;justify-content:center;gap:clamp(8px,1vw,15px);padding:4px 10px;border-left:1px solid #cba6ff38;animation:ax-rise .9s cubic-bezier(.2,.8,.2,1) calc(1.3s + var(--i)*.09s) backwards}
+.ax-strip li:first-child{border-left:0}
+.ax-strip-icon{flex:none;width:clamp(22px,2.2vw,32px);color:var(--lavender);transition:color .3s,translate .3s}
+.ax-strip li:hover .ax-strip-icon{color:var(--orange);translate:0 -2px}
+.ax-strip-text strong{display:block;font-weight:600;font-size:clamp(12px,1.15vw,16.5px);line-height:1.2;color:var(--white)}
+.ax-strip-text small{display:block;margin-top:2px;font-size:clamp(9.5px,.86vw,12.5px);color:#b9b2c6;white-space:nowrap}
+.ax-hero .ax-scroll{position:absolute;z-index:5;left:calc(50% - 22px);bottom:4px;width:44px;height:26px;display:grid;place-items:center}
+.ax-scroll i{position:relative;width:1px;height:16px;background:#ffffff26;overflow:hidden}
+.ax-scroll i::after{content:"";position:absolute;left:0;top:0;width:1px;height:7px;background:var(--orange);animation:ax-drip 2.2s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes ax-drip{from{transform:translateY(-8px)}to{transform:translateY(18px)}}
+
+@keyframes ax-fade-in{from{opacity:0}}
+@keyframes ax-rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes ax-rotate{to{rotate:1turn}}
+@keyframes ax-ring-on{from{opacity:0;scale:.94;filter:brightness(2.4)}}
+/* One slow breath, shaped like a sine so it matches the WebGL glow (see hero/pulse.js). */
+@keyframes ax-breathe{0%{opacity:.78;animation-timing-function:ease-out}25%{opacity:1;animation-timing-function:ease-in-out}75%{opacity:.56;animation-timing-function:ease-in}100%{opacity:.78}}
+
+/* Narrower screens */
+@media(max-width:860px){
+ .ax-cards{display:none}
+ .hero-experience .hero-frame.ax-hero{--box:calc(min(40vw,57svh)*1.0345);--emblem-x:68%}
+ .ax-copy{width:35vw}
+}
+@media(max-width:700px){
+ .hero-experience .hero-frame.ax-hero{--head:64px;--box:calc(min(56vw,27svh)*1.0345);--emblem-x:50%;--emblem-y:calc(var(--head) + 3.4svh + var(--box)/2)}
+ .hero-experience .ax-hero .hero-header{padding:0 5vw}
+ .hero-experience .ax-hero .hero-menu-toggle{margin-left:auto}
+ .hero-experience .ax-hero .hero-nav{top:var(--head);gap:6px;padding:14px 5vw 20px;background:#0c0b14f5;font-size:15px}
+ .hero-experience .ax-hero .hero-nav .hero-magnetic{align-self:flex-start;margin-top:6px}
+ .ax-aurora{height:56%}
+ .ax-aurora::after{background:linear-gradient(0deg,#08080db3 0%,#08080d66 26%,#08080d33 52%,#0000 78%)}
+ .ax-copy{left:6vw;right:6vw;width:auto;top:calc(var(--emblem-y) + var(--box)*.74);bottom:auto;justify-content:flex-start}
+ .ax-eyebrow{font-size:14px}.ax-place{font-size:12px}
+ .ax-headline{margin-top:10px;font-size:clamp(30px,10.4vw,46px)}
+ .ax-desc{margin-top:10px;max-width:none;font-size:13.5px}
+ .ax-actions{gap:8px;margin-top:14px}
+ .ax-hero .ax-cta{padding:0 12px;font-size:12.5px;gap:7px}
+ .ax-strip{left:4vw;width:92vw;bottom:max(2.4svh,14px)}
+ .ax-strip li{flex-direction:column;gap:5px;padding:0 2px;border-left:0;text-align:center}
+ .ax-strip-icon{width:22px}
+ .ax-strip-text strong{font-size:10.5px;font-weight:500}
+ .ax-strip-text small{display:none}
+ .ax-hero .ax-scroll{display:none}
+ .hero-experience .ax-hero .ax-emblem .hero-logo-target{width:64%;height:64%;top:50%}
+}
+@media(max-width:700px) and (max-height:690px){.ax-desc{display:none}}
+@media(prefers-reduced-motion:reduce){.ax-motes{display:none}}

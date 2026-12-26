@@ -1,0 +1,17 @@
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+import {ABOUT_SPAN,DOMAINS_SPAN,BOARD_PRELUDE,BOARD_HOLD,aboutDistance,aboutProgress,pillarCenter} from '../src/about-timing.js'
+for(let p=0;p<=1;p+=.001)assert.ok(Math.abs(aboutProgress(aboutDistance(p))-p)<1e-8)
+const b=await chromium.launch({channel:'msedge',headless:true,args:['--enable-webgl','--ignore-gpu-blocklist']})
+try{for(const [name,w,h,still] of [['desktop',1440,900,false],['mobile',390,844,false],['reduced',390,844,true]]){
+ const p=await b.newPage({viewport:{width:w,height:h},reducedMotion:still?'reduce':'no-preference'}),errors=[]
+ p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
+ await p.goto('http://127.0.0.1:4208/');await p.waitForFunction(()=>document.querySelector('.loader-shell')?.dataset.phase==='cloud');await p.locator('.loader-interaction').click();await p.waitForFunction(()=>document.querySelector('.loader-shell')?.dataset.phase==='landing');await p.waitForTimeout(700)
+ const root=p.locator('.philosophy-cinema'),tabs=root.getByRole('tablist')
+ const words=['learn','build','connect']
+ async function seek(a,g=1){await p.evaluate(({d,g,span,hold})=>{const h=document.querySelector('.loader-shell'),s=document.querySelector('.hero-scroll-stage'),v=s.querySelector('.experience-pin').offsetHeight;h.scrollTop=s.offsetTop+g*(s.offsetHeight-h.clientHeight-(span+hold)*v)+d*v},{d:aboutDistance(a),g,span:ABOUT_SPAN,hold:BOARD_HOLD+BOARD_PRELUDE+DOMAINS_SPAN});await p.waitForTimeout(1300)}
+ async function check(i){assert.equal(await root.getAttribute('data-world'),words[i]);assert.equal(await tabs.getByRole('tab',{name:new RegExp(words[i],'i')}).getAttribute('aria-selected'),'true');assert.equal(await root.locator('.world-state[aria-hidden=false]').count(),1);assert.equal(await root.locator('.world-state[aria-hidden=false] .world-primary').evaluate(e=>e.complete&&e.naturalWidth>0),true);const r=await root.locator('.world-state[aria-hidden=false] .world-title').evaluate(e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}});assert.ok(r.left>=-1&&r.right<=w+1&&r.top>=-1&&r.bottom<=h+1,JSON.stringify(r));assert.equal(await root.locator('.statement-kicker').count(),0)}
+ if(!still){await seek(.51);await p.waitForFunction(()=>document.querySelector('.about-window video')?.currentTime>0);await seek(.61);await check(0);await p.waitForFunction(()=>document.querySelector('.about-window video')?.paused);for(let i=0;i<3;i++){await seek(pillarCenter(i));await check(i);await p.screenshot({path:'screenshots/philosophy-'+name+'-'+words[i]+'.png'})}await seek(.97);assert.equal(await p.locator('#about').getAttribute('data-phase'),'identity');await seek(.51);await seek(.61);await check(0);await tabs.getByRole('tab',{name:/connect/i}).click();await p.waitForTimeout(1500);await check(2);await tabs.getByRole('tab',{name:/connect/i}).focus();await p.keyboard.press('Home');await p.waitForTimeout(1500);await check(0);await seek(pillarCenter(1));await check(1);await seek(pillarCenter(0));await check(0);await seek(0,.60);assert.equal(await p.locator('#events').evaluate(e=>e.inert),false)}
+ else{await root.scrollIntoViewIfNeeded();await check(0);for(let i=0;i<3;i++){await tabs.getByRole('tab',{name:new RegExp(words[i],'i')}).click();await check(i)}}
+ assert.deepEqual(errors,[]);console.log(name,'philosophy and navigation passed');await p.close()
+}}finally{await b.close()}

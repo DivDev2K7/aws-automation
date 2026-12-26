@@ -1,6 +1,6 @@
 import React, { useId } from 'react'
 
-export default function OrbitalTitle({ active }) {
+export default function OrbitalTitle() {
   const id = useId()
   const upper = id + '-upper'
   const lower = id + '-lower'
@@ -12,7 +12,7 @@ export default function OrbitalTitle({ active }) {
           <path id={upper} d="M54 300a246 246 0 0 1 492 0" />
           <path id={lower} d="M30 300a270 270 0 0 0 540 0" />
         </defs>
-        <g className="orbital-type" style={{ animationPlayState: active ? 'running' : 'paused' }}>
+        <g className="orbital-type">
           <text className="orbital-club">
             <textPath href={'#' + upper} startOffset="50%" textAnchor="middle" textLength="720" lengthAdjust="spacing">
               AWS STUDENT BUILDER GROUP

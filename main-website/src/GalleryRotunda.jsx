@@ -1,7 +1,6 @@
 import React,{useMemo,useRef,useEffect,useLayoutEffect,Suspense} from 'react'
 import {Canvas,useFrame,useLoader,useThree} from '@react-three/fiber'
 import * as THREE from 'three'
-import {DEFAULT_BG,getActiveBackgroundColor,subscribeBackgroundColor} from './content'
 
 // The photo gallery as a rotunda: a well lined with event photos. Scrolling falls down the shaft
 // while it rolls, lands behind a lone figure who stands in amber light watching the wall, and then
@@ -238,24 +237,10 @@ function StillInvalidator({progressRef,selection}){
  },[invalidate,gl,size,progressRef,selection])
  return null
 }
-function RotundaBackground(){
- const {scene,invalidate}=useThree()
- useEffect(()=>{
-  const apply=hex=>{
-   const target=hex===DEFAULT_BG?'#07080a':hex
-   if(scene.background?.isColor)scene.background.set(target)
-   else scene.background=new THREE.Color(target)
-   invalidate()
-  }
-  apply(getActiveBackgroundColor())
-  return subscribeBackgroundColor(apply)
- },[scene,invalidate])
- return null
-}
 export default function GalleryRotunda({fallback,...props}){
- return <Canvas frameloop={props.still?'demand':'always'} className="gallery-webgl" dpr={[1,1.5]} camera={{position:[0,YTOP,.5],fov:96,near:.1,far:90}} gl={{antialias:true,alpha:false,powerPreference:'high-performance'}} fallback={fallback}>
-  <RotundaBackground/>
-  {props.still&&<StillInvalidator progressRef={props.progressRef} selection={props.selection}/>}
+ return <Canvas frameloop={props.still||props.active===false?'demand':'always'} className="gallery-webgl" dpr={[1,1.5]} camera={{position:[0,YTOP,.5],fov:96,near:.1,far:90}} gl={{antialias:true,alpha:false,powerPreference:'high-performance'}} fallback={fallback}>
+  <color attach="background" args={['#07080a']}/>
+  {props.still&&props.active!==false&&<StillInvalidator progressRef={props.progressRef} selection={props.selection}/>}
   <Suspense fallback={null}><Rotunda {...props}/></Suspense>
  </Canvas>
 }

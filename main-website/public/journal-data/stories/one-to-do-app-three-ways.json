@@ -1,0 +1,93 @@
+{
+ "slug": "one-to-do-app-three-ways",
+ "title": "What we learned by building the same small to-do app three times: once on a server, once in containers and once with no servers at all",
+ "dek": "Same features, same database, three very different Sunday evenings. A long read for anyone choosing where to put a first project.",
+ "author": "Kabir S.",
+ "date": "2026-12-18",
+ "topic": "cloud",
+ "tags": [
+  "architecture",
+  "containers",
+  "serverless"
+ ],
+ "image": "three",
+ "body": [
+  {
+   "type": "text",
+   "text": "We wanted to settle an argument. Someone said a to-do list is too small to need an opinion about architecture. Someone else said that is exactly why it makes a good test. If the app is boring, everything you notice is about the place it runs."
+  },
+  {
+   "type": "text",
+   "text": "So this story imagines the same app built three times. It has accounts, lists and items. It has one table. The code that decides whether an item is done is identical in all three versions, and it was finished in the first hour."
+  },
+  {
+   "type": "heading",
+   "text": "First: one server"
+  },
+  {
+   "type": "text",
+   "text": "A single virtual machine is the easiest to picture, which is worth a lot. There is a computer. Your program is on it. When something goes wrong you connect to the computer and look."
+  },
+  {
+   "type": "text",
+   "text": "The work arrives later. You need a certificate, and something to renew it. You need the program to start again after a reboot. You need to install security updates, and to decide what happens to your users while you do. None of it is difficult, and all of it is yours."
+  },
+  {
+   "type": "quote",
+   "text": "None of it is difficult, and all of it is yours."
+  },
+  {
+   "type": "text",
+   "text": "For learning, this version wins. You will understand every later abstraction better for having once done by hand what it does for you."
+  },
+  {
+   "type": "heading",
+   "text": "Second: containers"
+  },
+  {
+   "type": "text",
+   "text": "A container fixes the sentence every group project knows by heart: it works on my machine. You ship the machine, or at least the parts of it that matter. The same image runs on a laptop and in the cloud, and a new teammate is ready in one command."
+  },
+  {
+   "type": "text",
+   "text": "What you gain in sameness you pay for in vocabulary. Images, registries, tasks, services, health checks: each is reasonable, and together they are a lot for a Sunday. We spent longer describing how to run the app than writing it."
+  },
+  {
+   "type": "text",
+   "text": "Containers earned their place the moment there were two of us changing things. Until then they were a very tidy box around a very small object."
+  },
+  {
+   "type": "heading",
+   "text": "Third: no servers"
+  },
+  {
+   "type": "text",
+   "text": "The last version is a handful of functions behind an API, with a managed table underneath. There was nothing to patch and nothing to restart. With nobody using it, there was also nothing running."
+  },
+  {
+   "type": "text",
+   "text": "The difficulty moved again, this time into permissions. Each function needs to be told precisely what it may touch. Our first evening was spent on one missing action in one policy. The error message had named it all along."
+  },
+  {
+   "type": "text",
+   "text": "Testing also changed shape. You can run a function on your laptop, but the interesting failures live in the gaps between services, and the gaps only exist once you deploy. A quick deploy matters more than a clever simulation."
+  },
+  {
+   "type": "heading",
+   "text": "So which one?"
+  },
+  {
+   "type": "text",
+   "text": "If you want to understand computers, start with the server. If you are working in a team and want everyone to have the same Sunday, start with the container. If you want something online tonight that costs next to nothing while nobody is looking, start with the functions."
+  },
+  {
+   "type": "text",
+   "text": "And if you are still arguing about it an hour from now, pick whichever one your most patient friend already knows. For a first project, a person who can answer your questions is worth more than any architecture."
+  },
+  {
+   "type": "note",
+   "text": "This is an illustrative story written for the preview edition. It does not report a real benchmark."
+  }
+ ],
+ "minutes": 3
+}

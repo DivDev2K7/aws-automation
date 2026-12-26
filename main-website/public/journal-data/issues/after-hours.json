@@ -1,0 +1,337 @@
+{
+ "slug": "after-hours",
+ "number": 3,
+ "title": "After Hours",
+ "date": "2026-12-01",
+ "cover": "after-hours",
+ "ink": "#ffffff",
+ "colour": "#2a1f7a",
+ "shade": "#090730b0",
+ "spine": "#2430c8",
+ "description": "The work that happens when the corridor lights go off: one long night in the lab, a faster way to upload a file, and an honest look at a very round number.",
+ "pages": [
+  {
+   "layout": "cover",
+   "tone": "image",
+   "blocks": [
+    {
+     "type": "image",
+     "media": "after-hours"
+    },
+    {
+     "type": "line",
+     "text": "Who is still awake, and what are they building?"
+    },
+    {
+     "type": "line",
+     "text": "A million requests, counted"
+    },
+    {
+     "type": "line",
+     "text": "The question you are embarrassed by"
+    }
+   ],
+   "id": "after-hours-0"
+  },
+  {
+   "layout": "contents",
+   "tone": "paper",
+   "blocks": [],
+   "id": "after-hours-1"
+  },
+  {
+   "layout": "letter",
+   "tone": "paper",
+   "blocks": [
+    {
+     "type": "title",
+     "text": "Leave one light on"
+    },
+    {
+     "type": "text",
+     "text": "This issue began with a photograph nobody took: a hostel block at one in the morning, dark except for four windows. We wanted to know who was behind them."
+    },
+    {
+     "type": "text",
+     "text": "Mostly they were people fixing something small. So that is what this issue is about. It has a file that will not upload, a question that feels too basic to ask, and a number that sounds enormous until you divide it."
+    },
+    {
+     "type": "text",
+     "text": "Read it in any order. If a story catches you, follow it to the full version. We will keep your page."
+    },
+    {
+     "type": "signature",
+     "text": "The editors"
+    }
+   ],
+   "id": "after-hours-2"
+  },
+  {
+   "layout": "type",
+   "tone": "orange",
+   "story": "loudest-after-midnight",
+   "blocks": [
+    {
+     "type": "title",
+     "text": "12:47 am"
+    },
+    {
+     "type": "text",
+     "text": "Third floor. Nine people, four laptops, one working charger."
+    }
+   ],
+   "id": "after-hours-3"
+  },
+  {
+   "layout": "columns",
+   "tone": "paper",
+   "story": "loudest-after-midnight",
+   "blocks": [
+    {
+     "type": "story-text",
+     "from": 0,
+     "count": 1
+    },
+    {
+     "type": "story-text",
+     "from": 1,
+     "count": 1
+    }
+   ],
+   "id": "after-hours-4"
+  },
+  {
+   "layout": "quote",
+   "tone": "ink",
+   "story": "loudest-after-midnight",
+   "blocks": [
+    {
+     "type": "quote",
+     "text": "If you break the shared environment, you announce it. If you buy tea, you buy tea for everyone."
+    }
+   ],
+   "id": "after-hours-5"
+  },
+  {
+   "layout": "feature",
+   "tone": "violet",
+   "story": "loudest-after-midnight",
+   "blocks": [
+    {
+     "type": "image",
+     "media": "after-hours",
+     "focus": "70% 62%",
+     "zoom": 2.1
+    },
+    {
+     "type": "title",
+     "text": "What the night is for"
+    },
+    {
+     "type": "story-text",
+     "from": 5,
+     "count": 1
+    }
+   ],
+   "id": "after-hours-6"
+  },
+  {
+   "layout": "plate",
+   "tone": "image",
+   "story": "stop-sending-files-through-your-server",
+   "blocks": [
+    {
+     "type": "image",
+     "media": "sheet",
+     "focus": "42% 60%"
+    },
+    {
+     "type": "caption",
+     "text": "No reception desk required."
+    }
+   ],
+   "id": "after-hours-7"
+  },
+  {
+   "layout": "tutorial",
+   "tone": "paper",
+   "story": "stop-sending-files-through-your-server",
+   "blocks": [
+    {
+     "type": "steps",
+     "items": [
+      "The browser asks your function for permission.",
+      "The function signs a URL that expires in a minute.",
+      "The browser sends the file straight to the bucket."
+     ]
+    },
+    {
+     "type": "code",
+     "lang": "js",
+     "code": "const command = new PutObjectCommand({\n  Bucket: process.env.BUCKET,\n  Key: key,\n  ContentType: type,\n})\nconst url = await getSignedUrl(\n  s3, command, {expiresIn: 60}\n)"
+    }
+   ],
+   "id": "after-hours-8"
+  },
+  {
+   "layout": "plate",
+   "tone": "image",
+   "story": "ask-the-embarrassing-question",
+   "blocks": [
+    {
+     "type": "image",
+     "media": "chairs",
+     "focus": "50% 55%"
+    },
+    {
+     "type": "caption",
+     "text": "The interview, before anyone sat down."
+    }
+   ],
+   "id": "after-hours-9"
+  },
+  {
+   "layout": "interview",
+   "tone": "paper",
+   "story": "ask-the-embarrassing-question",
+   "blocks": [
+    {
+     "type": "story-qa",
+     "from": 1,
+     "count": 2
+    }
+   ],
+   "id": "after-hours-10"
+  },
+  {
+   "layout": "plate",
+   "tone": "image",
+   "story": "what-a-million-requests-buys",
+   "blocks": [
+    {
+     "type": "image",
+     "media": "dots",
+     "focus": "58% 60%"
+    },
+    {
+     "type": "title",
+     "text": "Each ball is one hundred requests."
+    },
+    {
+     "type": "caption",
+     "text": "The full field is a hundred by a hundred: one million, exactly. Only some of it fits on the page."
+    }
+   ],
+   "id": "after-hours-11"
+  },
+  {
+   "layout": "data",
+   "tone": "paper",
+   "story": "what-a-million-requests-buys",
+   "blocks": [
+    {
+     "type": "stat",
+     "value": "2.6",
+     "unit": "seconds",
+     "text": "between requests, if you spread a million of them evenly over 30 days"
+    },
+    {
+     "type": "bars",
+     "title": "How long each of a million requests can run, by memory",
+     "unit": "s",
+     "items": [
+      {
+       "label": "128 MB",
+       "value": 3.2
+      },
+      {
+       "label": "256 MB",
+       "value": 1.6
+      },
+      {
+       "label": "512 MB",
+       "value": 0.8
+      },
+      {
+       "label": "1 GB",
+       "value": 0.4
+      }
+     ]
+    },
+    {
+     "type": "source",
+     "text": "Worked out from the Lambda free tier: 1M requests and 400,000 GB-seconds a month."
+    }
+   ],
+   "id": "after-hours-12"
+  },
+  {
+   "layout": "gallery",
+   "tone": "ink",
+   "story": "hands-up-laptops-open",
+   "blocks": [
+    {
+     "type": "image",
+     "media": "hall",
+     "caption": "HackQuest"
+    },
+    {
+     "type": "image",
+     "media": "speaker",
+     "caption": "Cloud Intelligence"
+    },
+    {
+     "type": "image",
+     "media": "letters",
+     "caption": "HackQuest, letters by the team"
+    }
+   ],
+   "id": "after-hours-13"
+  },
+  {
+   "layout": "colophon",
+   "tone": "paper",
+   "blocks": [
+    {
+     "type": "title",
+     "text": "Turn off the light when you go"
+    },
+    {
+     "type": "text",
+     "text": "SBG Journal is a working title for a publication by the AWS Student Builder Group at VIT Vellore."
+    },
+    {
+     "type": "text",
+     "text": "This is a preview edition. Its stories, bylines and interview are sample writing, made to test the format. The photographs are from the club archive. The illustrations were made for this issue."
+    },
+    {
+     "type": "more",
+     "title": "Read next, outside the issue",
+     "stories": [
+      "one-to-do-app-three-ways",
+      "read-the-error-message-twice",
+      "set-a-budget-before-anything-else"
+     ]
+    }
+   ],
+   "id": "after-hours-14"
+  },
+  {
+   "layout": "back",
+   "tone": "image",
+   "blocks": [
+    {
+     "type": "image",
+     "media": "after-hours",
+     "focus": "12% 96%",
+     "zoom": 2.6
+    },
+    {
+     "type": "title",
+     "text": "Goodnight."
+    }
+   ],
+   "id": "after-hours-15"
+  }
+ ]
+}

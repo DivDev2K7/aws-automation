@@ -80,7 +80,7 @@ export default function EventWorld({events,rendering,still,progressRef,onSeek,en
    <SceneBoundary onFailure={()=>setFailed(true)} fallback={<button type="button" className="event-flat-poster" aria-label={'Open '+events[active].title} onClick={()=>open(active)}><img src={events[selected??active].image} alt={events[selected??active].title}/></button>}><HelixScene rendering={rendering} events={events} progressRef={progressRef} still={still} selectedRef={selectedRef} selection={selection} selected={selected} onActive={updateActive} onSelect={open} entranceRef={entranceRef}/></SceneBoundary>
   </div>
   <div className="genome-browse-chrome" ref={chrome}>
-   <header className="genome-top"><div><span>01 / THE ARCHIVE</span><h2 className="genome-docked-title">EVENTS<span>.</span></h2></div><span className="genome-archive-id">AWS SBG<br/>VIT VELLORE</span></header>
+   <header className="genome-top"><div><span>02 / THE ARCHIVE</span><h2 className="genome-docked-title">EVENTS<span>.</span></h2></div><span className="genome-archive-id">AWS SBG<br/>VIT VELLORE</span></header>
    <div className="genome-crosshair" aria-hidden="true"><i/><i/><i/><i/></div>
    <div className="genome-copy genome-hint"><button ref={openButton} className="genome-image-hint" onClick={()=>open(active)} aria-label={'Open '+events[active].title+' event details'}><span className="hint-desktop">Click an image to explore</span><span className="hint-touch">Tap an image to explore</span></button></div>
   </div>

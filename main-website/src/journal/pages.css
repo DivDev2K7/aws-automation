@@ -1,0 +1,150 @@
+/* Print pages. Every size is relative to the page itself, so a spread, a phone page and a thumbnail are
+   the same composition at different scales. Narrow, tall pages (phones) get larger text. */
+.pg{--paper:#f4f1ea;--ink:#17131d;--soft:#17131da8;--rule:#17131d2e;--mark:#c2410c;container-type:size;height:100%;background:var(--paper);color:var(--ink);font-family:'Source Serif 4 Variable',Georgia,serif;overflow:hidden}
+.tone-ink{--paper:#15111d;--ink:#f4efe6;--soft:#f4efe6b8;--rule:#f4efe633;--mark:#ff9900}
+.tone-orange{--paper:#ff9408;--ink:#1a1009;--soft:#1a1009cc;--rule:#1a100947;--mark:#1a1009}
+.tone-violet{--paper:#281d78;--ink:#f6f1ff;--soft:#f6f1ffc7;--rule:#f6f1ff40;--mark:#ffab33}
+.tone-lavender{--paper:#cdbcfa;--ink:#1c1238;--soft:#1c1238c4;--rule:#1c12383d;--mark:#1c1238}
+.pg-in{position:relative;height:100%;box-sizing:border-box;padding:7cqw 8cqw 6cqw;display:flex;flex-direction:column;font-size:3.1cqw;line-height:1.5}
+@container (max-aspect-ratio:67/100){.pg-in{font-size:4.15cqw;padding:7.5cqw 8cqw 6cqw}}
+.pg p,.pg h2,.pg h3,.pg ol,.pg ul,.pg dl,.pg dd,.pg figure,.pg blockquote,.pg pre{margin:0;padding:0}
+.pg ol,.pg ul{list-style:none}
+.pg a{color:inherit;text-decoration:none}
+.pg a:focus-visible{outline:2px solid var(--mark);outline-offset:3px}
+.pg [data-scroll]{min-height:0;padding-bottom:.5em!important;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--rule) transparent;overscroll-behavior:contain}
+.pg code{font-family:Consolas,Menlo,monospace;font-size:.88em}
+
+.pg-title{font:500 3.1em/1.02 'Bodoni Moda Variable',Didot,'Bodoni MT',serif;letter-spacing:-.025em;text-wrap:balance}
+.pg-title-long{font-size:2.05em;line-height:1.08}
+.pg-title a{background:linear-gradient(currentColor,currentColor) 0 100%/0 .035em no-repeat;transition:background-size .4s}
+.pg-title a:hover{background-size:100% .035em}
+.pg-dek{margin-top:.75em!important;font-size:1.18em;line-height:1.38;color:var(--soft);font-style:italic}
+.pg-byline{margin-top:.9em!important;font:500 .84em/1 'Outfit Variable',Arial,sans-serif;color:var(--soft)}
+.pg-head{padding-bottom:1.3em;flex:none}
+.pg-more{align-self:flex-start;flex:none;display:inline-flex;align-items:center;gap:.7em;margin-top:1.1em;padding:.62em 1.05em;background:var(--ink);color:var(--paper)!important;font:600 .92em/1.1 'Outfit Variable',Arial,sans-serif;position:relative;isolation:isolate;overflow:hidden;border-radius:2px;transition:color .3s}
+.pg-more::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--mark);transform:scaleX(0);transform-origin:100% 50%;transition:transform .45s cubic-bezier(.65,0,.2,1)}
+.pg-more svg{width:1.9em;transition:transform .3s}
+.pg-more:is(:hover,:focus-visible)::before{transform:none}:is(.tone-orange,.tone-lavender) .pg-more::before{background:#0000003d}
+.pg-more:hover svg{transform:translateX(.35em)}
+.pg-folio{margin-top:auto!important;padding-top:1.4em!important;display:flex;gap:.8em;align-items:baseline;font:400 .74em/1 'Outfit Variable',Arial,sans-serif;color:var(--soft);flex:none}
+.pg-folio b{font:600 1.5em/1 'Bodoni Moda Variable',serif;color:var(--ink)}
+.pg-recto .pg-folio{flex-direction:row-reverse}
+.pg-pic{display:block;overflow:hidden;position:relative}
+.pg-pic img,.pg-cover-img,.pg .media{display:block;width:100%;height:100%;object-fit:cover}
+.pg .media-missing{display:grid;place-items:center;box-sizing:border-box;padding:8%;background:#8d85a340;color:inherit;font-style:italic;text-align:center}
+
+/* Cover, plate and back cover run to the edge of the paper. */
+.pg:is(.pl-cover,.pl-plate,.pl-back)>.pg-in{padding:0}
+.pg-in>.pg-cover-img,.pl-plate .pg-pic{position:absolute!important;inset:0}
+.pg-in>.pg-cover,.pg-in>.pg-back,.pg-in>.pg-plate{position:absolute;inset:0;padding:5cqw 6cqw 6cqw;pointer-events:none;box-sizing:border-box}
+.tone-image{--paper:#1c1535;--ink:#fff}
+.pg-in>.pg-cover{display:flex;flex-direction:column;justify-content:space-between}
+.pg-mast{position:relative;font:500 29.5cqw/.8 'Bodoni Moda Variable',Didot,serif;letter-spacing:-.055em;margin-left:-1cqw!important;white-space:nowrap}
+.pg-mast span{position:absolute;left:28.6cqw;top:-.4cqw;font:700 4.3cqw/1 'Outfit Variable',Arial,sans-serif;letter-spacing:.01em}
+.pg-in>.pg-cover[data-shade]{background:linear-gradient(0deg,var(--shade),#0000 34%),linear-gradient(180deg,var(--shade),#0000 38%)}
+.pg-cover-foot{display:grid;gap:3cqw}
+.pg-cover-title{font:italic 500 12.5cqw/.92 'Bodoni Moda Variable',serif;letter-spacing:-.03em}
+.pg-cover-foot ul{display:grid;gap:.4em;width:62%;font:500 3.1cqw/1.28 'Outfit Variable',Arial,sans-serif}
+.pg-cover-no{position:absolute;right:6cqw;bottom:6cqw;text-align:right;font:500 2.5cqw/1.35 'Outfit Variable',Arial,sans-serif}
+.pg-in>.pg-plate{display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:linear-gradient(0deg,#0a0612b0,#0a061200 26%)}
+.pg-in>.pg-plate h2{font:500 9.6cqw/1 'Bodoni Moda Variable',serif;letter-spacing:-.03em;max-width:9em;text-wrap:balance}
+.pg-in>.pg-plate:has(h2){background:linear-gradient(0deg,#0a0612e0,#0a061200 34%),linear-gradient(180deg,#0a0612d0,#0a061200 46%)}
+.pg-in>.pg-plate p{margin-top:auto;max-width:25em;font-size:.98em;font-style:italic}
+.pg-in>.pg-back{display:flex;flex-direction:column;justify-content:space-between;padding:8cqw}
+.pg-in>.pg-back[data-shade]{background:linear-gradient(180deg,var(--shade),#0000 52%),linear-gradient(0deg,var(--shade),#0000 40%)}
+.pg-in>.pg-back h2{font:italic 500 13cqw/.95 'Bodoni Moda Variable',serif;letter-spacing:-.03em}
+.pg-in>.pg-back p{font:500 2.7cqw/1.4 'Outfit Variable',Arial,sans-serif}
+
+.pg-contents-title{font-size:4.6em;margin-bottom:.38em!important}
+.pg-contents li{border-top:1px solid var(--rule)}
+.pg-contents a{display:grid;grid-template-columns:2.1em 1fr;align-items:baseline;padding:.78em 0 .85em;transition:color .2s}
+.pg-contents a:hover{color:var(--mark)}
+.pg-contents b{font:500 2.1em/1 'Bodoni Moda Variable',serif}.pg-contents a>b{width:2em}
+.pg-contents a{grid-template-columns:4.4em 1fr}
+.pg-contents span{font-size:1.22em;line-height:1.22}
+.pg-contents em{display:block;margin-top:.5em;font-size:.84em;line-height:1.4;color:var(--soft)}
+.pg-contents small{display:block;margin-top:.3em;font:400 .68em/1 'Outfit Variable',Arial,sans-serif;color:var(--soft)}
+
+.pg-letter .pg-title{font-size:4.2em;margin-bottom:.5em!important}
+.pg-letter p{max-width:31em;font-size:1.04em}.pg-letter p+p{margin-top:.85em!important}
+.pg-letter>p:first-of-type{font-size:1.24em;line-height:1.38}
+.pg-sign{font:italic 500 1.5em/1 'Bodoni Moda Variable',serif!important;margin-top:1.3em!important}
+
+.pg-type{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
+.pg-type h2{font:500 22cqw/.84 'Bodoni Moda Variable',serif;letter-spacing:-.055em;margin-left:-.04em!important;overflow-wrap:break-word}
+.pg-type p{font-size:1.42em;line-height:1.3;max-width:15em}
+
+.pg-columns{overflow:hidden!important;columns:2;column-gap:1.7em;column-rule:1px solid var(--rule);hyphens:auto;font-size:1em}
+.pg-columns p+p{text-indent:1.3em}
+.pg-columns p:first-child::first-letter{float:left;font:500 4.35em/.74 'Bodoni Moda Variable',serif;padding:.07em .07em 0 0;color:var(--mark)}
+@container (max-aspect-ratio:67/100){.pg-columns{columns:1;font-size:.94em;line-height:1.46}.pg-columns p:nth-child(n+3){display:none}.pg-columns+.pg-more{margin-top:.8em}.pg-head{padding-bottom:.9em}.pg-title{font-size:2.55em}.pg-title-long{font-size:1.7em}.pg-letter .pg-title{font-size:3.4em}.pg-letter p{font-size:1em}.pg-letter>p:first-of-type{font-size:1.18em}.pg-contents-title{font-size:3.6em}.pg-type h2{font-size:24cqw}}
+
+.pg-title{font-variation-settings:'opsz' 30}.pg-folio b,.pg-contents b,.pg-interview dt,.pg-tutorial li::before{font-variation-settings:'opsz' 11}
+/* Text that cannot fit fades out: the page can still be scrolled, and the full story is one link away. */
+.pg-cut{mask-image:linear-gradient(#000 calc(100% - 3.2em),#0000)}.pg-cut:hover,.pg-cut:focus{mask-image:linear-gradient(#000 calc(100% - 1.2em),#0003)}
+.pg-quote{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2.2em;min-height:0}
+.pg-quote blockquote{font:italic 500 3.5em/1.1 'Bodoni Moda Variable',serif;letter-spacing:-.02em;text-wrap:pretty}
+.pg-quote figcaption{font:400 .95em/1.4 'Outfit Variable',Arial,sans-serif;color:var(--soft)}
+.pg-quote figcaption a{color:var(--ink);text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+
+.pg-feature{display:flex;flex-direction:column;flex:1;min-height:0}
+.pg-feature .pg-pic{flex:0 0 37cqh;margin:-7cqw -8cqw 1.5em}
+.pg-feature .pg-title+p{margin-top:.8em}
+
+.pg-tutorial{display:flex;flex-direction:column;gap:1.3em}
+.pg-tutorial ol{counter-reset:s;display:grid;gap:.7em}
+.pg-tutorial li{counter-increment:s;display:grid;grid-template-columns:2em 1fr;align-items:baseline;line-height:1.4}
+.pg-tutorial li::before{content:counter(s);font:500 1.7em/1 'Bodoni Moda Variable',serif;color:var(--mark)}
+.pg-steps-large{gap:0!important}
+.pg-steps-large li{grid-template-columns:3em 1fr;padding:.5em 0;border-top:1px solid var(--rule);font-size:1.15em}
+.pg-steps-large li::before{font-size:2.1em}
+.pg-tutorial pre{background:#17131d;color:#f1e9dc;padding:1.15em 1.25em;font:.84em/1.55 Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.pg-tutorial pre code{font-size:1em}
+
+.pg-interview dt{font:italic 500 1.55em/1.18 'Bodoni Moda Variable',serif;color:var(--mark)}
+.pg-interview dd{margin:.45em 0 1.35em!important}
+.pg-interview dd:last-child{margin-bottom:0!important}
+
+.pg-data{display:flex;flex-direction:column;gap:1.15em}
+.pg-stat{display:grid;grid-template-columns:auto 1fr;gap:1.2em;align-items:end}
+.pg-stat b{padding-top:.09em;font:500 8.2em/.78 'Bodoni Moda Variable',serif;letter-spacing:-.06em;color:var(--mark);position:relative}
+.pg-stat small{display:block;margin-top:.55em;font:600 .125em/1 'Outfit Variable',Arial,sans-serif;letter-spacing:0}
+.pg-stat span{font-size:1.08em;line-height:1.35;max-width:14em}
+.pg-bars h3{font:600 .98em/1.3 'Outfit Variable',Arial,sans-serif;padding-bottom:.7em;margin-bottom:.8em!important;border-bottom:1px solid var(--rule)}
+.pg-bars dl{display:grid;gap:.5em}
+.pg-bars dl div{display:grid;grid-template-columns:5em minmax(0,1fr);gap:.6em;align-items:center;font:500 .92em/1 'Outfit Variable',Arial,sans-serif}
+.pg-bars dd{display:flex;align-items:center;gap:.6em;padding-right:4em!important}
+.pg-bars dd i{height:1.75em;background:var(--ink);flex:none}.pg-bars dl div:first-child i{background:var(--mark)}
+.pg-bars dd span{white-space:nowrap}
+.pg-source{font-size:.82em;color:var(--soft);font-style:italic}
+
+.pg-gallery{flex:1;min-height:0;display:grid;grid-template:1.55fr 1fr/1fr 1fr;gap:3.4cqw}
+.pg-gallery figure{display:flex;flex-direction:column;min-height:0;gap:.5em}
+.pg-gallery figure:nth-of-type(1){grid-area:1/2}.pg-gallery figure:nth-of-type(2){grid-area:2/1}.pg-gallery figure:nth-of-type(3){grid-area:2/2}
+.pg-gallery figure:nth-of-type(1){margin:-7cqw -8cqw 0 0}
+.pg-gallery .pg-pic{flex:1;min-height:0}
+.pg-gallery figcaption{font:400 .76em/1.2 'Outfit Variable',Arial,sans-serif;color:var(--soft)}
+.pg-gallery header{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.pg-gallery header p{margin-top:.8em;color:var(--soft);line-height:1.38}
+.pg-gallery .pg-title{font-size:2.7em}
+@container (max-aspect-ratio:67/100){.pg-gallery{grid-template:auto 1fr .8fr/1fr 1fr}.pg-gallery header{grid-area:1/1/2/3}.pg-gallery figure:nth-of-type(1){grid-area:2/1/3/3;margin:0}.pg-gallery figure:nth-of-type(2){grid-area:3/1}.pg-gallery figure:nth-of-type(3){grid-area:3/2}.pg-gallery .pg-more{margin-top:.7em}}
+
+.pg-colophon{flex:1}
+.pg-colophon .pg-title{margin-bottom:.6em!important}
+.pg-colophon p+p{margin-top:.7em!important}
+.pg-colophon h3{margin:1.7em 0 .2em!important;font:600 1em/1.3 'Outfit Variable',Arial,sans-serif}
+.pg-colophon li{border-top:1px solid var(--rule);padding:.65em 0;font-size:1.08em;line-height:1.25}
+.pg-colophon li a:hover{color:var(--mark)}
+
+/* A phone on its side: the page is wider than it is tall, so the whole page scrolls as one. */
+@container (min-aspect-ratio:1/1){
+ .pg:not(.pl-cover,.pl-plate,.pl-back)>.pg-in{display:block;overflow-y:auto;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--rule) transparent}
+ .pg [data-scroll]{overflow:visible!important;mask-image:none!important}
+ .pg-type{min-height:52cqw}.pg-gallery{height:125cqw}.pg-quote{min-height:80cqh}.pg-feature .pg-pic{height:70cqh}
+ .pg-mast{font-size:21cqw}.pg-mast span{left:20.4cqw}.pg-cover-title{font-size:8cqw}.pg-cover-foot{gap:1.5cqw}.pg-in>.pg-cover{padding:3cqw 5cqw}
+}
+/* Large headlines ride slightly low on an arriving sheet, then settle once when it lands. */
+.fb-page :is(.pg-title,.pg-type h2,.pg-quote blockquote,.pg-plate h2,.pg-stat b){transition:transform .75s cubic-bezier(.2,.75,.2,1)}
+.fb-arriving :is(.pg-title,.pg-type h2,.pg-quote blockquote,.pg-plate h2,.pg-stat b){transform:translateY(.2em);transition:none!important}
+@media(prefers-reduced-motion:reduce){.pg-more,.pg-more *,.pg-more::before,.fb-page :is(.pg-title,.pg-type h2,.pg-quote blockquote,.pg-plate h2,.pg-stat b){transition:none}}
+.pg :is(p,dd,li) a[rel]{text-decoration:underline;text-underline-offset:.2em}

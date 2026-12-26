@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 306" width="1200" height="306" role="img" aria-labelledby="title desc">
+<title id="title">AWS Student Builder Group - VIT Vellore</title><desc id="desc">Dream it. Build it. Deploy it. Dark editorial banner with the club's orange chip emblem.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2=".8"><stop stop-color="#101113"/><stop offset="1" stop-color="#171122"/></linearGradient>
+ <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#c5a0ff" stroke-opacity=".065"/></pattern>
+ <path id="edge" d="M200 0H300V100H400V0H500V100H600V0H700V200H200Z"/>
+ <g id="mark"><use href="#edge"/><use href="#edge" transform="rotate(90 450 450)"/><use href="#edge" transform="rotate(180 450 450)"/><use href="#edge" transform="rotate(270 450 450)"/></g>
+</defs>
+<rect x="1" y="1" width="1198" height="304" rx="15" fill="url(#bg)" stroke="#46354d"/>
+<rect x="2" y="2" width="1196" height="302" rx="14" fill="url(#grid)"/>
+<g fill="none" stroke="#b99aff" stroke-opacity=".17"><circle cx="1016" cy="153" r="130"/><circle cx="1016" cy="153" r="117"/><path d="M851 153h330M1016 18v270"/></g>
+<g transform="translate(935 72) scale(.18)" fill="#ff9900"><use href="#mark"/></g>
+<rect x="38" y="34" width="8" height="8" rx="1" fill="#ff9900"/>
+<text x="59" y="42" fill="#d6cde0" font-family="monospace" font-size="13" letter-spacing="3">AWS STUDENT BUILDER GROUP / VIT VELLORE</text>
+<text x="35" y="116" font-family="Arial, Helvetica, sans-serif" font-size="62" font-weight="900" letter-spacing="-2" fill="#f3eee5">Dream it. Build it.</text>
+<text x="35" y="189" font-family="Arial, Helvetica, sans-serif" font-size="76" font-weight="900" letter-spacing="-3" fill="#b99aff">Deploy it<tspan fill="#ff9900">.</tspan></text>
+<path d="M39 226H819" stroke="#b99aff" stroke-opacity=".25"/>
+<text x="39" y="255" fill="#e4dce9" font-family="Arial, Helvetica, sans-serif" font-size="17">A student-led, cloud-powered community.</text>
+<text x="39" y="278" fill="#a9a1ad" font-family="monospace" font-size="12" letter-spacing="2">LEARN / BUILD / CONNECT</text>
+<text x="1016" y="284" fill="#ffb84e" text-anchor="middle" font-family="monospace" font-size="10" letter-spacing="2">BUILT BY STUDENTS</text>
+</svg>

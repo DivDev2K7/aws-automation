@@ -1,0 +1,22 @@
+/* The manifesto statement, restyled to continue the hero: the same typeface and palette, the aurora's
+   glow carried into the background.
+   The letter and BUILD-portal choreography in AboutManifesto.jsx is unchanged. */
+.about-statement.about-panel{font-family:"Outfit Variable",Outfit,system-ui,Arial,sans-serif;background:radial-gradient(ellipse 46% 52% at 4% 104%,#ff6a0038,#0000 70%),radial-gradient(ellipse 50% 60% at 98% 100%,#a855f747,#0000 70%),radial-gradient(ellipse 60% 50% at 62% 40%,#1a1430 0%,#0000 72%),#08080D}
+/* The hero's particle field, remembered as a faint dotted floor. */
+.about-statement.about-panel::before{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;pointer-events:none;background:radial-gradient(circle,#ff990066 0 1.1px,#0000 1.7px) 0 0/22px 14px,radial-gradient(circle,#cba6ff59 0 1px,#0000 1.6px) 11px 7px/22px 14px;-webkit-mask-image:linear-gradient(100deg,#000 0%,#0000 34%,#0000 58%,#000 100%),linear-gradient(0deg,#000,#0000 85%);-webkit-mask-composite:source-in;mask-image:linear-gradient(100deg,#000 0%,#0000 34%,#0000 58%,#000 100%),linear-gradient(0deg,#000,#0000 85%);mask-composite:intersect;opacity:.55}
+.about-statement .statement-kicker,.about-statement .statement-aside{position:relative;font:500 clamp(10px,.86vw,13px)/1.4 "Outfit Variable",Outfit,system-ui,Arial,sans-serif;letter-spacing:.2em;color:#b9b2c6;border-color:#cba6ff2e}
+.about-statement .statement-kicker{justify-content:flex-end;color:#F5F1FA}
+.about-statement .statement-kicker span:first-child{color:inherit}
+.about-statement .statement-heading{position:relative;margin:auto 0;font-family:"Outfit Variable",Outfit,Arial,Helvetica,sans-serif;font-weight:800;font-size:min(11.6vw,21.5vh);line-height:.9;letter-spacing:-.035em;color:#F5F1FA}
+.about-statement .statement-line{padding:.02em .07em .08em 0}
+/* The variable font draws letters from overlapping strokes, so a plain outline shows lines inside E, A, R.
+   Painting the stroke first and a background-coloured fill over it leaves only the outer contour. */
+.about-statement .statement-outline{color:#0b0a13;-webkit-text-stroke:3px #CBA6FF;paint-order:stroke fill;letter-spacing:.02em}
+/* "WE BUILD" in the hero's lavender-to-purple, letter by letter so each can still move on its own. */
+.about-statement .statement-accent{color:#CBA6FF}
+.about-statement .statement-accent .about-letter{background:linear-gradient(180deg,#CBA6FF 12%,#A855F7 92%);-webkit-background-clip:text;background-clip:text;color:#0000}
+.about-statement .statement-accent .type-echo{-webkit-text-fill-color:currentColor}
+.about-statement .build-period{color:#FF9900;text-shadow:0 0 .35em #ff6a0099}
+.about-statement .statement-outline .type-echo{color:#0b0a13;-webkit-text-stroke:2px #A855F7;paint-order:stroke fill}
+@media(max-width:700px){.about-statement .statement-heading{font-size:min(11.6vw,14vh);line-height:1}.about-statement .statement-kicker,.about-statement .statement-aside{font-size:8.5px;letter-spacing:.1em}}
+@media(max-height:620px) and (min-width:701px){.about-statement .statement-heading{font-size:20vh}}

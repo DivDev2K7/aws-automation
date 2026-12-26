@@ -1,0 +1,74 @@
+[
+  {
+    "id": "film-01",
+    "title": "Meet AWS SBG",
+    "category": "Club introduction",
+    "duration": 43.07,
+    "video": "/gallery-reels/film-01.mp4",
+    "poster": "/gallery-reels/film-01.webp",
+    "source": "https://www.instagram.com/awsbuilder_vit/reel/DWrhvf6kysQ/"
+  },
+  {
+    "id": "film-02",
+    "title": "Cloud Intelligence",
+    "category": "Event reel",
+    "duration": 22.66,
+    "video": "/gallery-reels/film-02.mp4",
+    "poster": "/gallery-reels/film-02.webp",
+    "source": "https://www.instagram.com/awsbuilder_vit/reel/Dc5FnPiygPp/"
+  },
+  {
+    "id": "film-03",
+    "title": "HackQuest",
+    "category": "Event reel",
+    "duration": 44.05,
+    "video": "/gallery-reels/film-03.mp4",
+    "poster": "/gallery-reels/film-03.webp",
+    "source": "https://www.instagram.com/awsbuilder_vit/reel/DcfcXL2ynW7/"
+  },
+  {
+    "id": "film-04",
+    "title": "Quanta 2026",
+    "category": "Event reel",
+    "duration": 27.58,
+    "video": "/gallery-reels/film-04.mp4",
+    "poster": "/gallery-reels/film-04.webp",
+    "source": "https://www.instagram.com/awsbuilder_vit/reel/Da0t04LiCt_/"
+  },
+  {
+    "id": "film-05",
+    "title": "Club moments",
+    "category": "Community reel",
+    "duration": 34.29,
+    "video": "/gallery-reels/film-05.mp4",
+    "poster": "/gallery-reels/film-05.webp",
+    "source": "https://www.instagram.com/awsbuilder_vit/reel/DcQ3aRESIFa/"
+  },
+  {
+    "id": "film-06",
+    "title": "Club teaser",
+    "category": "Teaser",
+    "duration": 15.35,
+    "video": "/gallery-reels/film-06.mp4",
+    "poster": "/gallery-reels/film-06.webp",
+    "source": "https://www.instagram.com/awsbuilder_vit/reel/De93uegTnGk/"
+  },
+  {
+    "id": "film-07",
+    "title": "HackQuest moments",
+    "category": "Event reel",
+    "duration": 14.77,
+    "video": "/gallery-reels/film-07.mp4",
+    "poster": "/gallery-reels/film-07.webp",
+    "source": "https://www.instagram.com/awsbuilder_vit/reel/Dcnp6PHy4A1/"
+  },
+  {
+    "id": "film-08",
+    "title": "Club enrollment",
+    "category": "Community reel",
+    "duration": 13.37,
+    "video": "/gallery-reels/film-08.mp4",
+    "poster": "/gallery-reels/film-08.webp",
+    "source": "https://www.instagram.com/awsbuilder_vit/reel/DaJ6G_VSRlS/"
+  }
+]

@@ -593,7 +593,7 @@ export default function CardStage({ admin, onLogout, onExit, onChoose }) {
                           ))}
                         </div>
                         <p className="card-option-note" role="status" data-testid="card-option-note">
-                          {chosen ? chosen.note + (chosen.ready ? '' : ' Not built yet.') : 'Choose an option.'}
+                          {!chosen ? 'Choose an option.' : chosen.tba ? 'TBA' : chosen.note + (chosen.ready ? '' : ' Not built yet.')}
                         </p>
                         <div className="card-open-actions">
                           <button

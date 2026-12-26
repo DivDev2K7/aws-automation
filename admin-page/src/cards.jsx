@@ -1,7 +1,8 @@
 import React from 'react'
 
 // The four jobs behind "Main website updation". The dashboard and the card stage both read this list.
-// `note` is shown when an option is chosen. `ready` options have their own screen; the rest are not built yet.
+// `note` is shown when an option is chosen. `ready` options have their own screen; `tba` options are on hold;
+// the rest are not built yet.
 export const CARDS = [
   {
     id: 'create-quiz',
@@ -11,7 +12,7 @@ export const CARDS = [
     options: [
       { label: 'Proctored', note: 'Timed, with full-screen and tab-switch warnings.', ready: true },
       { label: 'Unproctored', note: 'Timed, with no monitoring.', ready: true },
-      { label: 'Interview', note: 'Details to be decided by the team.' },
+      { label: 'Interview', tba: true },
     ],
     icon: (
       <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -28,8 +29,8 @@ export const CARDS = [
     color: '#b497ff',
     num: '02',
     options: [
-      { label: 'New', note: 'Write a new post.' },
-      { label: 'Draft', note: 'Continue a saved draft.' },
+      { label: 'New', tba: true },
+      { label: 'Draft', tba: true },
     ],
     icon: (
       <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

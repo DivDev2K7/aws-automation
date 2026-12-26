@@ -4,7 +4,8 @@ This log describes the current prototype and historical development milestones. 
 
 ## Unreleased
 
-- Added a quiz generator to the admin page: pick topics, difficulty counts and a time limit, then review, swap or regenerate the questions. It uses a sample question bank and does not save yet. Checks: `npm test` in `admin-page/` and `main-website/tests/verify-quiz-builder.mjs`.
+- Added a question bank (typed in or imported from CSV), saved quiz drafts and publishing. Run `admin-page/supabase/schema.sql` again in Supabase to add the `questions` and `quizzes` tables; only admins can read them. `npm run demo` in `admin-page/` tries it all without Supabase.
+- Added a quiz generator to the admin page: pick topics, difficulty counts and a time limit, then review, swap or regenerate the questions. Checks: `npm test` in `admin-page/` and `main-website/tests/verify-quiz-builder.mjs`.
 - Added an admin dashboard with a red "Main website updation" button that opens the four cards. The first card is now `Create a quiz`, and each card shows its options instead of TBA.
 - Replaced `main-website/` with the official site at commit `2b20fda`. This removes the trial background colour (`src/content.js` and its test); `admin-page/` is unchanged.
 - Split the repository into two separate projects, `main-website/` and `admin-page/`, sharing one root `.env.local`.

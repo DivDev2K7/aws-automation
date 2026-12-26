@@ -43,7 +43,7 @@ export default function Dashboard({ admin, onLogout, onOpenCards, focusButton })
               <li key={card.id} style={{ '--card-accent': card.color }}>
                 {card.icon}
                 <strong>{card.label}</strong>
-                <span>{card.options.map((o) => o.label).join(' / ')}</span>
+                <span>{card.options.map((o) => o.label + (o.tba ? ' (TBA)' : '')).join(' / ')}</span>
               </li>
             ))}
           </ul>

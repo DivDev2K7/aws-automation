@@ -4,7 +4,7 @@
 // Rules: { topics: ['Compute'], counts: { easy: 5, medium: 5, hard: 3 } }
 export const DIFFICULTIES = ['easy', 'medium', 'hard']
 
-const sameText = (q) => q.text.trim().toLowerCase().replace(/\s+/g, ' ')
+export const sameText = (q) => q.text.trim().toLowerCase().replace(/\s+/g, ' ')
 
 function shuffle(list, random) {
   const out = [...list]

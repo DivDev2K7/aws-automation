@@ -22,7 +22,9 @@ This has already been done for the current project. Use these steps only to set 
 ### 2. Create the tables
 1. Open **SQL Editor** and start a new query.
 2. Paste everything from `admin-page/supabase/schema.sql` and click **Run**.
-3. Open **Table Editor** and check that `admins` and `site_settings` exist.
+3. Open **Table Editor** and check that `admins`, `site_settings`, `questions` and `quizzes` exist.
+
+When `schema.sql` changes, run the whole file again the same way. It is safe to repeat and keeps existing data.
 
 ### 3. Turn off public sign-up
 1. Open **Authentication**, then **Sign In / Providers**.

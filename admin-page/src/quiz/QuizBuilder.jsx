@@ -352,7 +352,7 @@ export default function QuizBuilder({ admin, draft, setDraft, onBack, onLogout }
   return (
     <main className="studio-stage" data-testid="quiz-builder">
       <StageHeader admin={admin} onLogout={onLogout}>
-        <Button onClick={onBack} disabled={busy} data-testid="to-cards">Cards</Button>
+        <Button onClick={onBack} disabled={busy} data-testid="to-cards">All cards</Button>
       </StageHeader>
       <section className="quiz-panel">
         <nav className="quiz-tabs" aria-label="Quiz">

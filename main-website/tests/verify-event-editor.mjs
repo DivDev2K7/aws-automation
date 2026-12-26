@@ -90,6 +90,9 @@ async function toBook(p) {
 const checks = {
   async 'add an online event with a poster, and read it on the website'(browser) {
     const { page, site, done } = await open(browser)
+    // Publish is in view from the top of the long form.
+    const bar = await button(page, 'Publish').boundingBox()
+    assert.ok(bar.y + bar.height <= 800 && (await page.evaluate(() => document.documentElement.scrollHeight)) > 1000, JSON.stringify(bar))
     await twice(page, 'Publish', 'Confirm publish')
     await page.getByText('Give the event a name.').waitFor()
     await page.waitForFunction(() => document.activeElement?.id === 'event-title')

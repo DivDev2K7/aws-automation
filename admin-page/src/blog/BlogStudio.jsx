@@ -133,7 +133,7 @@ export default function BlogStudio({ admin, start, draft, setDraft, onBack, onLo
   return (
     <main className="studio-stage" data-testid="blog-studio">
       <StageHeader admin={admin} onLogout={onLogout}>
-        <Button onClick={onBack} disabled={busy} data-testid="to-cards">Cards</Button>
+        <Button onClick={onBack} disabled={busy} data-testid="to-cards">All cards</Button>
       </StageHeader>
       <section className="quiz-panel">
         <nav className="quiz-tabs" aria-label="Blog">

@@ -38,6 +38,7 @@ body {
   display: grid;
   place-items: center;
   padding: 24px 16px;
+  background: radial-gradient(ellipse at 50% 42%, #191613 0%, #101112 45%, #0b0c0e 82%);
 }
 
 .studio-card {
@@ -149,12 +150,17 @@ body {
   color: var(--error);
 }
 
+.studio-status:empty,
+.quiz-help:empty {
+  display: none;
+}
+
 /* Full-screen Card Stage */
 .studio-stage {
   position: relative;
   min-height: 100svh;
   width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
   padding: 22px clamp(16px, 4vw, 48px) 32px;
@@ -698,6 +704,18 @@ body {
   color: var(--muted);
 }
 
+.quiz-meta + .quiz-actions {
+  margin-top: 14px;
+}
+
+.quiz-question-top:has(> .quiz-summary) {
+  margin: 12px 0 20px;
+}
+
+.quiz-question-top > .quiz-summary {
+  margin: 0;
+}
+
 .quiz-list h3 {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -913,6 +931,10 @@ textarea.studio-input {
 .blog-block h3 span {
   font-weight: 400;
   color: var(--muted);
+}
+
+.blog-block > h3 + .quiz-field {
+  margin-top: 14px;
 }
 
 .blog-block .quiz-question-top {
@@ -1317,12 +1339,16 @@ a.studio-btn {
 
 @media (max-width: 480px) {
   .event-person {
-    grid-template-columns: 1fr;
-    gap: 0;
+    grid-template-columns: minmax(84px, 1fr) minmax(0, 2fr);
+    gap: 0 12px;
   }
 
   .event-person .studio-btn {
+    grid-column: 1 / -1;
+    min-height: 36px;
     margin: 0 0 14px;
+    padding: 6px 12px;
+    font-size: 13px;
     justify-self: start;
   }
 }
@@ -1376,6 +1402,26 @@ a.studio-btn {
   color: var(--muted);
 }
 
+/* Save and publish stay in reach in a long form, where the screen has room for them. */
+@media (min-width: 641px) and (min-height: 600px) {
+  html:has(.quiz-publish) {
+    scroll-padding-bottom: 96px;
+  }
+
+  .quiz-publish {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .studio-stage:has(.quiz-publish) .quiz-message {
+    bottom: 92px;
+  }
+}
+
 @media (max-width: 900px) {
   .card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1388,6 +1434,14 @@ a.studio-btn {
 }
 
 @media (max-width: 640px) {
+  .quiz-panel {
+    padding-top: 16px;
+  }
+
+  .quiz-tabs {
+    margin-bottom: 24px;
+  }
+
   .quiz-row,
   .quiz-list ul {
     grid-template-columns: minmax(0, 1fr);

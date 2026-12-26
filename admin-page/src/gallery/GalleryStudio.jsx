@@ -158,7 +158,7 @@ export default function GalleryStudio({ admin, start, onBack, onLogout }) {
   return (
     <main className="studio-stage" data-testid="gallery-studio">
       <StageHeader admin={admin} onLogout={onLogout}>
-        <ConfirmButton skip={!ready.length && !editing} confirm={editing ? 'Lose this tile?' : 'Lose chosen photos?'} onConfirm={onBack} disabled={busy} data-testid="to-cards">Cards</ConfirmButton>
+        <ConfirmButton skip={!ready.length && !editing} confirm={editing ? 'Lose this tile?' : 'Lose chosen photos?'} onConfirm={onBack} disabled={busy} data-testid="to-cards">All cards</ConfirmButton>
       </StageHeader>
       <section className="quiz-panel">
         <nav className="quiz-tabs" aria-label="Gallery">

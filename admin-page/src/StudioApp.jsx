@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import CardStage from './CardStage'
 import Dashboard from './Dashboard'
+import QuizBuilder, { NEW_QUIZ } from './quiz/QuizBuilder'
 import './studio.css'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL?.trim()
@@ -34,10 +35,25 @@ function clearSavedSupabaseSession() {
   }
 }
 
-// What a signed-in admin sees: the dashboard, or the four cards opened from its red button.
+// What a signed-in admin sees: the dashboard, the four cards opened from its red button, or a card's own screen.
 function Workspace({ admin, onLogout }) {
   const [view, setView] = useState('home')
   const cameBack = useRef(false)
+  // Kept here so going back to the cards does not lose a half-made quiz.
+  const [quizType, setQuizType] = useState(null)
+  const [quizDraft, setQuizDraft] = useState(NEW_QUIZ)
+  if (view === 'quiz') {
+    return (
+      <QuizBuilder
+        admin={admin}
+        type={quizType}
+        draft={quizDraft}
+        setDraft={setQuizDraft}
+        onBack={() => setView('cards')}
+        onLogout={onLogout}
+      />
+    )
+  }
   if (view === 'cards') {
     return (
       <CardStage
@@ -46,6 +62,10 @@ function Workspace({ admin, onLogout }) {
         onExit={() => {
           cameBack.current = true
           setView('home')
+        }}
+        onChoose={(option) => {
+          setQuizType(option)
+          setView('quiz')
         }}
       />
     )

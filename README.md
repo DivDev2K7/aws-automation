@@ -14,7 +14,7 @@ npm run dev -- --port 4208
 
 Open http://127.0.0.1:4208/.
 
-The admin page is a separate project in `admin-page/`. Run `npm ci` and `npm run dev` there; it uses port 4209 and opens on a login, then a dashboard. Its red "Main website updation" button opens four cards (`Create a quiz`, `Upload a blog`, `Gallery updation`, `Showcase an event`), each with its options, which are not built yet. To connect both projects to Supabase, copy `.env.example` to `.env.local` in the repository root and fill it in.
+The admin page is a separate project in `admin-page/`. Run `npm ci` and `npm run dev` there; it uses port 4209 and opens on a login, then a dashboard. Its red "Main website updation" button opens four cards (`Create a quiz`, `Upload a blog`, `Gallery updation`, `Showcase an event`), each with its options. Proctored and Unproctored quizzes open a generator that picks questions from a sample bank (`npm test` checks its rules); saving and the other options are not built yet. To connect both projects to Supabase, copy `.env.example` to `.env.local` in the repository root and fill it in.
 
 Production build and local preview, from `main-website/`:
 

@@ -362,7 +362,10 @@ try {
         await button.click()
         assert((await button.getAttribute('aria-pressed')) === 'true', `${name} should be selected`)
         assert((await back.locator('[aria-pressed=true]').count()) === 1, 'Only one option is selected at a time')
-        assert((await page.getByTestId('card-option-note').innerText()).endsWith('Not built yet.'), `${name} needs a note`)
+        const ready = ['Proctored', 'Unproctored'].includes(name)
+        const unbuilt = (await page.getByTestId('card-option-note').innerText()).endsWith('Not built yet.')
+        assert(unbuilt === !ready, `Wrong note for ${name}`)
+        assert((await page.getByTestId('card-continue').count()) === (ready ? 1 : 0), `Wrong Continue button for ${name}`)
       }
 
       if (i % 2 === 0) {

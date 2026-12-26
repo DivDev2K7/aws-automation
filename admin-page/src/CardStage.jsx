@@ -12,7 +12,7 @@ function ClubMarkSvg() {
   )
 }
 
-export default function CardStage({ admin, onLogout, onExit }) {
+export default function CardStage({ admin, onLogout, onExit, onChoose }) {
   const [stage, setStage] = useState('dealing')
   const [hoverReady, setHoverReady] = useState(false)
   const [selectedIndex, setSelectedIndex] = useState(null)
@@ -70,6 +70,8 @@ export default function CardStage({ admin, onLogout, onExit }) {
     })
     listRef.current = []
   }
+
+  const chosen = selectedIndex === null ? null : CARDS[selectedIndex].options.find((o) => o.label === option)
 
   const isReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -591,22 +593,33 @@ export default function CardStage({ admin, onLogout, onExit }) {
                           ))}
                         </div>
                         <p className="card-option-note" role="status" data-testid="card-option-note">
-                          {option
-                            ? card.options.find((o) => o.label === option)?.note + ' Not built yet.'
-                            : 'Choose an option.'}
+                          {chosen ? chosen.note + (chosen.ready ? '' : ' Not built yet.') : 'Choose an option.'}
                         </p>
-                        <button
-                          ref={(el) => {
-                            backBtnRefs.current[i] = el
-                          }}
-                          type="button"
-                          className="studio-btn studio-btn-secondary card-open-back"
-                          tabIndex={backVisible ? 0 : -1}
-                          onClick={closeCard}
-                          data-testid="card-back"
-                        >
-                          Back
-                        </button>
+                        <div className="card-open-actions">
+                          <button
+                            ref={(el) => {
+                              backBtnRefs.current[i] = el
+                            }}
+                            type="button"
+                            className="studio-btn studio-btn-secondary card-open-back"
+                            tabIndex={backVisible ? 0 : -1}
+                            onClick={closeCard}
+                            data-testid="card-back"
+                          >
+                            Back
+                          </button>
+                          {chosen?.ready && (
+                            <button
+                              type="button"
+                              className="studio-btn studio-btn-primary card-open-back"
+                              tabIndex={backVisible ? 0 : -1}
+                              onClick={() => onChoose(chosen.label)}
+                              data-testid="card-continue"
+                            >
+                              Continue
+                            </button>
+                          )}
+                        </div>
                       </div>
                     ) : (
                       <>

@@ -27,7 +27,7 @@ Paths in this file are relative to `main-website/` unless they start with `admin
 | `src/AboutManifesto.jsx` | Scroll-scrubbed manifesto, media portal and identity |
 | `src/BuilderPhilosophy.jsx` | Learn / Build / Connect interactive environments |
 | `src/vendor/`, `public/notices/` | Third-party integrations and attribution |
-| `admin-page/src/`, `admin-page/supabase/schema.sql` | Admin login and four-card studio stage; database tables and security rules |
+| `admin-page/src/`, `admin-page/server/` | Admin screens; the server that checks logins and roles, and the database tables |
 | `tests/` | Playwright browser verification scripts |
 
 The intro, hero, Events and About V5 are established. The later community section is preliminary. Do not assume experimental or legacy modules are safe to delete.

@@ -1,4 +1,4 @@
-// Checks questions typed in or imported from a spreadsheet. The database repeats these checks (supabase/schema.sql).
+// Checks questions typed in or imported from a spreadsheet. The database repeats these checks (server/schema.sql).
 import { DIFFICULTIES, sameText } from './generator.js'
 
 export const DEFAULT_MARKS = { easy: 5, medium: 10, hard: 15 }

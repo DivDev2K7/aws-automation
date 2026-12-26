@@ -135,7 +135,7 @@ function ImportPreview({ name, result, onAdd, onCancel }) {
   )
 }
 
-export default function QuestionBank({ supabase, bank, setBank, topics, notify }) {
+export default function QuestionBank({ bank, setBank, topics, notify }) {
   const [view, setView] = useState({ name: 'list' })
   const [search, setSearch] = useState('')
   const [topic, setTopic] = useState('')
@@ -147,7 +147,7 @@ export default function QuestionBank({ supabase, bank, setBank, topics, notify }
   const showList = () => setView({ name: 'list' })
 
   async function add(questions) {
-    const added = await addQuestions(supabase, questions)
+    const added = await addQuestions(questions)
     setBank((all) => [...all, ...added])
     notify(`${plural(added.length, 'question')} added.`)
     showList()
@@ -198,7 +198,7 @@ export default function QuestionBank({ supabase, bank, setBank, topics, notify }
         onCancel={showList}
         onSave={async (question) => {
           if (!view.question) return add([question])
-          const saved = await updateQuestion(supabase, view.question.id, question)
+          const saved = await updateQuestion(view.question.id, question)
           setBank((all) => all.map((q) => (q.id === saved.id ? saved : q)))
           notify('Question saved.')
           return showList()
@@ -263,7 +263,7 @@ export default function QuestionBank({ supabase, bank, setBank, topics, notify }
                       disabled={busy}
                       onConfirm={() =>
                         attempt(async () => {
-                          await deleteQuestion(supabase, q.id)
+                          await deleteQuestion(q.id)
                           setBank((all) => all.filter((other) => other.id !== q.id))
                           notify('Question deleted.')
                         })

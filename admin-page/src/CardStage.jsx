@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { CARDS } from './cards'
+import { cardsFor } from './cards'
 import StageHeader from './StageHeader'
 import { createParticleSystem } from './particles'
 
@@ -13,6 +13,7 @@ function ClubMarkSvg() {
 }
 
 export default function CardStage({ admin, onLogout, onExit, onChoose }) {
+  const [CARDS] = useState(() => cardsFor(admin))
   const [stage, setStage] = useState('dealing')
   const [hoverReady, setHoverReady] = useState(false)
   const [selectedIndex, setSelectedIndex] = useState(null)
@@ -520,7 +521,7 @@ export default function CardStage({ admin, onLogout, onExit, onChoose }) {
       </StageHeader>
 
       <div className="stage-arena">
-        <div className="card-grid">
+        <div className="card-grid" data-count={CARDS.length}>
           {CARDS.map((card, i) => {
             const isSelected = selectedIndex === i
             const showOptions = isSelected && (stage === 'opening' || stage === 'open' || stage === 'closing')

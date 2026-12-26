@@ -3,29 +3,43 @@
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { ADMIN, createFakeSupabase } from '../../admin-page/tests/fake-supabase.mjs'
+import { createApi } from '../../admin-page/server/api.mjs'
+import { PRACTICE_LOGINS, createPracticeDb } from '../../admin-page/server/practice.mjs'
 import { SAMPLE_QUESTIONS } from '../../admin-page/src/quiz/sample-questions.js'
 
 const URL = 'http://127.0.0.1:4209/studio-k7m4p9x2q8.html'
 const DESKTOP = { viewport: { width: 1280, height: 800 } }
-const seed = (supabase) => supabase.handle({ method: 'POST', url: '/rest/v1/questions', headers: { authorization: 'Bearer ' + ADMIN }, body: JSON.stringify(SAMPLE_QUESTIONS.map(({ id, ...q }) => q)) })
+// The real server code, on a local database. The test keeps the login cookie itself.
+function serve(db) {
+  const api = createApi({ members: db, studio: db, secret: 'x'.repeat(32), practiceLogins: PRACTICE_LOGINS })
+  let cookie = ''
+  return async (method, url, body) => {
+    const reply = await api.handle({ method, url, body, headers: { host: 'studio', origin: 'http://studio', cookie } })
+    if (reply.cookie) cookie = reply.cookie.split(';')[0]
+    return reply
+  }
+}
 
 // Every check gets its own copy of a prepared database, which is much quicker than building each from nothing.
-const first = await createFakeSupabase()
-const EMPTY = await first.copy()
-assert.equal((await seed(first)).status, 201)
-const SEEDED = await first.copy()
+const first = await createPracticeDb()
+const EMPTY = await first.dumpDataDir('none')
+const ask = serve(first)
+await ask('POST', '/api/login', '{"practice":"admin"}')
+assert.equal((await ask('POST', '/api/questions', JSON.stringify(SAMPLE_QUESTIONS.map(({ id, ...q }) => q)))).status, 200)
+const SEEDED = await first.dumpDataDir('none')
 await first.close()
 
-async function open(browser, options, type = 'Proctored', { empty = false, supabase } = {}) {
-  const own = !supabase
-  supabase ??= await createFakeSupabase(undefined, empty ? EMPTY : SEEDED)
+async function open(browser, options, type = 'Proctored', { empty = false, db } = {}) {
+  const own = !db
+  db ??= await createPracticeDb(undefined, empty ? EMPTY : SEEDED)
   const net = { down: false }
   const context = await browser.newContext(options)
-  await context.route(/\/(auth|rest)\/v1\//, async (route) => {
+  const send = serve(db)
+  await context.route((url) => url.pathname.startsWith('/api/'), async (route) => {
     const req = route.request()
-    if (net.down && req.url().includes('/rest/')) return route.abort('failed')
-    const { status, body } = await supabase.handle({ method: req.method(), url: req.url(), headers: await req.allHeaders(), body: req.postData() })
+    const { pathname, search } = new globalThis.URL(req.url())
+    if (net.down && !/session|login/.test(pathname)) return route.abort('failed')
+    const { status, body } = await send(req.method(), pathname + search, req.postData())
     return route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
   })
   const page = await context.newPage()
@@ -34,12 +48,10 @@ async function open(browser, options, type = 'Proctored', { empty = false, supab
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => m.type() === 'error' && !m.text().startsWith('Failed to load resource') && errors.push(m.text()))
   await page.goto(URL)
-  await page.getByTestId('login-email').fill('admin@example.com')
-  await page.getByTestId('login-password').fill('FakePassword123!')
-  await page.getByTestId('login-submit').click()
+  await page.getByTestId('login-admin').click()
   await page.getByTestId('open-cards').click()
   await choose(page, type)
-  return { page, net, supabase, done: async () => { assert.deepEqual(errors, []); await context.close(); if (own) await supabase.close() } }
+  return { page, net, db, done: async () => { assert.deepEqual(errors, []); await context.close(); if (own) await db.close() } }
 }
 const stage = (page, name) => page.waitForFunction((s) => document.querySelector('[data-testid=dashboard]')?.dataset.stage === s, name)
 async function choose(page, type) {
@@ -61,8 +73,40 @@ const says = (page, text) => page.getByTestId('quiz-message').getByText(text, { 
 const csv = (text, name = 'bank.csv') => ({ name, mimeType: 'text/csv', buffer: Buffer.from(text) })
 
 const checks = {
+  async 'members: find someone, make them editorial, undo it, and see failures'(browser) {
+    for (const options of [DESKTOP, { viewport: { width: 390, height: 844 } }]) {
+      const { page, net, db, done } = await open(browser, options, 'Proctored', { empty: true })
+      await page.getByTestId('to-cards').click()
+      await stage(page, 'ready')
+      await page.getByTestId('to-home').click()
+      await page.getByTestId('open-members').click()
+      await page.getByTestId('member').nth(2).waitFor()
+      assert.equal(await page.getByTestId('member').count(), 3)
+      await field(page, 'Status').selectOption('')
+      assert.equal(await page.getByTestId('member').count(), 4)
+      await field(page, 'Search by name').fill('MEMBER@')
+      assert.equal(await page.getByTestId('member').count(), 1)
+      const role = page.getByLabel('Role of Demo Member')
+      const saved = async () => (await db.query("select 1 from studio_editors where email = 'member@example.com'")).rows.length
+      await role.selectOption('editorial')
+      await page.getByText('Demo Member is now Editorial.').waitFor()
+      assert.equal(await saved(), 1)
+      net.down = true
+      await role.selectOption('member')
+      await page.getByRole('alert').getByText(/Could not reach the server/).waitFor()
+      assert.equal(await role.inputValue(), 'editorial')
+      net.down = false
+      await role.selectOption('member')
+      await page.getByText('Demo Member is now a Member.').waitFor()
+      assert.equal(await saved(), 0)
+      assert.equal(await overflows(page), false)
+      await page.getByTestId('to-home').click()
+      assert.ok(await page.getByTestId('open-members').evaluate((e) => e === document.activeElement))
+      await done()
+    }
+  },
   async 'question bank: samples, add, repeat, edit, search, delete, and all of it is saved'(browser) {
-    const { page, supabase, done } = await open(browser, DESKTOP, 'Proctored', { empty: true })
+    const { page, db, done } = await open(browser, DESKTOP, 'Proctored', { empty: true })
     await button(page, 'Open question bank').click()
     await button(page, 'Add 44 sample questions').click()
     await says(page, '44 questions added.')
@@ -93,11 +137,11 @@ const checks = {
     assert.equal(await page.getByTestId('bank-question').count(), 1)
     await button(page, 'Confirm delete').click()
     await page.getByText('No questions match.').waitFor()
-    assert.equal((await supabase.db.query('select * from questions')).rows.length, 44)
+    assert.equal((await db.query('select * from questions')).rows.length, 44)
     await done()
   },
   async 'spreadsheet import: good rows, repeats, bad rows and unusable files'(browser) {
-    const { page, supabase, done } = await open(browser, DESKTOP)
+    const { page, db, done } = await open(browser, DESKTOP)
     await tab(page, 'Question bank')
     const file = page.getByTestId('import-file')
     const head = 'Topic,Difficulty,Question,Option A,Option B,Answer,Marks\n'
@@ -109,13 +153,13 @@ const checks = {
     for (const text of ['1 question ready to add', '1 repeat skipped', '1 row with problems', 'Row 4: Difficulty must be easy, medium or hard.']) assert.ok(preview.includes(text), text)
     await button(page, 'Add 1 question').click()
     await says(page, '1 question added.')
-    const { rows } = await supabase.db.query("select * from questions where text = 'New, one?'")
+    const { rows } = await db.query("select * from questions where text = 'New, one?'")
     assert.deepEqual([rows[0].topic, rows[0].answer, rows[0].marks], ['Storage', 1, 5])
     await file.setInputFiles(csv(head + Array.from({ length: 1000 }, (_, i) => `Big,hard,Question ${i}?,a,b,A,15`).join('\n')))
     await button(page, 'Add 1000 questions').click()
     await says(page, '1000 questions added.')
     assert.equal(await page.getByTestId('bank-question').count(), 50)
-    // More than the 1000 rows Supabase returns at once
+    // A very large bank
     await page.getByTestId('to-cards').click()
     await choose(page, 'Proctored')
     await tab(page, 'Question bank')
@@ -133,7 +177,7 @@ const checks = {
     await a.page.getByTestId('quiz-save').click()
     await says(a.page, 'Draft saved.')
     const saved = await texts(a.page)
-    const b = await open(browser, DESKTOP, 'Unproctored', { supabase: a.supabase })
+    const b = await open(browser, DESKTOP, 'Unproctored', { db: a.db })
     await tab(b.page, 'Saved quizzes')
     assert.match(await b.page.getByTestId('saved-quiz').innerText(), /Cloud Combat 4\.0[^]*Draft \/ proctored \/ 13 questions \/ 120 marks/)
     await button(b.page, 'Open').click()
@@ -150,10 +194,10 @@ const checks = {
     await button(a.page, 'Lose unsaved quiz?').click()
     assert.deepEqual(await texts(a.page), await texts(b.page))
     await a.page.getByTestId('quiz-publish').click()
-    assert.equal((await a.supabase.db.query('select status from quizzes')).rows[0].status, 'draft')
+    assert.equal((await a.db.query('select status from quizzes')).rows[0].status, 'draft')
     await a.page.getByTestId('quiz-publish').click()
     await says(a.page, 'Quiz published.')
-    assert.equal((await a.supabase.db.query('select status from quizzes')).rows[0].status, 'published')
+    assert.equal((await a.db.query('select status from quizzes')).rows[0].status, 'published')
     for (const id of ['quiz-edit', 'quiz-again', 'quiz-save', 'quiz-publish']) assert.equal(await a.page.getByTestId(id).count(), 0, id)
     assert.equal(await a.page.locator('.quiz-swap').count(), 0)
     await button(a.page, 'Make a copy').click()
@@ -165,7 +209,7 @@ const checks = {
     await button(a.page, 'Delete').first().click()
     await button(a.page, 'Confirm delete').click()
     await says(a.page, 'Quiz deleted.')
-    assert.equal((await a.supabase.db.query('select * from quizzes')).rows.length, 1)
+    assert.equal((await a.db.query('select * from quizzes')).rows.length, 1)
     await b.done()
     await a.done()
   },
@@ -176,10 +220,10 @@ const checks = {
     const before = await texts(page)
     net.down = true
     await page.getByTestId('quiz-save').click()
-    await page.getByRole('alert').getByText(/Could not reach the database/).waitFor({ timeout: 20000 })
+    await page.getByRole('alert').getByText(/Could not reach the server/).waitFor({ timeout: 20000 })
     assert.deepEqual(await texts(page), before)
     await tab(page, 'Saved quizzes')
-    await page.getByText(/Could not reach the database/).waitFor({ timeout: 20000 })
+    await page.getByText(/Could not reach the server/).waitFor({ timeout: 20000 })
     net.down = false
     await button(page, 'Reload').click()
     await page.getByText('No saved quizzes yet.').waitFor()
@@ -260,7 +304,7 @@ const checks = {
     await page.getByTestId('quiz-keep').click()
     await page.getByText('Give the quiz a title.').waitFor()
     await page.getByTestId('logout').click()
-    await page.getByTestId('login-submit').waitFor()
+    await page.getByTestId('login-admin').waitFor()
     await done()
   },
   async 'phone, tablet and long titles fit, with the keyboard and reduced motion'(browser) {

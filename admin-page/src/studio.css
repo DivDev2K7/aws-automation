@@ -199,6 +199,11 @@ body {
   gap: clamp(14px, 2.2vw, 28px);
 }
 
+.card-grid[data-count='1'] {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 280px;
+}
+
 /* Outer layout slot: never rotated in 3D; holds opacity for non-selected cards */
 .card-slot {
   position: relative;
@@ -873,6 +878,55 @@ textarea.studio-input {
 
 .quiz-message.is-shown {
   opacity: 1;
+}
+
+.login-lead {
+  margin: 10px 0 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.login-google {
+  min-height: 44px;
+  color-scheme: light;
+}
+
+.login-practice {
+  display: grid;
+  gap: 10px;
+}
+
+.member-list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.member-list > li > div {
+  min-width: 0;
+}
+
+.member-list h3 {
+  margin: 0 0 6px;
+}
+
+.member-list .quiz-meta {
+  overflow-wrap: anywhere;
+}
+
+.member-list .studio-input,
+.member-role {
+  flex: 0 0 128px;
+  width: 128px;
+  margin: 0;
+}
+
+.member-role {
+  padding: 0 12px;
+  font-size: 14px;
+  color: var(--muted);
 }
 
 @media (max-width: 900px) {

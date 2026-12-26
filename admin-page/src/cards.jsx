@@ -2,7 +2,7 @@ import React from 'react'
 
 // The four jobs behind "Main website updation". The dashboard and the card stage both read this list.
 // `note` is shown when an option is chosen. `ready` options have their own screen; `tba` options are on hold;
-// the rest are not built yet.
+// the rest are not built yet. Editorial members only see the cards marked `editorial`.
 export const CARDS = [
   {
     id: 'create-quiz',
@@ -27,10 +27,11 @@ export const CARDS = [
     id: 'upload-blog',
     label: 'Upload a blog',
     color: '#b497ff',
+    editorial: true,
     num: '02',
     options: [
-      { label: 'New', tba: true },
-      { label: 'Draft', tba: true },
+      { label: 'New blog', note: 'Write and publish a new blog.' },
+      { label: 'Edit a blog', note: 'Change a blog or finish a draft.' },
     ],
     icon: (
       <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -77,3 +78,5 @@ export const CARDS = [
     ),
   },
 ]
+
+export const cardsFor = (person) => (person.role === 'admin' ? CARDS : CARDS.filter((card) => card.editorial))

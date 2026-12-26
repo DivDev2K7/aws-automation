@@ -193,7 +193,7 @@ function Review({ draft, busy, problem, onSwap, onGenerate, onEdit, onSave, onNe
   )
 }
 
-export default function QuizBuilder({ supabase, admin, draft, setDraft, onBack, onLogout }) {
+export default function QuizBuilder({ admin, draft, setDraft, onBack, onLogout }) {
   const [tab, setTab] = useState('quiz')
   const [editing, setEditing] = useState(!draft.questions || !draft.title.trim() || !validMinutes(draft.minutes))
   const [bank, setBank] = useState(null)
@@ -209,14 +209,14 @@ export default function QuizBuilder({ supabase, admin, draft, setDraft, onBack, 
 
   useEffect(() => {
     let active = true
-    listQuestions(supabase).then(
+    listQuestions().then(
       (rows) => active && setBank(rows),
       (err) => active && setBankProblem(err.message)
     )
     return () => {
       active = false
     }
-  }, [supabase, round])
+  }, [round])
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -277,7 +277,7 @@ export default function QuizBuilder({ supabase, admin, draft, setDraft, onBack, 
     setBusy(true)
     setProblem('')
     try {
-      const row = await saveQuiz(supabase, draft.saved, {
+      const row = await saveQuiz(draft.saved, {
         title: draft.title.trim(),
         type: draft.type,
         minutes: Number(draft.minutes),
@@ -301,7 +301,7 @@ export default function QuizBuilder({ supabase, admin, draft, setDraft, onBack, 
   if (tab === 'saved') {
     body = (
       <SavedQuizzes
-        supabase={supabase}
+       
         unsaved={Boolean(draft.questions) && draft.changed}
         notify={notify}
         onOpen={(row) => start(fromRow(row))}
@@ -318,7 +318,7 @@ export default function QuizBuilder({ supabase, admin, draft, setDraft, onBack, 
   } else if (!bank) {
     body = <p className="quiz-summary" role="status">Loading questions…</p>
   } else if (tab === 'bank') {
-    body = <QuestionBank supabase={supabase} bank={bank} setBank={setBank} topics={allTopics} notify={notify} />
+    body = <QuestionBank bank={bank} setBank={setBank} topics={allTopics} notify={notify} />
   } else if (reviewing) {
     body = (
       <Review

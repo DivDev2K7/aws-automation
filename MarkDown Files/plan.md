@@ -2,6 +2,8 @@
 
 **Status:** Phase 1 is complete and all 29 tests pass. Phase 1B (completing the background colour feature) is also complete and tested. That feature was a trial, so Phase 1C removes it from the admin page and adds four animated cards: Create a testing environment, Upload a blog, Gallery updation and Showcase an event. Each card shows TBA for now. Phase 1C also cleans the project for GitHub, using `phase_1c_cards_prompt.md`. The cards and cleanup are done. All 16 Phase 1C tests pass.
 
+> **Changed on 26 December 2026:** the admin page uses Neon, a small server and Google login instead of Supabase. Where this plan says Supabase, `admin_change_process.md` is the current version.
+
 **Who does what:** agy writes the code, Claude plans and tests, and you pass prompts to agy and manage Supabase. See `Tests_done.md` and `admin_change_process.md`.
 **Date:** 25 December 2026
 

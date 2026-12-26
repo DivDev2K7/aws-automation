@@ -14,7 +14,7 @@ const EXPECTED_LABELS = [
 ]
 const EXPECTED_OPTIONS = [
   ['Proctored', 'Unproctored', 'Interview'],
-  ['New', 'Draft'],
+  ['New blog', 'Edit a blog'],
   ['Tiles', 'Photo upload'],
   ['Online', 'Offline'],
 ]
@@ -23,60 +23,28 @@ function assert(cond, msg) {
   if (!cond) throw new Error(`Assertion failed: ${msg}`)
 }
 
-async function mockSupabase(ctx, options = {}) {
-  await ctx.route(/\/(auth|rest)\/v1\//, async (route) => {
-    const req = route.request()
-    const url = req.url()
-
-    if (url.includes('/auth/v1/token')) {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          access_token: 'fake-access-token',
-          token_type: 'bearer',
-          expires_in: 3600,
-          refresh_token: 'fake-refresh-token',
-          user: { id: 'admin-uuid-1', email: 'admin@example.com' },
-        }),
-      })
-      return
+async function mockServer(ctx, { logoutMode, role = 'admin' } = {}) {
+  let person = null
+  await ctx.route((url) => url.pathname.startsWith('/api/'), async (route) => {
+    const path = new URL(route.request().url()).pathname
+    const json = (body) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
+    if (path === '/api/session') return json({ person, googleClientId: null, practice: ['admin'] })
+    if (path === '/api/login') {
+      person = { name: 'Test Admin', email: 'admin@example.com', role }
+      return json({ person })
     }
-    if (url.includes('/auth/v1/user')) {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ id: 'admin-uuid-1', email: 'admin@example.com' }),
-      })
-      return
-    }
-    if (url.includes('/auth/v1/logout')) {
-      const mode = typeof options.logoutMode === 'function' ? options.logoutMode() : options.logoutMode
-      if (mode === 'abort') {
-        await route.abort('failed')
-        return
-      }
-      if (mode === '500') {
-        await route.fulfill({ status: 500, body: 'Server Error' })
-        return
-      }
-      if (mode === 'slow5s') {
+    if (path === '/api/logout') {
+      if (logoutMode === 'abort') return route.abort('failed')
+      if (logoutMode === '500') return route.fulfill({ status: 500, body: 'Server Error' })
+      if (logoutMode === 'slow5s') {
+        // The page gives up on this reply, so the browser never applies it
         await new Promise((r) => setTimeout(r, 5000))
-        await route.fulfill({ status: 204, body: '' })
-        return
+        return json({}).catch(() => {})
       }
-      await route.fulfill({ status: 204, body: '' })
-      return
+      person = null
+      return json({})
     }
-    if (url.includes('/rest/v1/admins')) {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ user_id: 'admin-uuid-1', name: 'Test Admin' }),
-      })
-      return
-    }
-    throw new Error(`Unexpected Supabase request: ${req.method()} ${url}`)
+    throw new Error('Unexpected request: ' + path)
   })
 }
 
@@ -87,9 +55,7 @@ async function clickCard(loc) {
 
 async function login(page) {
   await page.goto(ADMIN_URL, { waitUntil: 'domcontentloaded' })
-  await page.getByTestId('login-email').fill('admin@example.com')
-  await page.getByTestId('login-password').fill('FakePassword123!')
-  await page.getByTestId('login-submit').click()
+  await page.getByTestId('login-admin').click()
   await page.getByTestId('open-cards').click()
   await page.getByTestId('dashboard').waitFor()
   await page.waitForFunction(
@@ -107,7 +73,7 @@ try {
   //    continuous visibility during opening, no layout jump on closing, Escape at 150/400/800ms with <=80px jump
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
-    await mockSupabase(ctx)
+    await mockServer(ctx)
     const page = await ctx.newPage()
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
@@ -117,7 +83,7 @@ try {
     // Z1 & Z3: Check first-frame deck position (no card starts face-up in final slot) and smooth hover when mouse rests over card
     {
       const ctxZ = await browser.newContext({ viewport: { width: 1440, height: 900 } })
-      await mockSupabase(ctxZ)
+      await mockServer(ctxZ)
       const pZ = await ctxZ.newPage()
       await pZ.goto(ADMIN_URL, { waitUntil: 'domcontentloaded' })
       await pZ.evaluate(() => {
@@ -147,9 +113,7 @@ try {
       })
       // Rest mouse over where card 1 lands (~x: 570, y: 460 at 1440x900) before pop-up finishes
       await pZ.mouse.move(570, 460)
-      await pZ.getByTestId('login-email').fill('admin@example.com')
-      await pZ.getByTestId('login-password').fill('FakePassword123!')
-      await pZ.getByTestId('login-submit').click()
+      await pZ.getByTestId('login-admin').click()
       // Open the cards without moving the resting mouse
       await pZ.getByTestId('open-cards').press('Enter')
       await pZ.waitForFunction(
@@ -443,7 +407,7 @@ try {
     await clickCard(cards.nth(3))
     await page.waitForTimeout(200)
     await page.getByTestId('logout').click()
-    await page.getByTestId('login-submit').waitFor()
+    await page.getByTestId('login-admin').waitFor()
 
     assert(errors.length === 0, `Page errors on desktop: ${errors.join('; ')}`)
     await ctx.close()
@@ -453,17 +417,17 @@ try {
   // 2. Failed sign-out (network error and status 500): refresh still shows login form
   for (const mode of ['abort', '500']) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
-    await mockSupabase(ctx, { logoutMode: mode })
+    await mockServer(ctx, { logoutMode: mode })
     const page = await ctx.newPage()
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
 
     await login(page)
     await page.getByTestId('logout').click()
-    await page.getByTestId('login-submit').waitFor({ timeout: 4000 })
+    await page.getByTestId('login-admin').waitFor({ timeout: 4000 })
 
     await page.reload({ waitUntil: 'domcontentloaded' })
-    await page.getByTestId('login-submit').waitFor({ timeout: 4000 })
+    await page.getByTestId('login-admin').waitFor({ timeout: 4000 })
     assert((await page.getByTestId('home').count()) === 0, `Expected login form after failed logout (${mode}) + reload`)
 
     assert(errors.length === 0, `Page errors on failed logout (${mode}): ${errors.join('; ')}`)
@@ -474,19 +438,17 @@ try {
   // Z2: Slow 5-second sign-out reply must not log out a new session started right after reload
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
-    await mockSupabase(ctx, { logoutMode: 'slow5s' })
+    await mockServer(ctx, { logoutMode: 'slow5s' })
     const page = await ctx.newPage()
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
 
     await login(page)
     await page.getByTestId('logout').click()
-    await page.getByTestId('login-submit').waitFor({ timeout: 6000 })
+    await page.getByTestId('login-admin').waitFor({ timeout: 6000 })
 
     // Log in again immediately, then wait past the 5s late reply
-    await page.getByTestId('login-email').fill('admin@example.com')
-    await page.getByTestId('login-password').fill('FakePassword123!')
-    await page.getByTestId('login-submit').click()
+    await page.getByTestId('login-admin').click()
     await page.getByTestId('home').waitFor()
     await page.waitForTimeout(3500)
     assert((await page.getByTestId('home').count()) === 1, 'Z2: Late sign-out reply logged out new session')
@@ -504,7 +466,7 @@ try {
       viewport: { width: 390, height: 844 },
       reducedMotion: 'reduce',
     })
-    await mockSupabase(ctx)
+    await mockServer(ctx)
     const page = await ctx.newPage()
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
@@ -530,7 +492,7 @@ try {
   // 4. Dashboard: red button opens the cards; Dashboard button and Escape return, with focus on the red button
   {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } })
-    await mockSupabase(ctx)
+    await mockServer(ctx)
     const page = await ctx.newPage()
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
@@ -554,9 +516,7 @@ try {
     await page.getByTestId('to-home').click()
     await page.getByTestId('open-cards').click()
     await page.getByTestId('logout').click()
-    await page.getByTestId('login-email').fill('admin@example.com')
-    await page.getByTestId('login-password').fill('FakePassword123!')
-    await page.getByTestId('login-submit').click()
+    await page.getByTestId('login-admin').click()
     await page.getByTestId('home').waitFor()
     assert(errors.length === 0, `Page errors on dashboard: ${errors.join('; ')}`)
     await ctx.close()
@@ -568,7 +528,7 @@ try {
     for (const reducedMotion of ['no-preference', 'reduce']) {
       const where = `${width}x${height} ${reducedMotion}`
       const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion })
-      await mockSupabase(ctx)
+      await mockServer(ctx)
       const page = await ctx.newPage()
       await login(page)
       const overflows = () => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
@@ -602,6 +562,27 @@ try {
     }
   }
   console.log('PASS 5: Six screen sizes, with and without motion')
+
+  // 6. Editorial sees only the blog card, and no Members button
+  for (const width of [390, 1280]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 844 } })
+    await mockServer(ctx, { role: 'editorial' })
+    const page = await ctx.newPage()
+    await page.goto(ADMIN_URL)
+    await page.getByTestId('login-admin').click()
+    await page.getByTestId('home').waitFor()
+    assert((await page.locator('.home-list li').count()) === 1, 'Editorial dashboard lists one job')
+    assert((await page.getByTestId('open-members').count()) === 0, 'Editorial has no Members button')
+    await page.getByTestId('open-cards').click()
+    await page.waitForFunction(() => document.querySelector('[data-testid="dashboard"]')?.getAttribute('data-stage') === 'ready')
+    assert((await page.getByTestId('studio-card').count()) === 1, 'Editorial has one card')
+    await clickCard(page.getByTestId('studio-card').first())
+    await page.waitForFunction(() => document.querySelector('[data-testid="dashboard"]')?.getAttribute('data-stage') === 'open')
+    const options = await page.getByTestId('card-option').allInnerTexts()
+    assert(options.join() === 'New blog,Edit a blog', 'Blog options: ' + options)
+    await ctx.close()
+  }
+  console.log('PASS 6: Editorial sees only the blog')
 } finally {
   await browser.close()
 }

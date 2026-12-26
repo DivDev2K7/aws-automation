@@ -5,7 +5,7 @@ import { Button, ConfirmButton, plural } from './parts'
 
 const when = (time) => new Date(time).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
 
-export default function SavedQuizzes({ supabase, unsaved, onOpen, onDeleted, notify }) {
+export default function SavedQuizzes({ unsaved, onOpen, onDeleted, notify }) {
   const [quizzes, setQuizzes] = useState(null)
   const [problem, setProblem] = useState('')
   const [busy, setBusy] = useState(false)
@@ -13,20 +13,20 @@ export default function SavedQuizzes({ supabase, unsaved, onOpen, onDeleted, not
 
   useEffect(() => {
     let active = true
-    listQuizzes(supabase).then(
+    listQuizzes().then(
       (rows) => active && setQuizzes(rows),
       (err) => active && setProblem(err.message)
     )
     return () => {
       active = false
     }
-  }, [supabase, round])
+  }, [round])
 
   async function remove(quiz) {
     setBusy(true)
     setProblem('')
     try {
-      await deleteQuiz(supabase, quiz)
+      await deleteQuiz(quiz)
       setQuizzes((all) => all.filter((q) => q.id !== quiz.id))
       onDeleted(quiz.id)
       notify('Quiz deleted.')

@@ -6,15 +6,18 @@ import {hasWebGL} from './webgl'
 const loadLanding=()=>import('./HeroExperience')
 const HeroExperience=React.lazy(loadLanding)
 import {common} from './rd/presets'
-import {fetchSiteBackgroundColor,getInitialBackgroundColor} from './content'
 import aws from './vendor/aws.svg?url'
 import club from './vendor/club-mark.svg?url'
 import './loader.css'
 
 const ignore=()=>{}
 // These are the stage boundaries consumed by the vertex shader, in seconds.
-const TOTAL=1.90, CLUB_MORPH=.85, CLUB_HOLD=.30, PORTAL=.90
+// CLUB_HOLD: the finished emblem rests this long. The landing page is built underneath during that rest
+// (see `warm` below), so its set-up cost falls on a still frame and not on the hand-off animation.
+const TOTAL=1.90, CLUB_MORPH=.85, CLUB_HOLD=.60, PORTAL=.90
 const EXIT=TOTAL+CLUB_MORPH+CLUB_HOLD
+// The people the particles form before the AWS mark, left to right (same order as the portraits in rd/geometry.js).
+const people=[{name:'WERNER VOGELS',role:'CTO of Amazon'},{name:'ANDY JASSY',role:'Founding CEO of AWS'},{name:'MATT GARMAN',role:'CEO of AWS'}]
 const initial=()=>({start:null,progress:0,clubMorph:0,scroll:0,impact:{x:0,y:0},pointer:{x:0,y:0},over:false,ready:false})
 class Boundary extends React.Component{
  state={failed:false}
@@ -23,13 +26,11 @@ class Boundary extends React.Component{
 }
 export default function ParticleLoader(){
  const [still,setStill]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
- const [bgColor,setBgColor]=useState(()=>getInitialBackgroundColor())
  const [phase,setPhase]=useState(()=>still||!hasWebGL()?'cloud':'gather')
  const phaseRef=useRef(phase),timeline=useRef(),transport=useRef(initial())
  const changePhase=value=>{phaseRef.current=value;setPhase(value)}
- const settings=useMemo(()=>({...common,loader:true,sequence:true,portrait:new URLSearchParams(location.search).get("intro")!=="cloud",count:matchMedia('(max-width: 700px)').matches?18000:42000,size:1.58,density:.69,color:'#f3eee5',shadow:'#777c84',turbulence:.48,noise:.8,attraction:.78,burst:1.55,bloom:.14,camera:7.5}),[])
+ const settings=useMemo(()=>({...common,loader:true,sequence:true,portrait:new URLSearchParams(location.search).get("intro")!=="cloud",count:matchMedia('(max-width: 700px)').matches?21000:51000,size:1.58,density:.69,color:'#f3eee5',shadow:'#777c84',turbulence:.48,noise:.8,attraction:.78,burst:1.55,bloom:.14,camera:7.5}),[])
  transport.current.onGathered=()=>{if(phaseRef.current==='gather')changePhase('cloud')}
- useEffect(()=>{let active=true;fetchSiteBackgroundColor().then(color=>{if(active)setBgColor(color)});return()=>{active=false}},[])
  useEffect(()=>{if(phase==="cloud"||phase==="burst")void loadLanding()},[phase])
  const replay=()=>{timeline.current?.kill();Object.assign(transport.current,initial());changePhase(still||!hasWebGL()?'cloud':'gather')}
  useEffect(()=>{const q=matchMedia('(prefers-reduced-motion: reduce)'),change=()=>{setStill(q.matches);if(q.matches&&phaseRef.current==='gather')changePhase('cloud');else if(q.matches&&['burst','a','w','s','arrow','club-morph','club','transition'].includes(phaseRef.current)){timeline.current?.kill();transport.current.progress=1;transport.current.clubMorph=1;changePhase('landing')}};q.addEventListener('change',change);return()=>{q.removeEventListener('change',change);timeline.current?.kill()}},[])
@@ -54,16 +55,16 @@ export default function ParticleLoader(){
      .call(()=>changePhase('landing'),[],EXIT+PORTAL)
  }
  const fallback=<div className="loader-fallback">{['club-morph','club','transition','landing'].includes(phase)?<img className="club-fallback" src={club} alt="AWS SBG emblem"/>:['a','w','s','arrow'].includes(phase)?<img src={aws} alt="AWS" style={{clipPath:"inset(0 "+({a:68,w:29,s:0,arrow:0}[phase])+"% 0 0)"}}/>:settings.portrait?<img className="portrait-fallback" src="/jassy-particle-mask.png" alt="Andy Jassy"/>:<svg viewBox="0 0 240 150" aria-label="Cloud" role="img"><path d="M50 125C8 125 1 69 40 52c8-25 32-35 53-24 22-40 89-26 101 14 46-1 57 83 1 83Z" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="1 5" strokeLinecap="round"/></svg>}</div>
- const landing=phase==='landing',transition=phase==='transition'
+ const landing=phase==='landing',transition=phase==='transition',warm=phase==='club'
 
  return <div className="loader-shell" data-phase={phase}>
  {!landing&&<main className={'particle-loader '+(transition?'loader-exit':'')} data-phase={phase} aria-label="AWS particle loading animation" onPointerMove={e=>{transport.current.pointer=point(e);transport.current.over=true}} onPointerLeave={()=>{transport.current.over=false;transport.current.pointer={x:0,y:0}}}>
-  <Boundary fallback={fallback}><Canvas flat frameloop={still?'demand':'always'} dpr={[1,1.5]} gl={{antialias:false,alpha:true}} camera={{position:[0,0,7.5],fov:37}} fallback={fallback}>{!landing&&<color attach="background" args={[bgColor]} key={bgColor}/>}<Field settings={settings} variant={0} transport={transport} still={still} report={ignore}/></Canvas></Boundary>
-  {settings.portrait&&<div className={'portrait-nameplate '+(phase==='cloud'?'is-visible':'is-hidden')} aria-hidden={phase!=='cloud'}><div className="portrait-name-mask"><strong>ANDY JASSY</strong></div><div className="portrait-role-mask"><span>Founding CEO of AWS</span></div></div>}
+  <Boundary fallback={fallback}><Canvas flat frameloop={still?'demand':'always'} dpr={[1,1.5]} gl={{antialias:false,alpha:true}} camera={{position:[0,0,7.5],fov:37}} fallback={fallback}>{!landing&&<color attach="background" args={['#0b0c0e']}/>}<Field settings={settings} variant={0} transport={transport} still={still} report={ignore}/></Canvas></Boundary>
+  {settings.portrait&&<div className={'portrait-nameplates '+(phase==='cloud'?'is-visible':'is-hidden')} aria-hidden={phase!=='cloud'}>{people.map((person,i)=><div className="portrait-nameplate" key={person.name} style={{'--slot':i-(people.length-1)/2,'--order':i}}><div className="portrait-name-mask"><strong>{person.name}</strong></div><div className="portrait-role-mask"><span>{person.role}</span></div></div>)}</div>}
   {phase==='cloud'&&<div className="loader-enter-hint" aria-hidden="true"><span className="hint-desktop">Click to enter</span><span className="hint-touch">Tap to enter</span></div>}
   {!landing&&<button className="loader-interaction" type="button" disabled={!['gather','cloud'].includes(phase)} aria-label={phase==='gather'?'Wait for particle formation':'Reveal AWS logo'} onClick={phase==='gather'?()=>{transport.current.ready=true;transport.current.start=performance.now()-4000;changePhase('cloud')}:reveal}/>}
-  {!landing&&<span className="loader-sr" role="status">{phase==='gather'?(settings.portrait?'Particles gathering into a portrait of Andy Jassy':'Particles gathering into a cloud'):phase==='cloud'?(settings.portrait?'Portrait formed. Click to reveal AWS.':'Cloud formed. Click to reveal AWS.'):['club-morph','club','transition'].includes(phase)?'Forming the student builder group emblem':'Reconstructing AWS logo'}</span>}
+  {!landing&&<span className="loader-sr" role="status">{phase==='gather'?(settings.portrait?'Particles gathering into portraits of the people behind AWS':'Particles gathering into a cloud'):phase==='cloud'?(settings.portrait?'Portrait formed. Click to reveal AWS.':'Cloud formed. Click to reveal AWS.'):['club-morph','club','transition'].includes(phase)?'Forming the student builder group emblem':'Reconstructing AWS logo'}</span>}
  </main>}
- {(transition||landing)&&<React.Suspense fallback={<div className="loader-fallback"><img src={club} alt="AWS SBG emblem"/></div>}><HeroExperience still={still} transition={transition} Boundary={Boundary}/></React.Suspense>}
+ {(warm||transition||landing)&&<React.Suspense fallback={warm?null:<div className="loader-fallback"><img src={club} alt="AWS SBG emblem"/></div>}><HeroExperience still={still} transition={warm||transition} live={!warm} Boundary={Boundary}/></React.Suspense>}
  </div>
 }

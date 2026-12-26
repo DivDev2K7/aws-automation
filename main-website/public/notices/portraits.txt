@@ -1,0 +1,28 @@
+Particle portraits in the site intro
+====================================
+Each portrait is a photograph that was cropped, had its background masked by a hand-traced outline,
+was converted to monochrome with adjusted contrast, and was sampled as an animated particle portrait.
+None of this implies endorsement by the photographers or the people shown.
+
+1. Andy Jassy
+   Photograph: "Andy Jassy.jpg" by Lisi Mezistrano Wolf, dated September 1, 2021.
+   Source: https://commons.wikimedia.org/wiki/File:Andy_Jassy.jpg
+   Licence: Creative Commons Attribution-ShareAlike 4.0 International
+            https://creativecommons.org/licenses/by-sa/4.0/
+   The adapted mask and derived particle data are distributed under CC BY-SA 4.0.
+   Full notice: /notices/andy-jassy.txt
+
+2. Werner Vogels
+   Photograph: "WernerVogels.JPG" by Raysonho @ Open Grid Scheduler / Grid Engine, dated April 22, 2013.
+   Source: https://commons.wikimedia.org/wiki/File:WernerVogels.JPG
+   Licence: Creative Commons CC0 1.0 Universal Public Domain Dedication
+            https://creativecommons.org/publicdomain/zero/1.0/
+
+3. Matt Garman
+   Photograph: World Economic Forum / Ciaran McCrickard, "Industries in the Intelligent Age" session,
+   World Economic Forum Annual Meeting 2025, Davos-Klosters, January 21, 2025.
+   Source: https://www.flickr.com/photos/15237218@N00/54278842326
+   Licence: Creative Commons Attribution-NonCommercial-ShareAlike 2.0 Generic
+            https://creativecommons.org/licenses/by-nc-sa/2.0/
+   The adapted mask and derived particle data (src/rd/portrait-data-garman.js) are distributed under
+   CC BY-NC-SA 2.0. This licence does not allow commercial use.

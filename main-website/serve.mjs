@@ -7,7 +7,7 @@ const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','
 const server=http.createServer(async(req,res)=>{
  try {
    const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname)
-   const file=path.resolve(folder,'.'+(pathname==='/'?'/index.html':pathname))
+   const file=path.resolve(folder,'.'+(pathname==='/'?'/index.html':/^\/journal(\/[\w/-]*)?$/.test(pathname)?'/journal.html':pathname))
    if(path.relative(folder,file).startsWith('..') || !(await stat(file)).isFile())throw Error()
    res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'})
    res.end(await readFile(file))

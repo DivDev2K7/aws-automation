@@ -15,10 +15,11 @@ const roster={
 
 // Cut-out poses from the "AWS Boards 2026" photoshoot, one set per person: p01-1.webp, p01-2.webp, ...
 // The first pose of each set is the photo picked for that person; the others are from the same
-// run of the shoot (p01: IMG_0913, 0919, 0921 · p03: 0905, 0897, 0907 · p04: 0462, 0455, 0490 ·
+// run of the shoot (p01: IMG_0913, 0919, 0921 · p03: 0905, 0897, 0907 · p04: 0462, 0455, 0459 ·
 // p05: 0589, 0596, 0608 · p06: 0532, 0530, 0536 · p07: 0496, 0493, 0499 · p08: 0612, 0617, 0615 ·
 // p09: 0440, 0442, 0517 · p10: 0505, 0446, 0451).
-import ankit from './assets/board-ankit.jpg'
+// p02 (Chairperson) was not at the shoot: his three poses are AI-generated from his own portrait,
+// with his agreement, to match the studio shots.
 const files=import.meta.glob('./assets/board/*.webp',{eager:true,import:'default'})
 const poses=key=>Object.keys(files).filter(path=>path.includes('/'+key+'-')).sort().map(path=>files[path])
 
@@ -26,7 +27,7 @@ const poses=key=>Object.keys(files).filter(path=>path.includes('/'+key+'-')).sor
 // chairpersons and secretaries first, then the domain heads with Publicity and Technical leading.
 // `framed` is a plain portrait (not from the shoot) shown as a standing panel instead of a cut-out.
 const shoot=[
- {key:'p02',name:'Ankit Subedi',framed:ankit},
+ {key:'p02',name:'Ankit Subedi'},
  {key:'p03',name:'Aesha Singh'},
  {key:'p04',name:'Vidhi Prashant Jain'},
  {key:'p05',name:'Tanishi Raj'},

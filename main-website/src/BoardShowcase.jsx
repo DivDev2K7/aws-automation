@@ -39,7 +39,7 @@ export default function BoardShowcase({still,standalone=false,intro=0}){
    els.forEach((el,k)=>{const on=k===cur||(k===cur+1&&w>0);if(on!==shown[k]){shown[k]=on;el.style.visibility=on?'visible':'hidden'}})
    const current=els[cur],next=els[cur+1]
    current.style.clipPath=enter<1?'inset(0 0 0 '+(1-enter)*100+'%)':'none';current.style.setProperty('--shift',enter<1?1-enter:cur<count?-f*.34:0)
-   if(lead)pin.current.style.setProperty('--enter',enter)
+   if(lead){pin.current.style.setProperty('--enter',enter);pin.current.inert=enter<.70}
    if(cur<count)pose(cur,Math.min(figures[cur].length-1,Math.floor(clamp(f/(1-WIPE*.6))*figures[cur].length)))
    if(next){next.style.clipPath='inset(0 0 0 '+(1-w)*100+'%)';next.style.setProperty('--shift',1-w);if(cur+1<count)pose(cur+1,0)}
    const sweep=enter<1?enter:w;pane.current.style.transform='translate3d('+(1-sweep)*100+'vw,0,0)';pane.current.style.opacity=sweep>0&&sweep<1?1:0
@@ -50,7 +50,7 @@ export default function BoardShowcase({still,standalone=false,intro=0}){
   measure()
   const trigger=ScrollTrigger.create({trigger:track.current,scroller:host()||window,start:'top top',end:'bottom bottom',scrub:.5,onUpdate:self=>render(self.progress),onRefresh:self=>{measure();render(self.progress)}})
   render(trigger.progress)
-  return()=>{trigger.kill();els.forEach(el=>{if(el){el.style.visibility='';el.style.clipPath='';el.style.removeProperty('--shift')}});if(row.current)row.current.style.transform=''}
+  return()=>{trigger.kill();if(pin.current)pin.current.inert=false;els.forEach(el=>{if(el){el.style.visibility='';el.style.clipPath='';el.style.removeProperty('--shift')}});if(row.current)row.current.style.transform=''}
  },[still,count,total,lead])
  // Only the layer on screen is reachable by keyboard and screen readers.
  useEffect(()=>{layers.current.forEach((el,k)=>{if(el)el.inert=!still&&k!==active})},[active,still])

@@ -1,0 +1,49 @@
+{
+ "slug": "in-defence-of-the-cold-start",
+ "title": "In defence of the cold start",
+ "dek": "The most complained-about second in cloud computing is doing more for you than you think.",
+ "author": "Kabir S.",
+ "date": "2026-09-03",
+ "topic": "opinion",
+ "tags": [
+  "lambda",
+  "performance"
+ ],
+ "image": "ice",
+ "body": [
+  {
+   "type": "text",
+   "text": "Everyone learns about cold starts the same way. The demo is going well, the room is watching, and the first click takes a full second. You apologise. You say it will be faster next time, and it is."
+  },
+  {
+   "type": "text",
+   "text": "That pause is Lambda finding somewhere to run your code, fetching it, starting the runtime and running everything outside your handler. The next request usually reuses all of it. The delay is what it costs to have nothing running, and paid for, when nobody is asking."
+  },
+  {
+   "type": "quote",
+   "text": "It is what it costs to have nothing running when nobody is asking."
+  },
+  {
+   "type": "text",
+   "text": "Before you reach for a fix, measure. AWS says cold starts typically account for under one per cent of invocations in production. A hobby project with ten visitors a day will see more of them, and will also be fine."
+  },
+  {
+   "type": "heading",
+   "text": "If it does hurt"
+  },
+  {
+   "type": "list",
+   "items": [
+    "Import only the SDK clients you use.",
+    "Create clients outside the handler so later calls can reuse them.",
+    "Raise the memory setting. CPU rises with it, so start-up often gets quicker.",
+    "If you still need steady response times, pay for provisioned concurrency, knowing that you are now paying for idle again."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Do those in order and stop when it feels fast enough. Then enjoy the silence of a system that is doing nothing and charging you nothing for it."
+  }
+ ],
+ "minutes": 1
+}

@@ -1,0 +1,51 @@
+{
+ "slug": "ask-the-embarrassing-question",
+ "title": "Ask the question you are embarrassed by",
+ "dek": "On being the only person in the room who does not know what a subnet is, and saying so.",
+ "author": "Rohan D.",
+ "date": "2026-11-28",
+ "topic": "people",
+ "tags": [
+  "interview",
+  "learning"
+ ],
+ "image": "chairs",
+ "kind": "interview",
+ "body": [
+  {
+   "type": "text",
+   "text": "Ananya (a composite character, written for this preview) joined her first cloud workshop without having opened a terminal. Two years later she runs the help desk at the back of the room. We asked her what changed."
+  },
+  {
+   "type": "qa",
+   "q": "What do you remember about the first session?",
+   "a": "Everyone typing. I thought they all knew what they were doing. Much later I found out the person next to me had been typing the same command over and over because it kept failing."
+  },
+  {
+   "type": "qa",
+   "q": "When did you first ask for help?",
+   "a": "The third week. I asked what a subnet was. The room went quiet, and I thought I had said something stupid. Then someone at the front said, “Actually, can you explain that again?” Half the room had been waiting."
+  },
+  {
+   "type": "quote",
+   "text": "Half the room had been waiting.",
+   "cite": "Ananya"
+  },
+  {
+   "type": "qa",
+   "q": "What makes a good answer?",
+   "a": "It starts from what the person already knows. If you know what a street address is, I can get you to an IP range in two minutes. If I start with the notation, I have lost you."
+  },
+  {
+   "type": "qa",
+   "q": "And a bad one?",
+   "a": "The word “just”. Just open the console, just attach the policy. If it were just that, they would not be asking."
+  },
+  {
+   "type": "qa",
+   "q": "What would you tell someone arriving this week?",
+   "a": "Write down every word you do not know, and ask about one of them before you leave. One is enough. Come back next week and ask about another."
+  }
+ ],
+ "minutes": 1
+}

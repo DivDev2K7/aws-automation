@@ -27,7 +27,6 @@ Paths in this file are relative to `main-website/` unless they start with `admin
 | `src/AboutManifesto.jsx` | Scroll-scrubbed manifesto, media portal and identity |
 | `src/BuilderPhilosophy.jsx` | Learn / Build / Connect interactive environments |
 | `src/vendor/`, `public/notices/` | Third-party integrations and attribution |
-| `src/content.js` | Site settings from Supabase, with timeout and fallback |
 | `admin-page/src/`, `admin-page/supabase/schema.sql` | Admin login and four-card studio stage; database tables and security rules |
 | `tests/` | Playwright browser verification scripts |
 

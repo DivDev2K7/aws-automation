@@ -1,0 +1,11 @@
+SBG Journal typefaces
+
+Bodoni Moda (mastheads, headlines, numerals)
+Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni)
+Bundled locally from the @fontsource-variable/bodoni-moda npm package.
+
+Source Serif 4 (body text)
+Copyright 2014 - 2023 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+Bundled locally from the @fontsource-variable/source-serif-4 npm package.
+
+Both are licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org

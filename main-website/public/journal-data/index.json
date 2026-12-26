@@ -1,0 +1,370 @@
+{
+ "name": "SBG Journal",
+ "current": "after-hours",
+ "featured": "one-to-do-app-three-ways",
+ "topics": [
+  {
+   "id": "build",
+   "name": "Build"
+  },
+  {
+   "id": "cloud",
+   "name": "Cloud"
+  },
+  {
+   "id": "campus",
+   "name": "Campus"
+  },
+  {
+   "id": "people",
+   "name": "People"
+  },
+  {
+   "id": "opinion",
+   "name": "Opinion"
+  }
+ ],
+ "media": {
+  "after-hours": {
+   "src": "/journal-data/media/after-hours.webp",
+   "small": "/journal-data/media/after-hours-s.webp",
+   "width": 1200,
+   "height": 1600,
+   "alt": "A tall violet hostel block at night. Four windows are lit orange, and someone is still at a desk in one of them.",
+   "credit": "Illustration: SBG Journal"
+  },
+  "cloud": {
+   "src": "/journal-data/media/cloud.webp",
+   "small": "/journal-data/media/cloud-s.webp",
+   "width": 1200,
+   "height": 1600,
+   "alt": "A white cloud floating above an empty lavender plinth.",
+   "credit": "Illustration: SBG Journal"
+  },
+  "stairs": {
+   "src": "/journal-data/media/stairs.webp",
+   "small": "/journal-data/media/stairs-s.webp",
+   "width": 1200,
+   "height": 1600,
+   "alt": "An orange staircase with a white paper plane flying off the top step.",
+   "credit": "Illustration: SBG Journal"
+  },
+  "sheet": {
+   "src": "/journal-data/media/sheet.webp",
+   "small": "/journal-data/media/sheet-s.webp",
+   "width": 1600,
+   "height": 1200,
+   "alt": "A sheet of white paper sliding through a slot in a green wall, past an orange box.",
+   "credit": "Illustration: SBG Journal"
+  },
+  "ice": {
+   "src": "/journal-data/media/ice.webp",
+   "small": "/journal-data/media/ice-s.webp",
+   "width": 1200,
+   "height": 1500,
+   "alt": "A glowing orange cube frozen inside a block of clear ice.",
+   "credit": "Illustration: SBG Journal"
+  },
+  "dots": {
+   "src": "/journal-data/media/dots.webp",
+   "small": "/journal-data/media/dots-s.webp",
+   "width": 1600,
+   "height": 1000,
+   "alt": "A field of black balls in neat rows, with a single orange one near the front.",
+   "credit": "Illustration: SBG Journal"
+  },
+  "three": {
+   "src": "/journal-data/media/three.webp",
+   "small": "/journal-data/media/three-s.webp",
+   "width": 1600,
+   "height": 1000,
+   "alt": "Three plinths: a server rack, a violet shipping container and a cloud. The same small orange cube sits on each one.",
+   "credit": "Illustration: SBG Journal"
+  },
+  "chairs": {
+   "src": "/journal-data/media/chairs.webp",
+   "small": "/journal-data/media/chairs-s.webp",
+   "width": 1600,
+   "height": 1200,
+   "alt": "Two empty chairs, one orange and one cream, facing each other under a spotlight.",
+   "credit": "Illustration: SBG Journal"
+  },
+  "hall": {
+   "src": "/journal-data/media/hackquest-hall.webp",
+   "width": 1047,
+   "height": 1010,
+   "alt": "A full lecture hall of students working on laptops.",
+   "credit": "Photo: club archive, HackQuest",
+   "focus": "50% 40%"
+  },
+  "letters": {
+   "src": "/journal-data/media/hackquest-team.webp",
+   "width": 800,
+   "height": 600,
+   "alt": "The club team in front of a projector screen, holding large letters that spell AWS SBG.",
+   "credit": "Photo: club archive, HackQuest",
+   "focus": "50% 40%"
+  },
+  "speaker": {
+   "src": "/journal-data/media/speaker.webp",
+   "width": 1047,
+   "height": 1060,
+   "alt": "A speaker with a microphone explaining a slide.",
+   "credit": "Photo: club archive, Cloud Intelligence",
+   "focus": "50% 40%"
+  },
+  "bootcamp": {
+   "src": "/journal-data/media/bootcamp.webp",
+   "width": 800,
+   "height": 290,
+   "alt": "Students and organisers gathered at the front of a seminar hall.",
+   "credit": "Photo: club archive, AWS 106 Cloud Foundations Bootcamp",
+   "focus": "50% 40%"
+  }
+ },
+ "issues": [
+  {
+   "slug": "after-hours",
+   "number": 3,
+   "title": "After Hours",
+   "date": "2026-12-01",
+   "cover": "after-hours",
+   "ink": "#ffffff",
+   "colour": "#2a1f7a",
+   "shade": "#090730b0",
+   "spine": "#2430c8",
+   "description": "The work that happens when the corridor lights go off: one long night in the lab, a faster way to upload a file, and an honest look at a very round number.",
+   "pageCount": 16
+  },
+  {
+   "slug": "nothing-to-manage",
+   "number": 2,
+   "title": "Nothing to Manage",
+   "date": "2026-09-01",
+   "cover": "cloud",
+   "ink": "#1c1238",
+   "colour": "#b9a4f2",
+   "spine": "#8f74e0",
+   "description": "An issue about letting go: servers you never meet, a pause worth defending, and what is left to do once the machines are someone else’s job.",
+   "pageCount": 10
+  },
+  {
+   "slug": "small-steps",
+   "number": 1,
+   "title": "Small Steps",
+   "date": "2026-06-01",
+   "cover": "stairs",
+   "ink": "#fff8ee",
+   "colour": "#f0642a",
+   "spine": "#d9480f",
+   "description": "The first issue is for first attempts. Put an empty page online, run a workshop people stay for, and find out what breaks while it is still small.",
+   "pageCount": 8
+  }
+ ],
+ "stories": [
+  {
+   "slug": "one-to-do-app-three-ways",
+   "title": "What we learned by building the same small to-do app three times: once on a server, once in containers and once with no servers at all",
+   "dek": "Same features, same database, three very different Sunday evenings. A long read for anyone choosing where to put a first project.",
+   "author": "Kabir S.",
+   "date": "2026-12-18",
+   "topic": "cloud",
+   "tags": [
+    "architecture",
+    "containers",
+    "serverless"
+   ],
+   "image": "three",
+   "minutes": 3
+  },
+  {
+   "slug": "set-a-budget-before-anything-else",
+   "title": "Set a budget before anything else",
+   "dek": "Ten minutes in the billing console, so that your next surprise is a nice one.",
+   "author": "Tara V.",
+   "date": "2026-12-14",
+   "topic": "build",
+   "tags": [
+    "billing",
+    "beginners"
+   ],
+   "minutes": 1
+  },
+  {
+   "slug": "read-the-error-message-twice",
+   "title": "Read the error message twice",
+   "dek": "The answer is on the screen more often than any of us would like to admit.",
+   "author": "Rohan D.",
+   "date": "2026-12-10",
+   "topic": "opinion",
+   "tags": [
+    "debugging",
+    "habits"
+   ],
+   "minutes": 1
+  },
+  {
+   "slug": "loudest-after-midnight",
+   "title": "The lab is loudest after midnight",
+   "dek": "Nobody schedules the hours when most of the building gets done. A walk through one of them.",
+   "author": "Meera N.",
+   "date": "2026-12-04",
+   "topic": "campus",
+   "tags": [
+    "hackathons",
+    "student life"
+   ],
+   "image": "after-hours",
+   "minutes": 2,
+   "print": {
+    "issue": "after-hours",
+    "page": 3
+   }
+  },
+  {
+   "slug": "stop-sending-files-through-your-server",
+   "title": "Stop sending files through your server",
+   "dek": "A presigned URL lets the browser hand a file straight to S3. Your backend only signs the permission slip.",
+   "author": "Kabir S.",
+   "date": "2026-12-02",
+   "topic": "build",
+   "tags": [
+    "s3",
+    "lambda",
+    "javascript"
+   ],
+   "image": "sheet",
+   "minutes": 2,
+   "print": {
+    "issue": "after-hours",
+    "page": 7
+   }
+  },
+  {
+   "slug": "ask-the-embarrassing-question",
+   "title": "Ask the question you are embarrassed by",
+   "dek": "On being the only person in the room who does not know what a subnet is, and saying so.",
+   "author": "Rohan D.",
+   "date": "2026-11-28",
+   "topic": "people",
+   "tags": [
+    "interview",
+    "learning"
+   ],
+   "image": "chairs",
+   "kind": "interview",
+   "minutes": 1,
+   "print": {
+    "issue": "after-hours",
+    "page": 9
+   }
+  },
+  {
+   "slug": "what-a-million-requests-buys",
+   "title": "What a million requests buys",
+   "dek": "The Lambda free tier has a very round number in it. We worked out how big it really is.",
+   "author": "Tara V.",
+   "date": "2026-11-25",
+   "topic": "cloud",
+   "tags": [
+    "lambda",
+    "pricing"
+   ],
+   "image": "dots",
+   "minutes": 1,
+   "print": {
+    "issue": "after-hours",
+    "page": 11
+   }
+  },
+  {
+   "slug": "hands-up-laptops-open",
+   "title": "Hands up, laptops open",
+   "dek": "Three rooms from the club archive, and what a full hall looks like from the back.",
+   "author": "SBG Journal",
+   "date": "2026-11-20",
+   "topic": "campus",
+   "tags": [
+    "photo essay",
+    "archive"
+   ],
+   "image": "hall",
+   "minutes": 1,
+   "print": {
+    "issue": "after-hours",
+    "page": 13
+   }
+  },
+  {
+   "slug": "the-server-you-never-meet",
+   "title": "The server you never meet",
+   "dek": "Serverless still runs on servers. What changes is whose problem they are at three in the morning.",
+   "author": "Tara V.",
+   "date": "2026-09-08",
+   "topic": "cloud",
+   "tags": [
+    "serverless",
+    "architecture"
+   ],
+   "image": "cloud",
+   "minutes": 1,
+   "print": {
+    "issue": "nothing-to-manage",
+    "page": 3
+   }
+  },
+  {
+   "slug": "in-defence-of-the-cold-start",
+   "title": "In defence of the cold start",
+   "dek": "The most complained-about second in cloud computing is doing more for you than you think.",
+   "author": "Kabir S.",
+   "date": "2026-09-03",
+   "topic": "opinion",
+   "tags": [
+    "lambda",
+    "performance"
+   ],
+   "image": "ice",
+   "minutes": 1,
+   "print": {
+    "issue": "nothing-to-manage",
+    "page": 6
+   }
+  },
+  {
+   "slug": "your-first-deploy-will-break",
+   "title": "Your first deploy will break. Good.",
+   "dek": "A short argument for shipping on day one, when there is almost nothing to go wrong.",
+   "author": "Meera N.",
+   "date": "2026-06-05",
+   "topic": "build",
+   "tags": [
+    "deployment",
+    "beginners"
+   ],
+   "image": "stairs",
+   "minutes": 1,
+   "print": {
+    "issue": "small-steps",
+    "page": 3
+   }
+  },
+  {
+   "slug": "a-workshop-nobody-leaves",
+   "title": "How to run a workshop nobody leaves",
+   "dek": "Eight things to do before anyone opens a laptop.",
+   "author": "Rohan D.",
+   "date": "2026-06-02",
+   "topic": "people",
+   "tags": [
+    "workshops",
+    "community"
+   ],
+   "minutes": 1,
+   "print": {
+    "issue": "small-steps",
+    "page": 5
+   }
+  }
+ ]
+}

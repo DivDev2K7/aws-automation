@@ -27,13 +27,7 @@ The Windows `main-website/Start Lab.cmd` shortcut serves the generated dist fold
 
 ## Current experience
 
-- **Introduction:** Andy Jassy particle portrait, sequential AWS logo reconstruction and club emblem morph.
-- **Hero:** Procedural rotating 3D emblem, depth-interleaved kinetic typography, magnetic interactions and morphing technical illustrations.
-- **Events:** Scroll-driven curved WebGL gallery, atmospheric GLSL shaders, reversible camera-to-poster detail transitions.
-- **About:** Kinetic manifesto, BUILD image-mask expansion, interactive Learn/Build/Connect environments and editorial identity scene.
-- **Dynamic background:** Public pages (`index.html`, `team.html`, `gallery.html`) read the site background colour from Supabase via `src/content.js` and support `?preview-bg=rrggbb` for temporary previews.
-
-Scrollbars are intentionally hidden while scrolling remains enabled. Keyboard controls and reduced-motion alternatives are provided. The later community section is preliminary.
+`main-website/` is a copy of the official site, [aws-sbg-vit-web](https://github.com/AWS-Student-Builder-Group-VIT/aws-sbg-vit-web), at commit `2b20fda`: intro, hero, About, Events book, board, gallery, reels and the SBG Journal. See [its README](main-website/README.md). The only added file is `tests/verify-admin-cards.mjs`, which tests the admin page.
 
 ## Project layout
 
@@ -41,7 +35,8 @@ Scrollbars are intentionally hidden while scrolling remains enabled. Keyboard co
 | --- | --- |
 | main-website/ | Public website |
 | admin-page/ | Private admin page and Supabase schema |
-| docs/, MarkDown Files/ | Documentation, plans and test records |
+| main-website/docs/ | Website documentation |
+| MarkDown Files/ | Admin page plans and test records |
 
 Inside `main-website/`:
 
@@ -77,9 +72,9 @@ Run verification scripts from `main-website/` (with the site running on port 420
 ## Developer handbook
 
 - [Contributing](CONTRIBUTING.md) - branch, test, PR, review and merge.
-- [Architecture](docs/ARCHITECTURE.md) - rendering and shared scroll system.
-- [Design](docs/DESIGN.md) - creative and interaction principles.
-- [Attributions](docs/ATTRIBUTIONS.md) - source credits and licensing.
-- [Roadmap](docs/ROADMAP.md) - progress and future work.
+- [Architecture](main-website/docs/ARCHITECTURE.md) - rendering and shared scroll system.
+- [Design](main-website/docs/DESIGN.md) - creative and interaction principles.
+- [Attributions](main-website/docs/ATTRIBUTIONS.md) - source credits and licensing.
+- [Roadmap](main-website/docs/ROADMAP.md) - progress and future work.
 - [Changelog](CHANGELOG.md) - development history.
 - [Agent guidance](AGENTS.md) - coding agent instructions.

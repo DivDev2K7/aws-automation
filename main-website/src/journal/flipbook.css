@@ -1,0 +1,45 @@
+.fb{position:relative;width:calc(var(--pw)*2);height:var(--ph);perspective:3200px;perspective-origin:50% 42%;user-select:text}
+.fb-single{width:var(--pw)}
+.fb,.fb [data-scroll],.fb [data-scroll-page]{touch-action:pan-y}
+.fb-book{position:absolute;inset:0;transform:translateX(calc(var(--shift)*var(--pw)));transition:transform 1s cubic-bezier(.45,.05,.3,1);transform-style:preserve-3d}
+.fb-page,.fb-leaf,.fb-cast{position:absolute;top:0;height:var(--ph);width:var(--pw)}
+.fb-right,.fb-cast-r{left:calc(100% - var(--pw))}
+.fb-left,.fb-cast-l{left:0}
+.fb-content,.fb-content>*{height:100%}
+.fb-page{background:#f4f1ea;overflow:hidden}
+.fb-hidden{visibility:hidden;pointer-events:none}
+/* The page falls away into the binding, with one soft reflection where the sheet starts to bend. */
+.fb-content{position:relative}
+.fb-content::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5}
+.fb-right .fb-content::after,.fb-front .fb-content::after{background:linear-gradient(90deg,#120b1a5c 0,#120b1a2b 1.6%,#120b1a12 5%,#fff0 9%,#ffffff12 17%,#fff0 32%)}
+.fb-left .fb-content::after,.fb-back .fb-content::after{background:linear-gradient(270deg,#120b1a6b 0,#120b1a30 2%,#120b1a14 6%,#fff0 11%,#ffffff10 20%,#fff0 34%,#fff0 80%,#120b1a0d)}
+.fb-single .fb-content::after{opacity:.7}
+.fb-still .fb-page{animation:fb-fade .2s}
+@keyframes fb-fade{from{opacity:.4}}
+
+.fb-leaf{left:calc(100% - var(--pw));transform-style:preserve-3d;pointer-events:none;z-index:4}
+.fb-strip{position:absolute;top:0;left:0;height:100%;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform}
+.fb-face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;background:#f4f1ea}
+.fb-back{transform:rotateY(180deg)}
+.fb-slice{position:absolute;top:0;height:100%}
+.fb-blank{background:#efebe2}
+.fb-face>i{position:absolute;inset:0}
+.fb-cast{opacity:0;pointer-events:none;z-index:3}
+.fb-cast-r{background:linear-gradient(90deg,#0a0612e0,#0a061266 45%,#0a061200)}
+.fb-cast-l{background:linear-gradient(270deg,#0a0612b8,#0a061240 50%,#0a061200)}
+.fb-single .fb-cast-l{display:none}
+
+/* The remaining sheets, seen from their edges. The stack moves from one side to the other as you read. */
+.fb-stack{position:absolute;top:2px;bottom:-3px;width:var(--pw);background:repeating-linear-gradient(90deg,#d9d3c6 0 1px,#a9a294 1px 2px);box-shadow:0 28px 60px #0009,0 6px 16px #0006;transition:transform .9s cubic-bezier(.45,.05,.3,1),opacity .4s}
+.fb-stack-l{left:0;transform:translateX(calc(var(--stack-l)*-1))}
+.fb-stack-r{left:calc(100% - var(--pw));transform:translateX(var(--stack-r))}
+.fb-opening .fb-stack-l,.fb-reopening .fb-stack-r{opacity:0;transition:none}
+.fb-front-closed .fb-stack-l,.fb-back-closed .fb-stack-r{opacity:0}
+
+.fb-edge{position:absolute;z-index:6;top:0;bottom:0;width:7.5%;min-width:26px;border:0;padding:0;background:none;cursor:grab;touch-action:pan-y}
+.fb-single .fb-edge{width:7%}
+.fb-edge:active{cursor:grabbing}
+.fb-edge-l{left:0}.fb-edge-r{right:0}
+@media(hover:hover){.fb-edge::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity .25s}.fb-edge:hover::after{opacity:1}
+.fb-edge-r::after{background:linear-gradient(270deg,#120b1a33,#ffffff2e 45%,#fff0)}.fb-edge-l::after{background:linear-gradient(90deg,#120b1a33,#ffffff2e 45%,#fff0)}}
+@media(prefers-reduced-motion:reduce){.fb-book,.fb-stack{transition:none}}

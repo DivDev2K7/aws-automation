@@ -1,0 +1,9 @@
+.error-screen{position:absolute;inset:0;z-index:1;box-sizing:border-box;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:8vh 6vw;text-align:center;background:#0b0c0e;color:#f3eee5;font:16px/1.5 Arial,Helvetica,sans-serif}
+.error-screen p{margin:0;color:#c9c1b5}
+.error-screen .error-kicker{color:#ffab4c;font:12px/1.5 Consolas,monospace;letter-spacing:.12em;text-transform:uppercase}
+.error-screen h1{margin:0;font:800 clamp(38px,7vw,92px)/.95 Arial,Helvetica,sans-serif;letter-spacing:-.05em}
+.error-screen h1 span{color:#ff9900}
+.error-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:10px}
+.error-actions :is(a,button){display:inline-flex;align-items:center;gap:6px;min-height:46px;box-sizing:border-box;padding:0 20px;border:1px solid #cba6ff8c;border-radius:10px;background:transparent;color:#f3eee5;font:600 15px Arial,Helvetica,sans-serif;text-decoration:none;cursor:pointer}
+.error-actions button{background:#ff9900;border-color:#ff9900;color:#170d02}
+.error-actions :is(a,button):focus-visible{outline:2px solid #ff9900;outline-offset:4px}

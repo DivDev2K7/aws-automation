@@ -1,0 +1,49 @@
+/* Calm hero — the emblem is the principal motion; all controls are quiet at rest. */
+.hero-frame .orbital-type{animation:none;transform:none}
+.hero-frame .hero-glow{animation:none;opacity:.65}
+.hero-frame .hero-logo-target{cursor:default}
+.hero-frame .hero-nav{gap:clamp(22px,3vw,48px);font-size:13px}
+.hero-frame .hero-nav>a:not(.hero-magnetic){padding:13px 0;color:#c6c3bd;transition:color .2s}
+.hero-frame .hero-nav>a:not(.hero-magnetic):hover{color:#fff}
+.hero-frame .hero-nav>a:not(.hero-magnetic)::after{bottom:7px;background:#c6a8ff;transition:transform .24s}
+.hero-experience .hero-magnetic{min-height:44px;padding:8px 9px 8px 16px;border:1px solid #e8e5df;border-radius:3px;background:#e8e5df;color:#171618;gap:23px;font-size:12px;font-weight:600;transition:background .25s,border-color .25s}
+.hero-experience .hero-magnetic:hover,.hero-experience .hero-magnetic:focus-visible{background:#c6a8ff;border-color:#c6a8ff}
+.hero-magnetic .magnetic-arrow{display:grid;place-items:center;width:26px;height:26px;color:#171618;transition:transform .25s}
+.magnetic-arrow svg,.manifest-circle svg,.scroll-icon svg{width:17px;height:17px;display:block}
+.hero-magnetic:hover .magnetic-arrow{transform:translate(2px,-2px)}
+.hero-frame .manifest-cta{min-height:44px;gap:12px;font-size:12px;letter-spacing:.01em}
+.hero-frame .manifest-circle{width:32px;height:32px;border:1px solid #c6a8ff55;color:#c6a8ff;border-radius:50%;transition:background .25s,color .25s,border .25s}
+.hero-frame .manifest-cta:hover .manifest-circle,.hero-frame .manifest-cta:focus-visible .manifest-circle{background:#c6a8ff;color:#111;border-color:#c6a8ff;transform:none}
+.hero-frame .hero-scroll{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;width:auto;min-width:92px;height:auto;color:#a9a49d;padding:6px 8px}
+.scroll-caption{font-size:9px;letter-spacing:.13em;text-transform:uppercase;white-space:nowrap}
+.scroll-line{width:1px;height:20px;background:linear-gradient(transparent,#c6a8ff80);transition:height .25s}
+.scroll-icon{display:grid;place-items:center;width:32px;height:32px;border:1px solid #ffffff24;border-radius:50%;color:#ff9900;transition:border-color .25s,background .25s,color .25s}
+.hero-scroll:hover .scroll-icon,.hero-scroll:focus-visible .scroll-icon{border-color:#ff9900;background:#ff9900;color:#101010}
+.hero-frame .holo-scan{animation:none;opacity:.14}
+.hero-frame .holo-label span{animation:none}
+.hero-frame .holo-controls{gap:4px}
+.hero-experience .hero-frame .holo-controls button{width:32px;height:32px;padding:0;position:relative}
+.hero-frame .holo-controls button i{width:16px;height:2px;border-radius:1px;background:#fff3}
+.hero-frame .holo-controls button[aria-pressed=true] i{width:24px;background:#ff9900}
+.hero-frame a:focus-visible,.hero-frame button:focus-visible{outline:2px solid #c6a8ff;outline-offset:4px}
+.hero-frame .hero-menu-toggle{min-height:44px;padding:0 6px}
+@media(max-width:700px){
+ .hero-frame .hero-nav{gap:12px;padding:20px 5vw 24px;background:#101012f7}
+ .hero-frame .hero-nav>a:not(.hero-magnetic){min-height:44px;display:flex;align-items:center;font-size:14px}
+ .hero-frame .hero-nav .hero-magnetic{align-self:flex-start;min-width:120px}
+ .hero-frame .hero-bottom{grid-template-columns:1fr auto 1fr;gap:5px}
+ .hero-frame .manifest-cta{font-size:9px;gap:5px}
+ .hero-frame .manifest-circle{width:27px;height:27px;flex:none}
+ .hero-frame .hero-scroll{min-width:44px;width:44px;padding:0;gap:5px;min-height:44px}
+ .scroll-caption{font-size:7px;letter-spacing:.04em;text-align:center;white-space:normal}
+ .scroll-line{height:12px}.scroll-icon{width:29px;height:29px}
+ .hero-experience .hero-frame .holo-controls button{width:23px;height:32px}
+ .hero-frame .holo-controls button i{width:12px}.hero-frame .holo-controls button[aria-pressed=true] i{width:18px}
+}
+@media(prefers-reduced-motion:reduce){.hero-frame a,.hero-frame button,.hero-frame .magnetic-arrow{transition:none!important;transform:none!important}}
+
+/* The reels section also sits in the home scroll; restore what the home page's button and link resets strip. */
+.hero-experience .reel-motion-toggle{border:1px solid #c6a8ff55;color:#eee9e3}
+.hero-experience .reel-motion-toggle:hover{color:#ffab4c;border-color:#ffab4c}
+.hero-experience .reel-close{border:1px solid #c6a8ff66;background:#151019;color:#fff;font:25px Arial}
+.hero-experience .reel-player-copy a,.hero-experience .reels-end a{color:#ffab4c}

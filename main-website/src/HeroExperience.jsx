@@ -2,29 +2,38 @@ import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
 import gsap from 'gsap'
 import {ScrollTrigger} from 'gsap/ScrollTrigger'
 import EventGenome from './EventGenome'
-import {OUTRO_SELECT_LIMIT} from './events/EventWorld'
-// Share of the hero exit spent flying the emblem's four pieces off the screen edges.
-// Events only starts opening after that, so the two never overlap.
+// Share of the hero exit spent shrinking the emblem away into the aurora.
+// About only starts fading in after that, so the two never overlap.
 const EMBLEM_FLY_END=.6
 // Extra scroll at the end of the stage, in viewport heights, where the About identity screen holds
 // still while the board section wipes in over it. Keep in step with the stage heights in
 // about-manifesto.css and the board's overlap in board-showcase.css.
-const BOARD_HOLD=.6
+import {ABOUT_START,ABOUT_LENGTH,DOMAINS_SPAN,EVENTS_AT,EVENTS_IN,EVENTS_SPAN,EVENT_TURNS,BOARD_PRELUDE,BOARD_HOLD,AFTER_HERO,aboutProgress,aboutDistance,pillarCenter} from './about-timing'
+// The board prelude wipes in over Events with the same curve and share of its timeline as in AboutManifesto.
+const wipeEase=gsap.parseEase('power2.inOut'),PRELUDE_WIPE=.36
 import AboutManifesto from './AboutManifesto'
 import BoardShowcase from './BoardShowcase'
+import GallerySection from './GallerySection'
+import SiteFooter from './SiteFooter'
+import GalleryReels from './GalleryReels'
 gsap.registerPlugin(ScrollTrigger)
-import SolidClubLogo from './SolidClubLogo'
-import OrbitalTitle from './OrbitalTitle'
-import VerticalRail from './VerticalRail'
-import {Manifesto,Hologram} from './HeroCorners'
+import CentralEmblem from './hero/CentralEmblem'
+import AuroraField from './hero/AuroraField'
+import HeroContent from './hero/HeroContent'
+import FeatureCards from './hero/FeatureCards'
+import FeatureStrip from './hero/FeatureStrip'
 import club from './vendor/club-mark.svg?url'
 import './hero-experience.css'
+import './hero-refinement.css'
+import '@fontsource-variable/outfit'
+import './hero/aurora-hero.css'
 
-function Roll({children}){return <span className="roll-label"><span>{children}</span><span aria-hidden="true">{children}</span></span>}
-function Magnetic({children,href,onClick,still,extra=''}){const ref=useRef();useLayoutEffect(()=>{if(still||!matchMedia('(hover:hover)').matches)return;const el=ref.current,x=gsap.quickTo(el,'x',{duration:.45,ease:'power3.out'}),y=gsap.quickTo(el,'y',{duration:.45,ease:'power3.out'});const move=e=>{const b=el.getBoundingClientRect();x((e.clientX-b.left-b.width/2)*.20);y((e.clientY-b.top-b.height/2)*.25)};const reset=()=>{x(0);y(0)};el.addEventListener('pointermove',move);el.addEventListener('pointerleave',reset);return()=>{el.removeEventListener('pointermove',move);el.removeEventListener('pointerleave',reset);x.tween.kill();y.tween.kill()}},[still]);return <a ref={ref} className={'hero-magnetic '+extra} href={href} onClick={onClick}><Roll>{children}</Roll><span className="magnetic-arrow" aria-hidden="true">↗</span></a>}
-function ScrollCue({onClick}){return <a className="hero-scroll" href="#events" onClick={onClick} aria-label="Scroll to Events"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="hero-scroll-path" d="M50 50m-35 0a35 35 0 1 1 70 0a35 35 0 1 1-70 0"/></defs><g className="scroll-wheel"><text><textPath href="#hero-scroll-path" textLength="218">SCROLL TO EXPLORE • SCROLL TO EXPLORE • </textPath></text></g><circle cx="50" cy="50" r="22" fill="none" stroke="currentColor" opacity=".28"/><path className="scroll-arrow" d="M50 39v19m-7-7 7 7 7-7" fill="none" stroke="#ff9900" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg></a>}
-export default function HeroExperience({still,transition,Boundary}){
- const root=useRef(),stage=useRef(),frame=useRef(),title=useRef(),motion=useRef({scroll:0,hover:0}),genome=useRef({index:0}),entrance=useRef(still?1:0),aboutApi=useRef(null),[menu,setMenu]=useState(false)
+function Arrow({down=false}){return <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d={down?"M10 3v13m-5-5 5 5 5-5":"M4 16 16 4M6 4h10v10"} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>}
+function Magnetic({children,href,onClick,extra=''}){return <a className={'hero-magnetic '+extra} href={href} onClick={onClick}><span>{children}</span><span className="magnetic-arrow"><Arrow/></span></a>}
+// `live` is false while the page is being built, hidden, under the last frame of the intro: its entrance
+// animations wait (paused in CSS by .ax-wait) until the intro starts to clear.
+export default function HeroExperience({still,transition,live=true,Boundary}){
+ const root=useRef(),stage=useRef(),frame=useRef(),title=useRef(),motion=useRef({scroll:0,hover:0}),pointer=useRef({tx:0,ty:0,clientX:0,clientY:0,active:false,over:false}),genome=useRef({index:0}),entrance=useRef(still?1:0),aboutApi=useRef(null),[menu,setMenu]=useState(false)
  const [layers,setLayers]=useState({hero:true,events:still})
  const [onScreen,setOnScreen]=useState(true)
  useEffect(()=>{
@@ -32,68 +41,86 @@ export default function HeroExperience({still,transition,Boundary}){
    obs.observe(stage.current);return()=>obs.disconnect()
  },[])
  const focusEvents=useRef(false)
- const galleryDistance=host=>{const pin=stage.current.querySelector('.experience-pin').offsetHeight;return Math.max(1,stage.current.offsetHeight-host.clientHeight-(4.2+BOARD_HOLD)*pin)}
- const seek=index=>{const host=root.current.closest('.loader-shell');if(!host)return;const distance=galleryDistance(host);host.scrollTo({top:stage.current.offsetTop+distance*(.34+.66*index/5),behavior:'instant'})}
- const go=id=>e=>{e.preventDefault();setMenu(false);const host=root.current?.closest('.loader-shell');if(id==='events'&&!still){focusEvents.current=true;host?.scrollTo({top:stage.current.offsetTop+galleryDistance(host)*.34,behavior:'smooth'});return}if(id==='about'&&!still&&host){host.scrollTo({top:stage.current.offsetTop+galleryDistance(host)+.23*4.2*stage.current.querySelector('.experience-pin').offsetHeight,behavior:'smooth'});return}const el=root.current?.querySelector('#'+id);if(id==='board'&&!still&&host&&el){host.scrollTo({top:el.getBoundingClientRect().top-host.getBoundingClientRect().top+host.scrollTop+(BOARD_HOLD+.1)*host.clientHeight,behavior:'smooth'});return}el?.scrollIntoView({behavior:still?'instant':'smooth',block:'start'});if(id==='events'&&still)el?.focus({preventScroll:true})}
+ // Scroll offsets inside the stage: the hero exit takes whatever the stage height leaves over.
+ const marks=host=>{const pin=stage.current.querySelector('.experience-pin').offsetHeight,hero=Math.max(1,stage.current.offsetHeight-host.clientHeight-AFTER_HERO*pin);return {pin,hero,top:stage.current.offsetTop}}
+ const aboutAt=(m,progress)=>m.top+m.hero+(aboutDistance(progress)-aboutDistance(ABOUT_START))*m.pin
+ // `turns` is how many boards of the Events book are turned: 0 is the closed cover.
+ const eventAt=(m,turns)=>m.top+m.hero+(EVENTS_AT+EVENTS_IN+EVENTS_SPAN*turns/EVENT_TURNS)*m.pin
+ const seek=index=>{const host=root.current.closest('.loader-shell');if(!host)return;host.scrollTo({top:eventAt(marks(host),index),behavior:'instant'})}
+ const seekPillar=i=>{const host=root.current?.closest(".loader-shell");if(!host)return;host.scrollTo({top:aboutAt(marks(host),pillarCenter(i)),behavior:"smooth"})}
+ const go=id=>e=>{e.preventDefault();setMenu(false);const host=root.current?.closest('.loader-shell');if(id==='events'&&!still&&host){focusEvents.current=true;host.scrollTo({top:eventAt(marks(host),0),behavior:'smooth'});return}if(id==='about'&&!still&&host){host.scrollTo({top:aboutAt(marks(host),.23),behavior:'smooth'});return}const el=root.current?.querySelector('#'+id);if(id==='board'&&!still&&host&&el){host.scrollTo({top:el.getBoundingClientRect().top-host.getBoundingClientRect().top+host.scrollTop+(BOARD_HOLD+.1)*host.clientHeight,behavior:'smooth'});return}el?.scrollIntoView({behavior:still?'instant':'smooth',block:'start'});if(id==='events'&&still)el?.focus({preventScroll:true})}
  useLayoutEffect(()=>{
   const host=root.current.closest('.loader-shell'),hero=frame.current,scene=root.current.querySelector('.genome-scene'),about=root.current.querySelector('.about-manifesto')
   if(!host||!scene)return
   if(still){hero.inert=false;scene.inert=false;entrance.current=1;setLayers({hero:true,events:true});return}
   const clock={p:0},clamp=gsap.utils.clamp(0,1)
-  const chrome=hero.querySelectorAll('.hero-header,.hero-bottom'),rails=hero.querySelectorAll('.vertical-rail'),hint=scene.querySelector('.genome-copy')
+  const chrome=hero.querySelectorAll('.hero-header,.hero-fade')
   let previousHero,previousEvents
   // Layout is read once per refresh (resize, intro handoff), not on every scroll frame after style writes.
-  const pin=stage.current.querySelector('.experience-pin'),dims={travel:1,distance:1,about:1}
-  function measure(){const travel=stage.current.offsetHeight-host.clientHeight,about=4.2*pin.offsetHeight;dims.travel=travel;dims.about=Math.max(1,about);dims.distance=Math.max(1,travel-about-BOARD_HOLD*pin.offsetHeight)}
+  const pin=stage.current.querySelector('.experience-pin'),dims={travel:1,hero:1,pin:1}
+  function measure(){dims.travel=stage.current.offsetHeight-host.clientHeight;dims.pin=Math.max(1,pin.offsetHeight);dims.hero=Math.max(1,dims.travel-AFTER_HERO*dims.pin)}
   measure()
   function render(){
-   const distance=dims.distance,position=clock.p*dims.travel,p=clamp(position/distance),a=clamp((position-distance)/dims.about),exit=clamp(p/.34),enter=clamp((exit-EMBLEM_FLY_END)/(1-EMBLEM_FLY_END)),outro=clamp(a/.12)
-   const visibleHero=exit<.999,visibleEvents=enter>.005&&a<.22
+   // Order: hero exit -> About (statement, BUILD portal, pillars, identity) -> Domains -> Events -> board prelude.
+   const position=clock.p*dims.travel,after=(position-dims.hero)/dims.pin,exit=clamp(position/dims.hero),enter=clamp((exit-EMBLEM_FLY_END)/(1-EMBLEM_FLY_END))
+   const a=aboutProgress(aboutDistance(ABOUT_START)+Math.max(0,after)),d=clamp((after-ABOUT_LENGTH)/DOMAINS_SPAN),open=clamp((after-EVENTS_AT)/EVENTS_IN),b=clamp((after-EVENTS_AT-EVENTS_IN-EVENTS_SPAN)/BOARD_PRELUDE),wipe=wipeEase(clamp(b/PRELUDE_WIPE))
+   const visibleHero=exit<.999,visibleEvents=open>.005&&wipe<.999
    if(visibleHero!==previousHero||visibleEvents!==previousEvents){previousHero=visibleHero;previousEvents=visibleEvents;setLayers({hero:visibleHero,events:visibleEvents})}
-   motion.current.scroll=exit;entrance.current=enter;genome.current.index=clamp((p-.34)/.66)*5;genome.current.outro=outro;scene.style.setProperty('--archive-outro',outro)
+   motion.current.scroll=exit;entrance.current=open;genome.current.index=clamp((after-EVENTS_AT-EVENTS_IN)/EVENTS_SPAN)*EVENT_TURNS
    hero.style.setProperty('--journey',exit);title.current.style.setProperty('--journey',exit)
-   gsap.set(chrome,{opacity:1-clamp(exit*1.7),y:-exit*25}); gsap.set(rails,{opacity:1-clamp(exit*1.7)}); title.current.style.opacity=1-clamp((exit-.06)/.59)
-   gsap.set(scene,{autoAlpha:enter>.005&&a<.23?1-clamp((a-.18)/.05):0,scale:1});const reveal=clamp((a-.12)/.085);gsap.set(about,{autoAlpha:reveal});about.inert=a<.18;about.style.pointerEvents=a>=.18?'auto':'none';aboutApi.current?.(a);scene.style.maskImage=enter>=.999?'none':'radial-gradient(circle at 50% 50%, #000 '+Math.max(0,enter*138-14)+'%, transparent '+Math.max(.01,enter*138)+'%)'
-   const copy=clamp((enter-.94)/.06); gsap.set(hint,{y:28*(1-copy),opacity:copy}); const dock=gsap.utils.clamp(0,1,(enter-.85)/.15); scene.style.setProperty('--title-dock',dock*dock*(3-2*dock));
-   const selectable=enter>=.999&&outro<OUTRO_SELECT_LIMIT
+   gsap.set(chrome,{opacity:1-clamp(exit*1.7),y:-exit*25}); title.current.style.opacity=1-clamp((exit-.06)/.59)
+   // About fades in behind the departing emblem; Events later covers it, until the prelude wipes back over Events.
+   const covered=open>.5&&b<.5,aboutOff=enter<.6||covered
+   gsap.set(about,{autoAlpha:enter});about.inert=aboutOff;about.style.pointerEvents=aboutOff?'none':'auto';aboutApi.current?.(a,b,d)
+   gsap.set(scene,{autoAlpha:visibleEvents?1:0,scale:1});scene.style.maskImage=open>=.999?'none':'radial-gradient(circle at 50% 50%, #000 '+Math.max(0,open*138-14)+'%, transparent '+Math.max(.01,open*138)+'%)';scene.style.clipPath=wipe>0?'inset(0 '+wipe*100+'% 0 0)':'none'
+   const dock=clamp((open-.85)/.15); scene.style.setProperty('--title-dock',dock*dock*(3-2*dock));
+   const selectable=open>=.999&&b<.01
    hero.inert=exit>.7;scene.inert=!selectable;scene.style.pointerEvents=selectable?'auto':'none'
    hero.style.visibility=exit>=.999?'hidden':'visible'
    if(focusEvents.current&&!scene.inert){focusEvents.current=false;scene.focus({preventScroll:true})}
   }
   const tween=gsap.to(clock,{p:1,ease:'none',onUpdate:render,scrollTrigger:{trigger:stage.current,scroller:host,start:'top top',end:'bottom bottom',scrub:.55,invalidateOnRefresh:true,onRefresh:()=>{measure();render()}}})
-  render();return()=>{tween.scrollTrigger?.kill();tween.kill();hero.inert=false;scene.inert=false;about.inert=false;genome.current.outro=0;gsap.set([hero,scene,about],{clearProps:'visibility,opacity,transform,pointerEvents'})}
+  render();return()=>{tween.scrollTrigger?.kill();tween.kill();hero.inert=false;scene.inert=false;about.inert=false;scene.style.clipPath='';scene.style.maskImage='';gsap.set([hero,scene,about],{clearProps:'visibility,opacity,transform,pointerEvents'})}
  },[still])
  useEffect(()=>{if(!transition){ScrollTrigger.refresh()}},[transition])
  useLayoutEffect(()=>{if(still)return;const host=root.current.closest('.loader-shell');const ctx=gsap.context(()=>{gsap.fromTo('.hero-chrome-reveal',{opacity:0,y:14},{opacity:1,y:0,duration:1.15,delay:.38,stagger:.09,ease:'power3.out'})},root);const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-visible');observer.unobserve(e.target)}}),{root:host,threshold:.13});root.current.querySelectorAll('.story-rise').forEach(el=>observer.observe(el));return()=>{observer.disconnect();ctx.revert()}},[still])
- const fallback=<img className="solid-logo-fallback" src={club} alt="AWS Student Builder Group emblem"/>
+ // Cursor parallax. The eased position is written as --px / --py on the few layers that use it (never on
+ // the whole frame), and the raw position is shared with the 3D emblem and the aurora.
+ useEffect(()=>{
+  if(still)return
+  const hero=frame.current,layersEl=[...hero.querySelectorAll('.ax-parallax,.solid-hero')],p=pointer.current
+  let raf=0,x=0,y=0
+  const write=()=>{raf=0;x+=(p.tx-x)*.09;y+=(p.ty-y)*.09;for(const el of layersEl){el.style.setProperty('--px',x.toFixed(4));el.style.setProperty('--py',y.toFixed(4))}if(Math.abs(p.tx-x)+Math.abs(p.ty-y)>.002)raf=requestAnimationFrame(write)}
+  const move=e=>{if(e.pointerType==='touch')return;const b=hero.getBoundingClientRect();p.tx=(e.clientX-b.left)/b.width*2-1;p.ty=(e.clientY-b.top)/b.height*2-1;p.clientX=e.clientX;p.clientY=e.clientY;p.active=true;motion.current.x=p.tx;motion.current.y=p.ty;motion.current.hover=p.over?1:.45;if(!raf)raf=requestAnimationFrame(write)}
+  const leave=()=>{p.tx=p.ty=0;p.active=false;p.over=false;motion.current.hover=0;motion.current.x=0;motion.current.y=0;if(!raf)raf=requestAnimationFrame(write)}
+  hero.addEventListener('pointermove',move);hero.addEventListener('pointerleave',leave)
+  return()=>{cancelAnimationFrame(raf);hero.removeEventListener('pointermove',move);hero.removeEventListener('pointerleave',leave)}
+ },[still])
+ const overEmblem=over=>{pointer.current.over=over;motion.current.hover=over?1:pointer.current.active?.45:0}
  return <main ref={root} className="hero-experience" aria-label="AWS Student Builder Group landing page">
- <section ref={stage} className="hero-scroll-stage" id="home"><div className="experience-pin">
- <div ref={frame} className={'loader-destination hero-frame '+(transition?'destination-enter':'destination-ready')}>
-  <div className="hero-grid" aria-hidden="true"/><div className="hero-glow" aria-hidden="true"/>
+ <section ref={stage} className="hero-scroll-stage" id="home" style={{'--domains-extra':(DOMAINS_SPAN*100)+'svh'}}><div className="experience-pin">
+ <div ref={frame} className={'loader-destination hero-frame ax-hero '+(live?'':'ax-wait ')+(transition?'destination-enter':'destination-ready')}>
+  <div className="ax-aurora" aria-hidden="true"><Boundary fallback={<div className="ax-aurora-fallback"/>}><AuroraField active={layers.hero&&onScreen} still={still} pointer={pointer}/></Boundary></div>
   <div className="hero-header hero-chrome-reveal">
-   <div className="campus-lockup" aria-label="AWS Student Builder Group at Vellore Institute of Technology"><img className="campus-club" src={club} alt="AWS SBG"/><span className="campus-cross" aria-hidden="true"/><img className="campus-vit" src="/vit-crest.png" alt="VIT crest"/></div>
+   <div className="campus-lockup" aria-label="AWS Student Builder Group at Vellore Institute of Technology"><img className="campus-club" src={club} alt="AWS SBG"/><span className="campus-cross" aria-hidden="true"/><img className="campus-vit" src="/vit-crest.png" alt="VIT crest"/><span className="ax-brand-rule" aria-hidden="true"/><span className="ax-aws" aria-hidden="true"/></div>
    <button className="hero-menu-toggle" aria-expanded={menu} aria-controls="hero-navigation" onClick={()=>setMenu(v=>!v)}>{menu?'CLOSE':'MENU'} <span>{menu?'×':'+'}</span></button>
    <nav id="hero-navigation" className={'hero-nav '+(menu?'menu-open':'')} aria-label="Main navigation">
-    <a href="#about" onClick={go('about')}><Roll>About</Roll></a><a href="#events" onClick={go('events')}><Roll>Events</Roll></a><a href="#board" onClick={go('board')}><Roll>Team</Roll></a><a href="/gallery.html"><Roll>Gallery</Roll></a><a href="#community" onClick={go('community')}><Roll>Community</Roll></a>
+    <a href="#about" onClick={go('about')}>About</a><a href="#events" onClick={go('events')}>Events</a><a href="#board" onClick={go('board')}>Team</a><a href="#gallery" onClick={go('gallery')}>Gallery</a><a href="/journal.html">Blogs</a><a href="#community" onClick={go('community')}>Community</a>
     <Magnetic href="#community" onClick={go('community')} still={still} extra="nav-cta">Join us</Magnetic>
    </nav>
   </div>
-  <div ref={title} className="hero-title-motion"><OrbitalTitle active={!still && layers.hero && onScreen}/></div>
-  <Boundary fallback={fallback}><SolidClubLogo active={layers.hero&&onScreen} still={still} motion={motion} flyEnd={EMBLEM_FLY_END}/></Boundary>
-  <div className="hero-logo-target" aria-hidden="true" onPointerEnter={e=>{if(e.pointerType!=='touch')motion.current.hover=1}} onPointerLeave={()=>{motion.current.hover=0}}/>
-  <VerticalRail side="left" phrases={["STUDENT-LED","CLOUD-POWERED"]} still={still}/>
-  <VerticalRail side="right" phrases={["LEARN","BUILD","CONNECT"]} still={still}/>
-  <div className="hero-bottom hero-chrome-reveal">
-   <Manifesto still={still} onExplore={go('events')}/>
-   <ScrollCue onClick={go('events')}/>
-   <Hologram visible={layers.hero&&onScreen} still={still}/>
-  </div>
-  <div className="journey-meter" aria-hidden="true"><i/></div>
+  <CentralEmblem titleRef={title} motion={motion} active={layers.hero&&onScreen} still={still} Boundary={Boundary} onOver={overEmblem}/>
+  <HeroContent onJoin={go('community')} onEvents={go('events')}/>
+  <FeatureCards/>
+  <FeatureStrip/>
+  <a className="ax-scroll hero-fade" href="#about" onClick={go('about')} aria-label="Scroll to About"><i/></a>
  </div>
- <EventGenome rendering={layers.events&&onScreen} still={still} progressRef={genome} onSeek={seek} entranceRef={entrance}/>
- <AboutManifesto still={still} api={aboutApi}/>
+ <EventGenome rendering={layers.events&&onScreen} still={still} progressRef={genome} onSeek={seek}/>
+ <AboutManifesto still={still} api={aboutApi} onSeekPillar={seekPillar}/>
  </div></section>
  <BoardShowcase still={still} intro={BOARD_HOLD}/>
- <section id="community" className="hero-story community-story"><div className="story-index story-rise"><span>03 / COMMUNITY</span><span>BUILD TOGETHER</span></div><h2 className="story-title story-rise">Your next<br/><em>chapter.</em></h2><div className="story-intro story-rise"><span>AWS SBG / VIT VELLORE</span><p>Connect with the community, discover what we're building and learn how to get involved.</p></div><Magnetic href="https://www.linkedin.com/company/awsbuilder-vit" still={still}>Connect with us</Magnetic><a className="story-back" href="#home" onClick={go('home')}>Back to top ↑</a><a className="story-back" href="/notices/andy-jassy.txt" target="_blank" rel="noreferrer">Portrait credit · Lisi Mezistrano Wolf / CC BY-SA 4.0 ↗</a></section>
+ <GallerySection still={still}/>
+ <GalleryReels/>
+ <SiteFooter still={still} onGo={go}/>
  </main>
 }

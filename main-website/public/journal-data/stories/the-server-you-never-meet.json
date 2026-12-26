@@ -1,0 +1,52 @@
+{
+ "slug": "the-server-you-never-meet",
+ "title": "The server you never meet",
+ "dek": "Serverless still runs on servers. What changes is whose problem they are at three in the morning.",
+ "author": "Tara V.",
+ "date": "2026-09-08",
+ "topic": "cloud",
+ "tags": [
+  "serverless",
+  "architecture"
+ ],
+ "image": "cloud",
+ "body": [
+  {
+   "type": "text",
+   "text": "The name is a small lie, and everyone who teaches it says so in the first five minutes. There are servers. They have fans and serial numbers and somebody who replaces their disks. You will never meet that person, and that is the entire product."
+  },
+  {
+   "type": "text",
+   "text": "What you hand over is a function: a few lines that take an event and return an answer. What you get back is the right to stop thinking about how many machines should be running at lunchtime."
+  },
+  {
+   "type": "quote",
+   "text": "You hand over a function. You get back your lunchtime."
+  },
+  {
+   "type": "text",
+   "text": "This suits student projects unusually well. A club website is busy for one evening a month and silent for the rest. A server for that evening is a server you pay for on all the other evenings too."
+  },
+  {
+   "type": "heading",
+   "text": "What you give up"
+  },
+  {
+   "type": "text",
+   "text": "You also hand over some control. A Lambda function can run for at most fifteen minutes, and it remembers nothing between calls that you can rely on. Anything worth keeping has to be written somewhere else, such as a table, a bucket or a queue."
+  },
+  {
+   "type": "text",
+   "text": "That sounds like a limitation, and for some work it is. For most first projects it is a useful teacher. It makes you decide, early, what your state is and where it lives."
+  },
+  {
+   "type": "heading",
+   "text": "When to walk away"
+  },
+  {
+   "type": "text",
+   "text": "If your workload is steady all day, holds long connections open, or needs a particular piece of hardware, rent a machine and be happy. Serverless is a good default for spiky, forgetful work. It was never meant to be a belief system."
+  }
+ ],
+ "minutes": 1
+}

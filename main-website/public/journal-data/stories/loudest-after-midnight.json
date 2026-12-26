@@ -1,0 +1,64 @@
+{
+ "slug": "loudest-after-midnight",
+ "title": "The lab is loudest after midnight",
+ "dek": "Nobody schedules the hours when most of the building gets done. A walk through one of them.",
+ "author": "Meera N.",
+ "date": "2026-12-04",
+ "topic": "campus",
+ "tags": [
+  "hackathons",
+  "student life"
+ ],
+ "image": "after-hours",
+ "body": [
+  {
+   "type": "text",
+   "text": "At eleven the corridor belongs to people leaving. Bags are zipped, chargers are argued over, and someone holds the lift for a friend who has gone back for a water bottle. By midnight the only sound left is typing, and it is coming from more rooms than you would guess."
+  },
+  {
+   "type": "text",
+   "text": "We spent one night walking between them. There was no event on. Nobody had been told to stay. In the first room, three second-years were trying to work out why a function that ran perfectly on a laptop refused to find a file once it was deployed. In the next, one person was drawing boxes on a whiteboard and rubbing out the arrows."
+  },
+  {
+   "type": "quote",
+   "text": "Nobody had been told to stay."
+  },
+  {
+   "type": "text",
+   "text": "What you notice first is how little of it looks like progress. A team will sit silently for twenty minutes, then all talk at once, then go silent again. The fix, when it arrives, is usually one line long. It gets read aloud, slowly, by somebody who cannot believe it."
+  },
+  {
+   "type": "heading",
+   "text": "The quiet rules"
+  },
+  {
+   "type": "text",
+   "text": "Every late room seems to grow the same rules without writing them down. You can ask anything, but say what you have already tried. If you break the shared environment, you announce it. If you buy tea, you buy tea for everyone."
+  },
+  {
+   "type": "text",
+   "text": "The second rule matters most. Teams that announce their mistakes early lose ten minutes. Teams that hide them lose the night. One group kept a sheet of paper by the door headed “Things I broke”, with a tally beside each name. The person with the longest list was also the person everyone went to for help."
+  },
+  {
+   "type": "heading",
+   "text": "What the night is actually for"
+  },
+  {
+   "type": "text",
+   "text": "It would be easy to turn this into a story about sacrifice, and it is not one. Most people we met were enjoying themselves. They could have done the same work at four in the afternoon, but at four in the afternoon there are classes and messages and the feeling that you should be somewhere else."
+  },
+  {
+   "type": "text",
+   "text": "After midnight there is nowhere else to be. That turns out to be a good condition for reading documentation properly, and for admitting that you do not understand the thing you have been nodding along to since August."
+  },
+  {
+   "type": "text",
+   "text": "At ten past three the second-years found their file. The path had a capital letter in it. Their laptops had not cared, and the server did. They laughed for a long time, wrote it on the sheet by the door, and went to find breakfast."
+  },
+  {
+   "type": "note",
+   "text": "If you do work late, tell someone where you are and get some sleep the next day. The bug will wait."
+  }
+ ],
+ "minutes": 2
+}

@@ -1,0 +1,53 @@
+{
+ "slug": "a-workshop-nobody-leaves",
+ "title": "How to run a workshop nobody leaves",
+ "dek": "Eight things to do before anyone opens a laptop.",
+ "author": "Rohan D.",
+ "date": "2026-06-02",
+ "topic": "people",
+ "tags": [
+  "workshops",
+  "community"
+ ],
+ "body": [
+  {
+   "type": "text",
+   "text": "People rarely leave a workshop because it is hard. They leave because they fell behind at step two, and nobody noticed until step nine."
+  },
+  {
+   "type": "text",
+   "text": "Most of the cure happens the day before. Follow your own instructions on a machine that has never seen the project. You will find the missing step, because there is always a missing step."
+  },
+  {
+   "type": "heading",
+   "text": "The day before"
+  },
+  {
+   "type": "list",
+   "items": [
+    "Run the whole thing on a borrowed laptop.",
+    "Send the installs early, with a screenshot of what success looks like.",
+    "Prepare a finished copy of every stage, so nobody is stuck on stage one.",
+    "Cut a third of the material."
+   ]
+  },
+  {
+   "type": "heading",
+   "text": "On the day"
+  },
+  {
+   "type": "list",
+   "items": [
+    "Put helpers at the back, where the quiet people sit.",
+    "Say out loud when each step ends. Ask for hands, then wait longer than is comfortable.",
+    "Break something on purpose and fix it in front of everyone.",
+    "Finish early. The questions are the best part."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "If you do only one of these, cut the third. Nobody has ever complained that a workshop had time left for questions."
+  }
+ ],
+ "minutes": 1
+}

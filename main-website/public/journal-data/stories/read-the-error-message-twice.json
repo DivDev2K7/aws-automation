@@ -1,0 +1,35 @@
+{
+ "slug": "read-the-error-message-twice",
+ "title": "Read the error message twice",
+ "dek": "The answer is on the screen more often than any of us would like to admit.",
+ "author": "Rohan D.",
+ "date": "2026-12-10",
+ "topic": "opinion",
+ "tags": [
+  "debugging",
+  "habits"
+ ],
+ "body": [
+  {
+   "type": "text",
+   "text": "Watch someone meet an error for the first time. Their eyes go to the red, their hand goes to the mouse, and the message is gone before it has been read. I have done it this week."
+  },
+  {
+   "type": "text",
+   "text": "Read it twice. The first time, look for the noun: which file, which resource, which user. The second time, look for the verb: not found, not authorised, not defined. Between them you usually have the whole sentence you were about to type into a search box."
+  },
+  {
+   "type": "quote",
+   "text": "Look for the noun. Then look for the verb."
+  },
+  {
+   "type": "text",
+   "text": "`AccessDenied` is the best example. It tells you who asked, what they asked for and what they asked it of. Most people stop at the word “denied” and start adding permissions until the message goes away."
+  },
+  {
+   "type": "text",
+   "text": "Do the slow thing. Copy the message somewhere you can see it. Underline the part you do not understand. Then ask for help with that part, and see how much quicker the answer comes."
+  }
+ ],
+ "minutes": 1
+}

@@ -40,7 +40,7 @@ export default function Field({settings:s,variant,transport,still,report}){
    const halfX=width/(2*scale),halfY=halfX*size.height/size.width
    u.origin.value.set(active.impact.x*halfX,active.impact.y*halfY,0)
    u.pointer.value.set(s.mouse&&active.over?pointerX*halfX:90,s.mouse&&active.over?pointerY*halfY:90)
-   u.story.value=still?0:active.scroll;u.introMode.value=s.loader?1:0;u.sequenceMode.value=s.sequence?1:0;u.clubMorph.value=active.clubMorph||0;u.portraitMode.value=s.portrait?1:0;u.portraitScale.value=1+.43*(1-MathUtils.smoothstep(size.width/size.height,.6,1.05));u.viewportExtent.value.set(halfX,halfY)
+   u.story.value=still?0:active.scroll;u.introMode.value=s.loader?1:0;u.sequenceMode.value=s.sequence?1:0;u.clubMorph.value=active.clubMorph||0;u.portraitMode.value=s.portrait?1:0;u.portraitScale.value=1;u.viewportExtent.value.set(halfX,halfY)
    // Skip the first second (shader compile, texture upload) so start-up hitches do not lower the DPR.
    const meterState=meter.current;if(meterState.warm<1){meterState.warm+=dt}else{meterState.frames++;meterState.elapsed+=dt}
    if(!still&&meterState.elapsed>=1){

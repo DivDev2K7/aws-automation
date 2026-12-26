@@ -1,0 +1,56 @@
+{
+ "slug": "what-a-million-requests-buys",
+ "title": "What a million requests buys",
+ "dek": "The Lambda free tier has a very round number in it. We worked out how big it really is.",
+ "author": "Tara V.",
+ "date": "2026-11-25",
+ "topic": "cloud",
+ "tags": [
+  "lambda",
+  "pricing"
+ ],
+ "image": "dots",
+ "body": [
+  {
+   "type": "text",
+   "text": "A million sounds like a lot until you divide it. The AWS Lambda free tier includes one million requests and 400,000 GB-seconds of compute every month. We wanted to know what that means for a student project, so we did the sums."
+  },
+  {
+   "type": "heading",
+   "text": "Requests"
+  },
+  {
+   "type": "text",
+   "text": "Spread evenly over a 30-day month, a million requests is one every 2.6 seconds, all day and all night. If your app has 500 users, each of them can make 66 requests a day before you leave the free allowance."
+  },
+  {
+   "type": "heading",
+   "text": "Compute"
+  },
+  {
+   "type": "text",
+   "text": "A GB-second is one second of running time with one gigabyte of memory. Give your function 128 MB and the allowance stretches to 3.2 million seconds. Give it a full gigabyte and it is 400,000 seconds. That is still more than four and a half days of continuous work."
+  },
+  {
+   "type": "text",
+   "text": "Put the two together and the sweet spot appears. At 128 MB, all one million requests can run for 3.2 seconds each before compute runs out. At 1 GB, they get 0.4 seconds each."
+  },
+  {
+   "type": "quote",
+   "text": "At 128 MB, all one million requests can run for 3.2 seconds each."
+  },
+  {
+   "type": "heading",
+   "text": "The part people forget"
+  },
+  {
+   "type": "text",
+   "text": "Lambda is rarely the line that surprises you. Logs, data transfer and the database next to the function each have their own prices. Set a budget alert before you rely on any free tier, including this one."
+  },
+  {
+   "type": "note",
+   "text": "Figures use the published Lambda free tier of 1M requests and 400,000 GB-seconds per month. Check the AWS pricing page before you plan around them."
+  }
+ ],
+ "minutes": 1
+}

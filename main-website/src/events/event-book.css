@@ -1,0 +1,86 @@
+/* Events board book. --pw / --ph are one board; the open book is two boards wide. */
+.event-book{--pw:min(44vw,70svh);--ph:calc(var(--pw)*1.14);--paper:#ece6dc;--ink:#15131b;font-family:Arial,Helvetica,sans-serif}
+.event-book .book-top{position:absolute;top:4.5vh;left:4.4vw;right:4.4vw;display:flex;justify-content:space-between;align-items:flex-start;z-index:4;pointer-events:none;font:10px/1.4 Consolas,monospace;letter-spacing:.14em;color:#9e98ab}
+.event-book .book-top h2{margin:6px 0 0;font:900 clamp(26px,3.6vw,52px)/.9 Arial,Helvetica,sans-serif;letter-spacing:-.05em;color:#FF9900;text-transform:uppercase}
+.cover-title i{font-style:normal;color:#ff9900}
+.event-book .book-top h2 i{font-style:normal;color:#CBA6FF}
+.book-id{text-align:right}
+.book-stage{position:absolute;inset:0;display:grid;place-items:center;perspective:2400px;perspective-origin:50% 42%;padding-top:7vh}
+.book{position:relative;width:calc(var(--pw)*2);height:var(--ph);transform-style:preserve-3d;--open:0;transform:translateX(calc(var(--pw)*-.5*(1 - var(--open)))) rotateX(9deg)}
+.book-sheet{position:absolute;left:50%;top:0;width:var(--pw);height:var(--ph);transform-origin:0 50%;transform-style:preserve-3d;will-change:transform;--lift:0}
+.book-face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:3px 16px 16px 3px;box-shadow:inset 0 0 0 1px #ffffff14}
+.book-back{transform:rotateY(180deg);border-radius:16px 3px 3px 16px}
+/* Gutter shade at the spine, and a passing shadow while the board is in the air. */
+.book-face::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(90deg,#0000006b,#0000 13%)}
+.book-back::before{background:linear-gradient(270deg,#0000006b,#0000 13%)}
+.book-face::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:#000;opacity:calc(var(--lift)*.42)}
+.book-board{position:absolute;left:50%;top:-5px;width:calc(var(--pw) + 7px);height:calc(var(--ph) + 10px);border-radius:3px 19px 19px 3px;background:#231a35;transform:translateZ(-3px);box-shadow:0 0 0 1px #ffffff12}
+.book-shadow{position:absolute;left:calc(50% - var(--pw)*var(--open));top:6%;width:calc(var(--pw)*(1 + var(--open)));height:100%;background:#000;filter:blur(38px);opacity:.6;transform:translateZ(-30px) translateY(7%)}
+
+.book-cover{display:flex;flex-direction:column;padding:9% 9% 8%;color:#f3ecdf;background:repeating-linear-gradient(0deg,#ffffff07 0 1px,#0000 1px 3px),repeating-linear-gradient(90deg,#00000014 0 1px,#0000 1px 3px),radial-gradient(ellipse at 30% 20%,#4a3187,#2a1c52 58%,#1c1338)}
+.book-cover::after{opacity:calc(var(--lift)*.3)}
+.cover-mark{font:10px/1.4 Consolas,monospace;letter-spacing:.16em;color:#ffb347}
+.cover-title{margin:auto 0 0;font-weight:900;font-size:calc(var(--pw)*.185);line-height:.86;letter-spacing:-.06em;text-transform:uppercase}
+.cover-sub{margin:5% 0 0;font-size:calc(var(--pw)*.042);line-height:1.35;color:#cfc3ea}
+.cover-open{align-self:flex-start;margin-top:9%;padding:.8em 1.25em;border:1px solid #ffb34799;border-radius:99px;background:none;color:#ffb347;font:11px/1 Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:background .25s,color .25s}
+.cover-open:hover,.cover-open:focus-visible{background:#ffb347;color:#1c1338}
+
+/* Both pages of a spread are ruled notebook paper, written in a legible cursive hand (Caveat). */
+.book-title-page,.book-info{color:var(--ink);background:linear-gradient(90deg,#0000 calc(11% - 1px),#d9534f55 calc(11% - 1px),#d9534f55 11%,#0000 11%),linear-gradient(135deg,#f6f1e7,#e9e1d3)}
+.book-back.book-title-page{background:linear-gradient(90deg,#0000 calc(11% - 1px),#d9534f55 calc(11% - 1px),#d9534f55 11%,#0000 11%),linear-gradient(225deg,#f6f1e7,#e9e1d3)}
+.book-title-page,.book-info{display:flex;flex-direction:column;justify-content:center;padding:9% 8% 7% 16%}
+.page-foot{position:absolute;top:4.5%;left:16%;font:9px/1 Consolas,monospace;letter-spacing:.16em;color:#15131b70}
+/* --lh is one ruled line; every block is a whole number of lines so the writing sits on the rules. */
+.note{--fs:calc(var(--pw)*.047);--lh:calc(var(--fs)*1.24);font-family:Caveat,"Segoe Print","Bradley Hand",cursive;font-size:var(--fs);line-height:var(--lh);color:#1d2a52;background:linear-gradient(#0000 calc(100% - 1px),#3b5ba82e 0) 0 0/100% var(--lh)}
+.note p,.note ul,.note dl,.note h3,.note h4,.note dd{margin:0}
+.note-day{display:flex;align-items:baseline;gap:.5em;font-weight:700;color:#b3371f}
+.note-number{font-size:calc(var(--fs)*2.3);line-height:calc(var(--lh)*2);color:#0000;-webkit-text-stroke:1.2px #b3371f}
+.note-heading{font-weight:700;font-size:calc(var(--fs)*1.9);line-height:calc(var(--lh)*1.5);letter-spacing:-.005em;color:#16203f;margin-top:var(--lh)!important;padding-bottom:calc(var(--lh)*.5);text-wrap:balance}
+.note-heading span{display:block;font-size:var(--fs);line-height:var(--lh);color:#1d2a52}
+.note-heading b{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 75%,#0000);text-decoration-thickness:.16em;text-underline-offset:.12em}
+.note-title{--fs:calc(var(--pw)*.052)}
+.note-time{color:#3d4a75}
+.note-people{margin-top:var(--lh)!important}
+.note-people div{display:flex;gap:.5em}
+.note-people dt{flex:none;font-weight:700;color:#b3371f}.note-people dt::after{content:" —"}
+.note-label{font-size:calc(var(--fs)*1.25);line-height:var(--lh);font-weight:700;color:#b3371f}
+.note-list{padding:0;list-style:none;margin-bottom:var(--lh)!important}
+.note-list li{position:relative;padding-left:1em}
+.note-list li::before{content:"–";position:absolute;left:0;color:#b3371f;font-weight:700}
+.note-rounds{margin-bottom:0!important}
+.note-body{--fs:calc(var(--pw)*.043)}
+.info-title{display:none}
+
+.book-hint{position:absolute;left:4.4vw;bottom:8vh;z-index:4;font:10px/1.4 Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:#9e98ab;pointer-events:none}
+.book-hint .hint-touch{display:none}
+.book-nav{position:absolute;right:4.4vw;bottom:8vh;z-index:4;display:flex;align-items:center;gap:9px}
+.book-count{display:flex;align-items:center;gap:8px;margin-right:8px;font:10px/1 Consolas,monospace;letter-spacing:.12em;color:#9e98ab}.book-count b{color:#f0ece7}.book-count i{width:22px;height:1px;background:#ffffff45}
+.book-dot{width:10px;height:10px;padding:0;border:1px solid #ffffff8c;border-radius:50%;background:#ffffff33;cursor:pointer;transition:background .25s,transform .25s}
+.book-dot-cover{border-radius:2px}
+.book-dot.is-on{background:var(--accent,#b99aff);border-color:var(--accent,#b99aff);transform:scale(1.35)}
+
+/* Phones: one board at a time. Each board carries the title and the notes; turned boards swing off-screen. */
+@media(max-width:700px){
+ .event-book{--pw:min(88vw,50svh);--ph:calc(var(--pw)*1.62)}
+ .book{width:var(--pw);transform:rotateX(5deg)}
+ .book-sheet{left:0}.book-back{visibility:hidden}
+ .book-shadow{left:0;width:100%}.book-board{left:0}
+ .book-info{justify-content:flex-start;padding:8% 6% 5% 15%}
+ .info-title{display:block}
+ .info-title .note{--fs:calc(var(--pw)*.047)}
+ .info-title .note-heading{font-size:calc(var(--fs)*1.5);line-height:var(--lh);margin-top:0!important;padding-bottom:0}
+ .info-title .note-number{font-size:calc(var(--fs)*1.5);line-height:var(--lh)}
+ .info-title .note-time{display:none}.info-title .note-people{margin-top:0!important}
+ .note-body{--fs:calc(var(--pw)*.047);margin-top:calc(var(--pw)*.047*1.24)}
+ .note-body .note-label:first-child{display:none}
+ .book-hint{bottom:4vh}.book-nav{bottom:4vh}.book-count{display:none}
+ .event-book .book-top h2{font-size:24px}
+}
+@media(hover:none){.book-hint .hint-desktop{display:none}.book-hint .hint-touch{display:inline}}
+
+/* Reduced motion: no book, each event as two flat notebook pages. */
+.event-book-still{height:auto!important;padding:14vh 5vw 10vh}
+.event-book-still .book-top{position:static;pointer-events:auto;margin-bottom:6vh}
+.book-flat{list-style:none;margin:0;padding:0;display:grid;gap:28px}
+.book-flat li{--pw:420px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:4vw;padding:32px 32px 32px 56px;border-radius:14px;background:linear-gradient(90deg,#0000 39px,#d9534f55 39px,#d9534f55 40px,#0000 40px),linear-gradient(135deg,#f6f1e7,#e9e1d3)}
+@media(max-width:700px){.book-flat li{--pw:340px;grid-template-columns:1fr}}

@@ -1,0 +1,56 @@
+/* The final About beat: an editorial portrait of the community, not another title card. */
+.about-panel.about-identity.identity-cinema{padding:0;display:block;background:#0b0c0e;isolation:isolate}
+.identity-photo{position:absolute;top:8vh;right:5vw;width:53vw;height:61vh;margin:0;overflow:hidden;background:#17131b;isolation:isolate}
+.identity-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 48%;filter:saturate(.82) contrast(1.035) brightness(.9);transform-origin:65% 50%}
+.identity-photo::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0b0c0e70,transparent 38%),linear-gradient(0deg,#0b0c0e80,transparent 34%)}
+.identity-photo-note{position:absolute;right:5vw;top:71vh;font:10px/1.3 Consolas,monospace;color:#aaa2b0;letter-spacing:.06em}
+.identity-cinema h2.identity-heading{position:absolute;inset:12vh 5vw auto;display:block;font:900 min(10.5vw,17vh)/.84 Arial,Helvetica,sans-serif;letter-spacing:-.076em;z-index:2;color:#eee9e3}
+.identity-cinema .identity-heading>.about-word{padding:.025em .08em .055em 0;overflow:hidden;color:inherit}
+.identity-cinema .identity-heading>.about-word:nth-child(2){color:#eee9e3}
+.identity-cinema .identity-heading>.identity-future{position:absolute;top:63vh;left:0;font-size:min(6.8vw,10.5vh);letter-spacing:-.067em;line-height:.96;color:#c6a8ff;white-space:nowrap}
+.identity-cinema .identity-future .about-letters{white-space:nowrap}
+.identity-cinema .identity-copy{position:absolute;left:5vw;top:49vh;width:32vw;max-width:460px;display:block;border:0;padding:0;z-index:3}
+.identity-cinema .identity-copy p{font:400 clamp(15px,1.4vw,21px)/1.48 Arial,sans-serif;color:#d6d0d9;max-width:420px}
+.identity-cinema .identity-copy p strong{color:#eee9e3;font-weight:600}
+.identity-cinema .identity-gallery-link{display:inline-flex;align-items:center;gap:12px;color:#c6a8ff;margin-top:2vh;min-height:44px;font:500 13px/1.2 Arial,sans-serif;text-decoration:none}
+.identity-cinema .identity-gallery-link svg{width:17px;height:17px;transition:transform .2s}
+.identity-cinema .identity-gallery-link:hover svg{transform:translate(3px,-3px)}
+.identity-cinema .identity-gallery-link:focus-visible{outline:2px solid #c6a8ff;outline-offset:4px}
+.identity-photo-note b{font-weight:400;color:#ffab4c;margin-right:8px}
+@media(max-width:700px){
+ .identity-photo{top:6vh;right:0;width:100%;height:37vh}
+ .identity-photo img{object-position:center 40%}
+ .identity-photo::after{background:linear-gradient(0deg,#0b0c0e90,transparent 42%)}
+ .identity-photo-note{top:5vh;right:6vw;font-size:8px;z-index:1;transform:translateY(-100%)}
+ .identity-cinema h2.identity-heading{inset:34vh 6vw auto;font-size:min(14.3vw,9.4vh);line-height:.89}
+ .identity-cinema .identity-heading>.identity-future{top:42vh;font-size:min(9.5vw,6.5vh);white-space:normal;max-width:88vw}
+ .identity-cinema .identity-future .about-letters{white-space:normal}
+ .identity-cinema .identity-future .about-letter{white-space:pre}
+ .identity-cinema .identity-copy{top:54vh;left:6vw;width:88vw;max-width:none}
+ .identity-cinema .identity-copy p{font-size:14px;line-height:1.4;max-width:100%}
+ .identity-cinema .identity-gallery-link{margin-top:1vh;font-size:12px}
+}
+@media(max-height:600px) and (min-width:701px){
+ .identity-cinema h2.identity-heading{font-size:min(10vw,16vh)}
+ .identity-cinema .identity-copy{top:47vh;width:35vw}
+ .identity-cinema .identity-copy p{font-size:13px;line-height:1.35}
+ .identity-cinema .identity-gallery-link{margin-top:.6vh;font-size:12px;min-height:36px}
+ .identity-cinema .identity-heading>.identity-future{font-size:min(6.5vw,11vh)}
+}
+.about-still .identity-cinema{height:100svh;min-height:100svh}
+@media(prefers-reduced-motion:reduce){.identity-gallery-link svg{transition:none}}
+
+/* Retain comfortable type spacing and wrap the closing phrase on word boundaries. */
+.identity-cinema h2.identity-heading{font-size:min(10vw,16.5vh);letter-spacing:-.06em}
+.identity-cinema .identity-heading>.identity-future{font-size:min(6.35vw,10vh);letter-spacing:-.06em}
+.identity-future-line{display:inline-block}
+@media(max-width:700px){
+ .identity-cinema h2.identity-heading{font-size:min(14.3vw,9.4vh);letter-spacing:-.06em}
+ .identity-cinema .identity-heading>.identity-future{top:41vh;font-size:min(9.5vw,6.5vh);line-height:1.01}
+ .identity-future-line{display:block}
+ .identity-cinema .identity-future .about-letters{white-space:nowrap}
+}
+@media(max-height:600px) and (min-width:701px){
+ .identity-cinema h2.identity-heading{font-size:min(10vw,16vh)}
+ .identity-cinema .identity-heading>.identity-future{font-size:min(6.5vw,11vh)}
+}

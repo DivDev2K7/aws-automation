@@ -1,0 +1,44 @@
+{
+ "slug": "hands-up-laptops-open",
+ "title": "Hands up, laptops open",
+ "dek": "Three rooms from the club archive, and what a full hall looks like from the back.",
+ "author": "SBG Journal",
+ "date": "2026-11-20",
+ "topic": "campus",
+ "tags": [
+  "photo essay",
+  "archive"
+ ],
+ "image": "hall",
+ "body": [
+  {
+   "type": "text",
+   "text": "These photographs come from the club’s own archive and already appear elsewhere on this site. We kept the captions short, because the rooms explain themselves."
+  },
+  {
+   "type": "image",
+   "media": "hall",
+   "caption": "HackQuest. The hall from the back row."
+  },
+  {
+   "type": "text",
+   "text": "A hall looks different once every seat has a screen in it. People stop facing the front and start facing each other."
+  },
+  {
+   "type": "image",
+   "media": "speaker",
+   "caption": "Cloud Intelligence. One slide, one microphone."
+  },
+  {
+   "type": "image",
+   "media": "letters",
+   "caption": "HackQuest. Letters by the team."
+  },
+  {
+   "type": "image",
+   "media": "bootcamp",
+   "caption": "AWS 106 Cloud Foundations Bootcamp. Everybody in, please."
+  }
+ ],
+ "minutes": 1
+}

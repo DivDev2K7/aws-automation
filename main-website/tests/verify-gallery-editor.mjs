@@ -87,6 +87,29 @@ async function openWall(context, photos) {
   await site.locator('.gallery-webgl canvas').waitFor()
   return site
 }
+// The editor's canvas, in tile pixels (1280 by 800).
+const canvasData = (page, make, arg) => page.getByTestId('tile-canvas').evaluate(make, arg)
+const dot = (page, x, y) => canvasData(page, (c, [x, y]) => [...c.getContext('2d').getImageData(x, y, 1, 1).data].slice(0, 3), [x, y])
+const near = (got, want) => got.every((n, i) => Math.abs(n - want[i]) < 30)
+const ink = (page, rgb) => canvasData(page, (c, rgb) => {
+  const { data } = c.getContext('2d').getImageData(0, 0, c.width, c.height)
+  let n = 0, x = 0, y = 0
+  for (let i = 0; i < data.length; i += 4) if (rgb.every((v, k) => Math.abs(data[i + k] - v) < 20)) { n++; x += (i / 4) % c.width; y += Math.floor(i / 4 / c.width) }
+  return { n, x: x / n, y: y / n }
+}, rgb)
+async function spot(page, x, y) {
+  const b = await page.getByTestId('tile-canvas').boundingBox()
+  return { x: (x / 1280) * b.width, y: (y / 800) * b.height }
+}
+async function dragOn(page, from, to) {
+  await page.getByTestId('tile-canvas').scrollIntoViewIfNeeded()
+  const b = await page.getByTestId('tile-canvas').boundingBox()
+  const on = ([x, y]) => [b.x + (x / 1280) * b.width, b.y + (y / 800) * b.height]
+  await page.mouse.move(...on(from))
+  await page.mouse.down()
+  await page.mouse.move(...on(to), { steps: 8 })
+  await page.mouse.up()
+}
 const MIDDLE = { x: 540, y: 240, width: 200, height: 120 } // the first photo, straight ahead
 
 const checks = {
@@ -138,26 +161,145 @@ const checks = {
     await done()
   },
 
-  async 'a wide photo is cropped where the slider says'(browser) {
+  async 'photo: drag, resize by handle and slider, fill, show whole, and undo'(browser) {
     const { page, db, done } = await open(browser)
     await page.getByTestId('wall-tile').nth(3).click()
     await page.getByTestId('wall-file').setInputFiles(await picture(page, 'wide.png', [RED, GREEN, BLUE], 4800, 1000))
-    await page.getByRole('slider', { name: 'Move the picture left or right' }).fill('1')
-    const preview = await page.getByAltText('Preview of wide.png').boundingBox()
-    await page.getByAltText('Preview of wide.png').scrollIntoViewIfNeeded()
-    assert.ok((await share(page, BLUE, { ...(await page.getByAltText('Preview of wide.png').boundingBox()), height: Math.min(preview.height, 200) })) > 0.9, 'the preview does not match')
+    const canvas = page.getByTestId('tile-canvas')
+    await canvas.waitFor()
+    await until(async () => near(await dot(page, 640, 400), GREEN), 'the photo does not start in the middle')
+    // Dragging left brings in the right end, and the photo cannot be lost off the side.
+    await dragOn(page, [1200, 400], [100, 400])
+    assert.ok(near(await dot(page, 640, 400), BLUE), 'dragging did not move the photo')
+    for (let i = 0; i < 4; i++) await dragOn(page, [1200, 400], [50, 400])
+    assert.ok(near(await dot(page, 10, 400), BLUE), 'the photo left the tile')
+    await button(page, 'Fill the tile').click()
+    assert.ok(near(await dot(page, 640, 400), GREEN))
+    await button(page, 'Show whole photo').click()
+    assert.ok(near(await dot(page, 100, 400), RED) && near(await dot(page, 1200, 400), BLUE) && near(await dot(page, 640, 60), [17, 19, 22]), 'the whole photo is not shown')
+    // The handle is at the bottom right corner; pulling it to the middle makes the photo smaller.
+    const h = await page.getByTestId('tile-handle').boundingBox()
+    await page.mouse.move(h.x + 20, h.y + 20)
+    await page.mouse.down()
+    await page.mouse.move(h.x - 180, h.y - 40, { steps: 5 })
+    await page.mouse.up()
+    assert.ok(near(await dot(page, 30, 400), [17, 19, 22]) && near(await dot(page, 640, 400), GREEN), 'the handle did not resize')
+    await button(page, 'Undo').click()
+    assert.ok(near(await dot(page, 30, 400), RED), 'one undo did not take back the whole resize')
+    await button(page, 'Redo').click()
+    assert.ok(near(await dot(page, 30, 400), [17, 19, 22]))
+    await page.getByRole('slider', { name: 'Photo size' }).fill('1')
+    assert.ok(near(await dot(page, 5, 5), GREEN), 'the slider did not enlarge')
     await twice(page, 'Replace on website', 'Confirm replace')
     await says(page, 'Replaced on the website.')
-    await page.getByTestId('wall-current').evaluate((i) => i.decode())
-    const { rows: [{ spot, id }] } = await db.query('select spot, id from gallery_photos')
+    const { rows: [{ spot }] } = await db.query('select spot from gallery_photos')
     assert.equal(spot, 3)
-    const got = await page.evaluate(async (id) => {
-      const i = await createImageBitmap(await (await fetch('/gallery-live/' + id)).blob())
-      const c = new OffscreenCanvas(i.width, i.height).getContext('2d')
-      c.drawImage(i, 0, 0)
-      return [i.width, i.height, ...[20, 1260].map((x) => { const [r, , b] = c.getImageData(x, 400, 1, 1).data; return b > 180 && r < 60 })]
-    }, id)
-    assert.deepEqual(got, [1280, 800, true, true])
+    await done()
+  },
+
+  async 'text and brush: add, change, move, draw, undo, save, reopen and edit again'(browser) {
+    const { page, context, db, done } = await open(browser)
+    await page.getByTestId('wall-tile').first().click()
+    await button(page, 'Start blank').click()
+    await page.getByRole('group', { name: 'Background' }).getByRole('button', { name: 'Red' }).click()
+    assert.ok(near(await dot(page, 5, 5), [229, 72, 77]))
+    await button(page, 'Add text').click()
+    await page.waitForFunction(() => document.activeElement?.id === 'tile-text')
+    await page.keyboard.type('HACK')
+    await page.getByRole('slider', { name: 'Text size' }).fill('0.9')
+    await button(page, 'Poster').click()
+    const white = () => ink(page, [255, 255, 255])
+    const first = await white()
+    assert.ok(first.n > 20000 && Math.abs(first.x - 640) < 40, 'the text is not in the middle')
+    await dragOn(page, [640, 400], [640, 180])
+    assert.ok(Math.abs(first.y - (await white()).y - 220) < 15, 'the text did not move with the mouse')
+    await page.getByTestId('tile-canvas').focus()
+    await page.keyboard.press('ArrowDown')
+    await button(page, 'Brush').click()
+    await page.getByRole('group', { name: 'Brush colour' }).getByRole('button', { name: 'Black' }).click()
+    await dragOn(page, [200, 650], [1000, 650])
+    await dragOn(page, [200, 720], [1000, 720])
+    assert.ok(near(await dot(page, 600, 650), [0, 0, 0]) && near(await dot(page, 600, 720), [0, 0, 0]), 'the brush drew nothing')
+    await button(page, 'Undo').click()
+    assert.ok(near(await dot(page, 600, 650), [0, 0, 0]) && near(await dot(page, 600, 720), [229, 72, 77]), 'undo did not take back one line')
+    await twice(page, 'Replace on website', 'Confirm replace')
+    await says(page, 'Replaced on the website.')
+    const { rows: [{ design }] } = await db.query('select design from gallery_photos')
+    assert.deepEqual([design.texts.length, design.texts[0].text, design.strokes.length], [1, 'HACK', 1])
+
+    await button(page, 'Edit this tile').click()
+    await until(async () => near(await dot(page, 600, 650), [0, 0, 0]), 'the drawing did not come back')
+    const kept = await white()
+    await page.getByTestId('tile-canvas').click({ position: await spot(page, kept.x, kept.y) })
+    assert.equal(await page.getByLabel('Text', { exact: true }).last().inputValue(), 'HACK')
+    await page.locator('#tile-text').fill('A')
+    assert.ok((await white()).n < kept.n / 2, 'the old text is still there')
+    await page.getByRole('group', { name: 'Text colour' }).getByRole('button', { name: 'White' }).click()
+    await twice(page, 'Replace on website', 'Confirm replace')
+    await says(page, 'Replaced on the website.')
+    const site = await openWall(context, 62)
+    await until(async () => (await share(site, [229, 72, 77], { x: 500, y: 300, width: 280, height: 150 })) > 0.5, 'the tile is not on the wall')
+    await done()
+  },
+
+  async 'text on a photo already on the wall, and nothing is lost by mistake'(browser) {
+    const { page, net, db, done } = await open(browser)
+    await page.getByTestId('wall-tile').nth(5).click()
+    net.block = /-full$/
+    await button(page, 'Edit this tile').click()
+    await page.getByRole('alert').getByText(/Could not open this tile/).waitFor()
+    net.block = null
+    await button(page, 'Edit this tile').click()
+    await button(page, 'Add text').click()
+    await page.locator('#tile-text').fill('Day one')
+    assert.ok(await page.getByRole('button', { name: 'Add photos' }).isDisabled())
+    net.down = true
+    await twice(page, 'Replace on website', 'Confirm replace')
+    await page.getByRole('alert').getByText(/Could not reach the server/).waitFor()
+    assert.equal(await page.locator('#tile-text').inputValue(), 'Day one')
+    net.down = false
+    await button(page, 'Cancel').click()
+    await button(page, 'Lose changes?').waitFor()
+    await twice(page, 'Replace on website', 'Confirm replace')
+    await says(page, 'Replaced on the website.')
+    const { rows: [row] } = await db.query('select design, octet_length(source) as size from gallery_photos')
+    assert.ok(row.size > 10000 && row.design.photo && row.design.texts[0].text === 'Day one')
+    await done()
+  },
+
+  async 'new tiles: edit one before adding, and make one from blank'(browser) {
+    const { page, db, done } = await open(browser, { option: 'Photo upload' })
+    await page.getByTestId('wall-file').setInputFiles([await picture(page, 'a.png', [RED]), await picture(page, 'b.png', [BLUE])])
+    await button(page, 'Edit b.png').click()
+    await button(page, 'Add text').click()
+    await button(page, 'Done').click()
+    await button(page, 'Start blank').click()
+    await page.getByTestId('tile-photo').setInputFiles({ name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('no') })
+    await page.getByRole('alert').getByText(/could not be read/).waitFor()
+    await page.getByTestId('tile-photo').setInputFiles(await picture(page, 'c.png', [GREEN]))
+    await until(async () => near(await dot(page, 640, 400), GREEN), 'the photo was not added')
+    await button(page, 'Done').click()
+    assert.equal(await page.getByTestId('wall-chosen').count(), 3)
+    await twice(page, 'Add 3 photos to website', 'Confirm add')
+    await tileCount(page, 65)
+    const { rows } = await db.query('select design from gallery_photos order by created_at')
+    assert.deepEqual(rows.map((r) => r.design.texts.length), [0, 1, 0])
+    await done()
+  },
+
+  async 'touch: draw and drag with a finger'(browser) {
+    const { page, done } = await open(browser, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+    await page.getByTestId('wall-tile').first().click()
+    await button(page, 'Start blank').click()
+    await button(page, 'Brush').click()
+    await page.getByTestId('tile-canvas').scrollIntoViewIfNeeded()
+    const b = await page.getByTestId('tile-canvas').boundingBox()
+    const touch = await page.context().newCDPSession(page)
+    const go = (type, ...points) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y]) => ({ x: b.x + x * b.width, y: b.y + y * b.height })) })
+    await go('touchStart', [0.2, 0.2])
+    for (let i = 1; i <= 10; i++) await go('touchMove', [0.2, 0.2 + i * 0.06])
+    await go('touchEnd')
+    assert.ok(near(await dot(page, 256, 450), [255, 153, 0]), 'the finger drew nothing')
     await done()
   },
 
@@ -205,7 +347,7 @@ const checks = {
       assert.equal(await overflows(page), false, 'wall ' + width)
       await page.getByTestId('wall-tile').first().click()
       await page.getByTestId('wall-file').setInputFiles(await picture(page, 'tall.png', [RED], 600, 1800))
-      await page.getByRole('slider', { name: 'Move the picture up or down' }).waitFor()
+      await button(page, 'Add text').click()
       assert.equal(await overflows(page), false, 'tile ' + width)
       await done()
     }

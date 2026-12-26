@@ -1124,6 +1124,124 @@ a.studio-btn {
   accent-color: var(--accent);
 }
 
+.tile-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.tile-stage {
+  position: relative;
+  margin-top: 24px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+
+.tile-stage canvas {
+  cursor: grab;
+  touch-action: none;
+}
+
+.tile-stage canvas[data-tool='brush'] {
+  cursor: crosshair;
+}
+
+.tile-stage canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.tile-box {
+  position: absolute;
+  border: 1px dashed var(--accent);
+  pointer-events: none;
+}
+
+/* The dot is small, but the area that can be grabbed fits a finger. */
+.tile-handle {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.tile-handle::after {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border: 2px solid #111;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.tile-controls {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tile-panel {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.tile-editor .quiz-actions {
+  margin-top: 16px;
+}
+
+.tile-editor .tile-done {
+  margin-top: 24px;
+}
+
+.tile-editor .studio-btn[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.tile-colours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.tile-colours span {
+  flex-basis: 100%;
+}
+
+.tile-colours button,
+.tile-colours input {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid #6b6f76;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.tile-colours input {
+  width: 52px;
+  border-radius: 6px;
+  background: none;
+}
+
+.tile-colours [aria-pressed='true'],
+.tile-colours :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .login-lead {
   margin: 10px 0 20px;
   font-size: 14px;

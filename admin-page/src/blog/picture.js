@@ -10,29 +10,25 @@ export async function openPicture(file) {
 }
 
 // Redraws part of a photo (`from`) at a new size, so a 10 MB phone photo becomes a small file before it is sent.
-async function encode(image, from, width, height, quality, solid) {
+async function encode(image, from, width, height, quality) {
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
   const pen = canvas.getContext('2d')
   const draw = (type) => new Promise((done) => canvas.toBlob(done, type, quality))
-  const onWhite = () => {
-    pen.globalCompositeOperation = 'destination-over'
-    pen.fillStyle = '#fff'
-    pen.fillRect(0, 0, width, height)
-  }
   pen.imageSmoothingQuality = 'high'
   pen.drawImage(image, from.x, from.y, from.width, from.height, 0, 0, width, height)
-  if (solid) onWhite()
   let blob = await draw('image/webp')
   // Safari cannot make WebP. JPEG has no transparency, so it goes on white.
   if (blob?.type !== 'image/webp') {
-    onWhite()
+    pen.globalCompositeOperation = 'destination-over'
+    pen.fillStyle = '#fff'
+    pen.fillRect(0, 0, width, height)
     blob = await draw('image/jpeg')
   }
   return blob
 }
-const toText = (blob) =>
+export const toText = (blob) =>
   new Promise((done, fail) => {
     const reader = new FileReader()
     reader.onload = () => done(reader.result.split(',')[1])
@@ -60,16 +56,17 @@ export async function uploadPicture(file) {
 }
 export const pictureUrl = (id) => `/api/media/${id}`
 
-// The part of a photo a wall tile shows. Tiles are 8 by 5; `at` (0 to 1) slides along whichever side is too long.
-const TILE = 8 / 5
-export function tilePart({ width, height }, at) {
-  const wide = width / height > TILE
-  const w = wide ? height * TILE : width
-  const h = wide ? height : width / TILE
-  return { x: (width - w) * at, y: (height - h) * at, width: w, height: h }
+// A photo no longer than 1600 pixels, ready to edit and to keep: { image, source }.
+export async function shrinkPicture(file) {
+  const big = await openPicture(file)
+  const scale = Math.min(1, 1600 / Math.max(big.width, big.height))
+  const [width, height] = [big.width, big.height].map((n) => Math.max(1, Math.round(n * scale)))
+  const source = await encode(big, { x: 0, y: 0, width: big.width, height: big.height }, width, height, 0.86)
+  big.close()
+  return { source, image: await openPicture(source) }
 }
-// The same sizes as the website's own gallery photos.
-export async function tileFiles(image, at) {
-  const part = tilePart(image, at)
-  return pair(await encode(image, part, 1280, 800, 0.82, true), await encode(image, part, 384, 240, 0.8, true))
+// A finished tile in the same sizes as the website's own gallery photos.
+export async function tileFiles(canvas) {
+  const whole = { x: 0, y: 0, width: canvas.width, height: canvas.height }
+  return pair(await encode(canvas, whole, 1280, 800, 0.86), await encode(canvas, whole, 384, 240, 0.82))
 }

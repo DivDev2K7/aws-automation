@@ -99,7 +99,7 @@ export function createBlogs(studio, Refusal) {
   }
 
   async function picture(id, small) {
-    const found = await sendPicture(studio, 'blog_media', id, small)
+    const found = await sendPicture(studio, 'blog_media', id, small ? 'small' : 'data')
     if (found) return found
     throw new Refusal(404, 'Not found.')
   }

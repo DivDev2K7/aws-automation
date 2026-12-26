@@ -65,3 +65,21 @@ test('files that are not pictures, and strange addresses, are refused', async ()
   for (const url of ['/gallery-live/05', '/gallery-live/', '/gallery-live/..%2f..', '/gallery-live/__proto__', '/api/gallery/99', '/api/gallery/..%2f00']) assert.equal((await ask(admin, 'GET', url)).status, 404, url)
   assert.equal((await ask(admin, 'GET', '/api/gallery/00')).type, 'image/webp')
 })
+
+test('what a tile was made from is kept for admins only, tidied, and changes with the tile', async () => {
+  const design = { background: '#ABCDEF', photo: { x: 1, y: 2, width: 1e9 }, evil: 1, strokes: [{ color: 'red;', width: 9999, points: [[1.4, 2], ['x', 1], [3, 4]] }, { points: [] }, null], texts: [{ text: 'Hi\r\nyou', x: -5, y: NaN, size: 1, font: '__proto__', color: '#000000' }, { text: ' ' }] }
+  const { body: made } = await ask(admin, 'PUT', '/api/gallery/10', { ...photo(1), design, source: photo(7).data })
+  const kept = (await ask(admin, 'GET', `/api/gallery/${made.id}-design`)).body.design
+  assert.deepEqual(kept, {
+    background: '#abcdef', photo: { x: 1, y: 2, width: 12800 }, strokes: [{ color: '#ffffff', width: 120, points: [[1, 2], [3, 4]] }],
+    texts: [{ id: 1, text: 'Hi\nyou', x: 0, y: 400, size: 16, color: '#000000', font: 'sans', bold: false }],
+  })
+  assert.equal((await ask(admin, 'GET', `/api/gallery/${made.id}-source`)).bytes[3], 7)
+  assert.equal((await ask(editor, 'GET', `/api/gallery/${made.id}-source`)).status, 403)
+  for (const part of ['-source', '-design', '-full']) assert.equal((await ask(null, 'GET', `/gallery-live/${made.id}${part}`)).status, 404)
+  assert.equal((await ask(admin, 'PUT', '/api/gallery/' + made.id, { ...photo(1), design })).status, 400) // its photo is missing
+  const { body: blank } = await ask(admin, 'PUT', '/api/gallery/' + made.id, { ...photo(2), design: { ...design, photo: null } })
+  assert.equal((await ask(admin, 'GET', `/api/gallery/${blank.id}-source`)).status, 404)
+  assert.equal((await ask(admin, 'GET', `/api/gallery/${blank.id}-design`)).body.design.photo, null)
+  for (const url of ['/api/gallery/10-design', '/api/gallery/10-source', '/api/gallery/99-full']) assert.equal((await ask(admin, 'GET', url)).status, 404, url)
+})

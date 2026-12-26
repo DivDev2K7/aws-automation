@@ -170,3 +170,7 @@ create table if not exists public.gallery_photos (
   added_by text not null,
   created_at timestamptz not null default now()
 );
+
+-- What a tile was made from in the tile editor (text, drawing, positions) and its uncropped photo, so it can be edited again.
+alter table public.gallery_photos add column if not exists design jsonb check (jsonb_typeof(design) = 'object');
+alter table public.gallery_photos add column if not exists source bytea check (octet_length(source) between 1 and 2000000);

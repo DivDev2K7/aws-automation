@@ -1,16 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { CheckIcon } from '../icons'
 
 export const NAMES = { easy: 'Easy', medium: 'Medium', hard: 'Hard' }
-export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
+export { plural } from '../plural'
 
 // A labelled input, textarea or select with its hint or error underneath.
-export function Field({ id, label, hint, error, as: Input = 'input', ...input }) {
+export function Field({ id, label, hint, error, as: Input = 'input', className = '', wrapperClassName = '', ...input }) {
   return (
-    <div className="quiz-field">
+    <div className={`quiz-field ${wrapperClassName}`.trim()}>
       <label htmlFor={id}>{label}</label>
       <Input
         id={id}
-        className="studio-input"
+        className={`studio-input ${className}`.trim()}
         aria-invalid={Boolean(error)}
         aria-describedby={`${id}-help`}
         autoComplete="off"
@@ -24,11 +25,11 @@ export function Field({ id, label, hint, error, as: Input = 'input', ...input })
 }
 
 export function Button({ look = 'secondary', className = '', ...props }) {
-  return <button type="button" className={`studio-btn studio-btn-${look} ${className}`} {...props} />
+  return <button type="button" className={`studio-btn studio-btn-${look} ${className}`.trim()} {...props} />
 }
 
-// Asks once more before doing something that cannot be undone.
-export function ConfirmButton({ confirm, skip, onConfirm, children, ...props }) {
+// Asks once more before doing something that cannot be undone, without changing button width.
+export function ConfirmButton({ confirm, skip, onConfirm, children, look = 'secondary', ...props }) {
   const [asking, setAsking] = useState(false)
   const timer = useRef(0)
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -42,9 +43,22 @@ export function ConfirmButton({ confirm, skip, onConfirm, children, ...props }) 
     setAsking(true)
     timer.current = setTimeout(() => setAsking(false), 5000)
   }
+  const activeLook = asking && (look === 'quiet-danger' || /delete|remove|take off/i.test(confirm)) ? 'danger' : look
   return (
-    <Button {...props} onClick={click} onBlur={() => setAsking(false)}>
-      {asking ? confirm : children}
+    <Button look={activeLook} {...props} onClick={click} onBlur={() => setAsking(false)}>
+      <span className="btn-stable">
+        <span className={asking ? 'is-ghost' : undefined} aria-hidden={asking || undefined}>{children}</span>
+        {!skip && <span className={asking ? undefined : 'is-ghost'} aria-hidden={!asking || undefined}>{confirm}</span>}
+      </span>
     </Button>
+  )
+}
+
+export function Toast({ message, testId }) {
+  return (
+    <p className={'quiz-message' + (message ? ' is-shown' : '')} role="status" data-testid={testId}>
+      {message && <CheckIcon />}
+      <span>{message}</span>
+    </p>
   )
 }

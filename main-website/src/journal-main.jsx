@@ -6,6 +6,7 @@ import {getIndex,useData} from './journal/api'
 import {MediaLibrary} from './journal/Media'
 import {Header,Loading,Problem} from './journal/Shell'
 import Landing from './journal/Landing'
+import {trackPage} from './traffic'
 import '@fontsource-variable/outfit'
 import '@fontsource-variable/bodoni-moda/opsz.css'
 import '@fontsource-variable/bodoni-moda/opsz-italic.css'
@@ -23,6 +24,10 @@ function Screen(){
  // Move focus with the screen, so keyboard and screen reader users start at the top of the new one.
  const screen=route.name+':'+(route.slug||''),[first]=useState(screen)
  useEffect(()=>{if(screen!==first||history.state)document.querySelector('main[tabindex]')?.focus({preventScroll:true})},[screen])
+ useEffect(()=>{
+  if(route.name==='home')trackPage('journal')
+  else if(route.name==='story'&&route.slug)trackPage('journal/'+route.slug)
+ },[route.name,route.slug])
  if(error)return <><Header/><Problem retry={retry}/></>
  if(!index)return <Loading label="Opening SBG Journal"/>
  // A screen that crashes keeps the header, and going anywhere else starts afresh.

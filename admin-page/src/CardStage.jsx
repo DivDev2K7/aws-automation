@@ -1,16 +1,10 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { api } from './api'
+import { pictureUrl } from './blog/picture'
 import { cardsFor } from './cards'
+import { StudioMarkSvg } from './icons'
 import StageHeader from './StageHeader'
 import { createParticleSystem } from './particles'
-
-function ClubMarkSvg() {
-  return (
-    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-      <rect x="14" y="14" width="36" height="36" rx="4" />
-      <path d="M22 8v6M32 8v6M42 8v6M22 50v6M32 50v6M42 50v6M8 22h6M8 32h6M8 42h6M50 22h6M50 32h6M50 42h6" />
-    </svg>
-  )
-}
 
 export default function CardStage({ admin, onLogout, onExit, onChoose }) {
   const [CARDS] = useState(() => cardsFor(admin))
@@ -19,6 +13,8 @@ export default function CardStage({ admin, onLogout, onExit, onChoose }) {
   const [selectedIndex, setSelectedIndex] = useState(null)
   const [announcement, setAnnouncement] = useState('')
   const [option, setOption] = useState(null)
+  const [covers, setCovers] = useState({})
+  const [brokenImages, setBrokenImages] = useState({})
 
   const onExitRef = useRef(onExit)
   onExitRef.current = onExit
@@ -77,14 +73,69 @@ export default function CardStage({ admin, onLogout, onExit, onChoose }) {
   const isReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
   useEffect(() => {
-    const sys = createParticleSystem(canvasRef.current)
+    const sys = createParticleSystem(canvasRef.current, { wave: false, particles: true })
     particleRef.current = sys
 
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
     const onMqChange = (e) => sys?.setReducedMotion(e.matches)
     mq.addEventListener('change', onMqChange)
 
+    let active = true
+    const preload = (src) => {
+      if (!src) return
+      const img = new Image()
+      img.src = src
+    }
+    const isAdmin = admin.role === 'admin'
+    api('GET', '/blogs')
+      .then((res) => {
+        if (!active || !res?.blogs?.length) return
+        const newest = res.blogs.find((b) => b.live) ?? res.blogs[0]
+        setCovers((c) => ({ ...c, 'upload-blog': { title: newest.title } }))
+        if (newest?.slug) {
+          api('GET', `/blogs/${encodeURIComponent(newest.slug)}`)
+            .then((full) => {
+              const img = full?.content?.image ? pictureUrl(full.content.image) : null
+              if (!active || !img) return
+              preload(img)
+              setCovers((c) => ({ ...c, 'upload-blog': { title: newest.title, image: img } }))
+            })
+            .catch(() => {})
+        }
+      })
+      .catch(() => {})
+
+    if (isAdmin) {
+      api('GET', '/gallery')
+        .then((res) => {
+          const tile = res?.tiles?.[0]
+          if (!active || !tile) return
+          const image = `/api/gallery/${tile.id}`
+          preload(image)
+          setCovers((c) => ({ ...c, 'gallery-updation': { image, title: `${res.tiles.length} wall tiles` } }))
+        })
+        .catch(() => {})
+
+      api('GET', '/events')
+        .then((res) => {
+          const first = res?.events?.[0]
+          if (!active || !first) return
+          const image = first.poster?.id ? pictureUrl(first.poster.id) : null
+          preload(image)
+          setCovers((c) => ({ ...c, 'showcase-event': { title: first.title, image } }))
+        })
+        .catch(() => {})
+
+      api('GET', '/questions')
+        .then((rows) => {
+          if (!active || !Array.isArray(rows)) return
+          setCovers((c) => ({ ...c, 'create-quiz': { question: rows[0]?.text || '?' } }))
+        })
+        .catch(() => {})
+    }
+
     return () => {
+      active = false
       mq.removeEventListener('change', onMqChange)
       clearTimers()
       cancelAnims(dealAnimsRef)
@@ -561,13 +612,38 @@ export default function CardStage({ admin, onLogout, onExit, onChoose }) {
                     onBlur={() => stopEdgeParticles()}
                     data-testid="studio-card"
                   >
+                    {(() => {
+                      const cover = covers[card.id]
+                      const img = cover?.image && !brokenImages[card.id] ? cover.image : null
+                      return img ? (
+                        <img
+                          className="card-cover-img"
+                          src={img}
+                          alt=""
+                          onError={() => setBrokenImages((b) => ({ ...b, [card.id]: true }))}
+                        />
+                      ) : null
+                    })()}
+                    <span className="card-cover-tint" aria-hidden="true" />
                     <span className="card-sheen" aria-hidden="true" />
                     <span className="card-top">
-                      <span className="card-num">{card.num}</span>
-                      <span className="card-dot" aria-hidden="true" />
+                      <span className="card-kind">{card.navLabel}</span>
                     </span>
-                    <span className="card-icon">{card.icon}</span>
-                    <span className="card-label">{card.label}</span>
+                    <span className="card-cover-body">
+                      {card.id === 'create-quiz' ? (
+                        <span className="card-quiz-quote">
+                          {covers[card.id]?.question ?? '?'}
+                        </span>
+                      ) : (
+                        covers[card.id]?.title && <span className="card-cover-title">{covers[card.id].title}</span>
+                      )}
+                    </span>
+                    <span className="card-copy">
+                      <span className="card-label">{card.label}</span>
+                      <span className="card-summary">
+                        {card.options.map((o) => o.label).join(' · ')}
+                      </span>
+                    </span>
                   </button>
 
                   <div
@@ -626,7 +702,7 @@ export default function CardStage({ admin, onLogout, onExit, onChoose }) {
                       <>
                         <span className="card-back-pattern" aria-hidden="true" />
                         <span className="card-back-mark" aria-hidden="true">
-                          <ClubMarkSvg />
+                          <StudioMarkSvg />
                         </span>
                       </>
                     )}

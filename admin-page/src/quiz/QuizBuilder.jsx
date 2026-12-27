@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react'
-import StageHeader from '../StageHeader'
+import { CardsIcon, CheckIcon } from '../icons'
 import { DIFFICULTIES, countAvailable, findReplacement, findShortages, generateQuiz, totalMarks } from './generator'
 import { listQuestions, saveQuiz } from './db'
 import QuestionBank from './QuestionBank'
 import SavedQuizzes from './SavedQuizzes'
-import { Button, ConfirmButton, Field, NAMES, plural } from './parts'
+import { Button, ConfirmButton, Field, NAMES, Toast, plural } from './parts'
 
 const MAX_MINUTES = 180
 const TABS = [['quiz', 'Quiz'], ['saved', 'Saved quizzes'], ['bank', 'Question bank']]
@@ -60,8 +60,31 @@ function findErrors({ title, minutes, counts }, topics, bank) {
   return errors
 }
 
+// Calculates exact min–max total marks from the actual bank questions matching the selected topics.
+function marksRange(bank, topics, counts) {
+  if (!topics.length) return null
+  let minTotal = 0
+  let maxTotal = 0
+  for (const d of DIFFICULTIES) {
+    const n = counts[d]
+    if (!Number.isFinite(n) || n < 0) return null
+    if (n === 0) continue
+    const marks = bank
+      .filter((q) => topics.includes(q.topic) && q.difficulty === d)
+      .map((q) => q.marks)
+      .sort((a, b) => a - b)
+    if (marks.length < n) return null
+    for (let i = 0; i < n; i++) {
+      minTotal += marks[i]
+      maxTotal += marks[marks.length - 1 - i]
+    }
+  }
+  return [minTotal, maxTotal]
+}
+
 function Rules({ draft, bank, allTopics, update, onGenerate, onKeep }) {
   const [tried, setTried] = useState(false)
+  const [focusTick, setFocusTick] = useState(0)
   const formRef = useRef(null)
   const topics = draft.topics ? allTopics.filter((t) => draft.topics.includes(t)) : allTopics
   const errors = findErrors(draft, topics, bank)
@@ -69,64 +92,116 @@ function Rules({ draft, bank, allTopics, update, onGenerate, onKeep }) {
   // Shortages and bad numbers show at once; empty fields only after pressing a button.
   const early = (key) => (tried || draft.counts[key]?.trim() ? errors[key] : undefined)
 
+  useEffect(() => {
+    if (focusTick) formRef.current?.querySelector('[aria-invalid=true]')?.focus()
+  }, [focusTick])
+
+  const counts = Object.fromEntries(DIFFICULTIES.map((d) => [d, whole(draft.counts[d])]))
+  const validCounts = DIFFICULTIES.every((d) => Number.isFinite(counts[d]) && counts[d] >= 0)
+  const totalQuestions = validCounts ? DIFFICULTIES.reduce((s, d) => s + counts[d], 0) : null
+  const range = validCounts ? marksRange(bank, topics, counts) : null
+  const mins = validMinutes(draft.minutes) ? whole(draft.minutes) : null
+  const totalAvailable = DIFFICULTIES.reduce((s, d) => s + available[d], 0)
+
+  let timePerQ = '—'
+  if (mins && totalQuestions && totalQuestions > 0) {
+    const per = mins / totalQuestions
+    timePerQ = per >= 1 ? `${per % 1 === 0 ? per : per.toFixed(1)} min` : `${Math.round(per * 60)} sec`
+  }
+
   function check(needed, done) {
     if (!needed.length) return done()
     setTried(true)
-    requestAnimationFrame(() => formRef.current?.querySelector('[aria-invalid=true]')?.focus())
+    setFocusTick((t) => t + 1)
     return undefined
   }
 
   return (
-    <form
-      ref={formRef}
-      noValidate
-      onSubmit={(e) => {
-        e.preventDefault()
-        check(Object.keys(errors), () => onGenerate(topics))
-      }}
-    >
-      <div className="quiz-row quiz-row-title">
-        <Field id="quiz-title" label="Quiz title" maxLength={80} value={draft.title} onChange={(e) => update({ title: e.target.value })} error={tried ? errors.title : undefined} />
-        <Field id="quiz-minutes" label="Time limit (minutes)" inputMode="numeric" value={draft.minutes} onChange={(e) => update({ minutes: e.target.value })} error={tried || draft.minutes.trim() ? errors.minutes : undefined} />
-      </div>
-      <fieldset className="quiz-topics">
-        <legend>Topics</legend>
-        {allTopics.map((topic, i) => (
-          <label key={topic} className="quiz-topic">
-            <input
-              type="checkbox"
-              checked={topics.includes(topic)}
-              aria-invalid={i === 0 && tried && Boolean(errors.topics)}
-              onChange={(e) => update({ topics: allTopics.filter((t) => (t === topic ? e.target.checked : topics.includes(t))) })}
-            />
-            {topic}
-          </label>
-        ))}
-        {errors.topics && <p className="quiz-help is-error">{errors.topics}</p>}
-      </fieldset>
-      <div className="quiz-row">
-        {DIFFICULTIES.map((d) => (
-          <Field
-            key={d}
-            id={`quiz-${d}`}
-            label={`${NAMES[d]} questions`}
-            inputMode="numeric"
-            value={draft.counts[d]}
-            onChange={(e) => update({ counts: { ...draft.counts, [d]: e.target.value } })}
-            hint={`${available[d]} in the bank`}
-            error={early(d)}
-          />
-        ))}
-      </div>
-      <div className="quiz-actions">
-        <Button type="submit" look="primary" data-testid="quiz-generate">Generate quiz</Button>
-        {draft.questions && (
-          <Button onClick={() => check(['title', 'minutes'].filter((k) => errors[k]), onKeep)} data-testid="quiz-keep">
-            Keep current questions
-          </Button>
-        )}
-      </div>
-    </form>
+    <div className="quiz-rules-split">
+      <form
+        ref={formRef}
+        className="editor-form"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault()
+          check(Object.keys(errors), () => onGenerate(topics))
+        }}
+      >
+        <div className="editor-section">
+          <h3>Details and topics</h3>
+          <div className="quiz-row quiz-row-title">
+            <Field id="quiz-title" label="Quiz title" maxLength={80} value={draft.title} onChange={(e) => update({ title: e.target.value })} error={tried ? errors.title : undefined} />
+            <Field id="quiz-minutes" label="Time limit (minutes)" inputMode="numeric" value={draft.minutes} onChange={(e) => update({ minutes: e.target.value })} error={tried || draft.minutes.trim() ? errors.minutes : undefined} />
+          </div>
+          <fieldset className="quiz-topics">
+            <legend>Topics</legend>
+            {allTopics.map((topic, i) => (
+              <label key={topic} className="quiz-topic">
+                <input
+                  type="checkbox"
+                  checked={topics.includes(topic)}
+                  aria-invalid={i === 0 && tried && Boolean(errors.topics)}
+                  onChange={(e) => update({ topics: allTopics.filter((t) => (t === topic ? e.target.checked : topics.includes(t))) })}
+                />
+                {topic}
+              </label>
+            ))}
+            {errors.topics && <p className="quiz-help is-error">{errors.topics}</p>}
+          </fieldset>
+          <div className="quiz-difficulty-group" role="group" aria-labelledby="quiz-diff-label">
+            <p id="quiz-diff-label" className="quiz-group-title">Questions by difficulty</p>
+            <div className="quiz-row">
+              {DIFFICULTIES.map((d) => (
+                <Field
+                  key={d}
+                  id={`quiz-${d}`}
+                  label={`${NAMES[d]} questions`}
+                  inputMode="numeric"
+                  value={draft.counts[d]}
+                  onChange={(e) => update({ counts: { ...draft.counts, [d]: e.target.value } })}
+                  hint={`${available[d]} in the bank`}
+                  error={early(d)}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="quiz-actions">
+          <Button type="submit" look="primary" data-testid="quiz-generate">Generate quiz</Button>
+          {draft.questions && (
+            <Button onClick={() => check(['title', 'minutes'].filter((k) => errors[k]), onKeep)} data-testid="quiz-keep">
+              Keep current questions
+            </Button>
+          )}
+        </div>
+      </form>
+
+      <aside className="quiz-summary-card" aria-label="Quiz summary">
+        <h3>Summary</h3>
+        <dl className="quiz-summary-list">
+          <div className="quiz-summary-item">
+            <dt>Total questions</dt>
+            <dd>{totalQuestions !== null ? totalQuestions : '—'}</dd>
+          </div>
+          <div className="quiz-summary-item">
+            <dt>Total marks</dt>
+            <dd>{range ? (range[0] === range[1] ? range[0] : `${range[0]}–${range[1]}`) : '—'}</dd>
+          </div>
+          <div className="quiz-summary-item">
+            <dt>Time per question</dt>
+            <dd>{timePerQ}</dd>
+          </div>
+          <div className="quiz-summary-item">
+            <dt>Available in bank</dt>
+            <dd>{totalAvailable}</dd>
+          </div>
+        </dl>
+        <p className="quiz-summary-sub">
+          {available.easy} easy · {available.medium} medium · {available.hard} hard
+        </p>
+      </aside>
+    </div>
   )
 }
 
@@ -135,44 +210,68 @@ function Review({ draft, busy, problem, onSwap, onGenerate, onEdit, onSave, onNe
   const published = draft.saved?.status === 'published'
   return (
     <>
-      <p className="quiz-summary" data-testid="quiz-summary">
-        {plural(questions.length, 'question')}, {totalMarks(questions)} marks, {plural(Number(draft.minutes), 'minute')}
-      </p>
-      <div className="quiz-actions">
-        {published ? (
-          <Button onClick={onCopy}>Make a copy</Button>
-        ) : (
-          <>
-            <Button disabled={busy} onClick={onEdit} data-testid="quiz-edit">Change rules</Button>
-            <Button disabled={busy} onClick={onGenerate} data-testid="quiz-again">Generate again</Button>
-          </>
-        )}
-        <ConfirmButton skip={Boolean(draft.saved) && !draft.changed} confirm="Lose unsaved quiz?" disabled={busy} onConfirm={onNew}>
-          New quiz
-        </ConfirmButton>
+      <div className="quiz-review-bar">
+        <p className="quiz-summary" data-testid="quiz-summary">
+          {plural(questions.length, 'question')}, {totalMarks(questions)} marks, {plural(Number(draft.minutes), 'minute')}
+        </p>
+        <div className="quiz-actions">
+          {published ? (
+            <Button onClick={onCopy}>Make a copy</Button>
+          ) : (
+            <>
+              <Button disabled={busy} onClick={onEdit} data-testid="quiz-edit">Change rules</Button>
+              <Button disabled={busy} onClick={onGenerate} data-testid="quiz-again">Generate again</Button>
+            </>
+          )}
+          <ConfirmButton skip={Boolean(draft.saved) && !draft.changed} confirm="Lose unsaved quiz?" disabled={busy} onConfirm={onNew}>
+            New quiz
+          </ConfirmButton>
+        </div>
       </div>
-      <ol className="quiz-list">
+
+      <ol className="quiz-list studio-form-pad">
         {questions.map((q, i) => (
           <li key={i} data-testid="quiz-question">
             <div className="quiz-question-top">
-              <p className="quiz-meta">{i + 1}. {NAMES[q.difficulty]} / {q.topic} / {q.marks} marks</p>
+              <p className="quiz-meta">
+                <span className="quiz-q-num">{i + 1}.</span>{' '}
+                {NAMES[q.difficulty]} / {q.topic} / {q.marks} marks
+              </p>
               {!published && (
-                <Button className="quiz-swap" disabled={busy} onClick={() => onSwap(i)} aria-label={`Swap question ${i + 1}`}>Swap</Button>
+                <Button look="secondary" className="studio-btn-compact quiz-swap" disabled={busy} onClick={() => onSwap(i)} aria-label={`Swap question ${i + 1}`}>
+                  Swap
+                </Button>
               )}
             </div>
             <h3>{q.text}</h3>
             <ul>
               {q.options.map((option, n) => (
                 <li key={option} className={n === q.answer ? 'is-answer' : undefined}>
-                  {option}
-                  {n === q.answer && <span>Correct answer</span>}
+                  <span>{option}</span>
+                  {n === q.answer && (
+                    <span className="quiz-answer-tag">
+                      <CheckIcon />
+                      Correct answer
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
           </li>
         ))}
       </ol>
-      <div className="quiz-publish">
+
+      {problem && <p className="quiz-problem" role="alert">{problem}</p>}
+
+      <div className="studio-action-bar">
+        <div className="studio-action-state">
+          {draft.saved && !draft.changed && <CheckIcon />}
+          <span>
+            {published
+              ? 'Published and locked. Students cannot take quizzes yet, because the quiz page is not built.'
+              : 'A published quiz can no longer be changed.'}
+          </span>
+        </div>
         {!published && (
           <div className="quiz-actions">
             <Button disabled={busy || (Boolean(draft.saved) && !draft.changed)} onClick={() => onSave('draft')} data-testid="quiz-save">
@@ -183,29 +282,35 @@ function Review({ draft, busy, problem, onSwap, onGenerate, onEdit, onSave, onNe
             </ConfirmButton>
           </div>
         )}
-        <p>
-          {published ? 'Published and locked. ' : 'A published quiz can no longer be changed. '}
-          Students cannot take quizzes yet, because the quiz page is not built.
-        </p>
       </div>
-      {problem && <p className="quiz-problem" role="alert">{problem}</p>}
     </>
   )
 }
 
-export default function QuizBuilder({ admin, draft, setDraft, onBack, onLogout }) {
+export default function QuizBuilder({ draft, setDraft, onBack, onBusyChange, onLeaveGuard }) {
   const [tab, setTab] = useState('quiz')
   const [editing, setEditing] = useState(!draft.questions || !draft.title.trim() || !validMinutes(draft.minutes))
   const [bank, setBank] = useState(null)
   const [bankProblem, setBankProblem] = useState('')
   const [round, setRound] = useState(0)
   const [busy, setBusy] = useState(false)
+  const [questionDirty, setQuestionDirty] = useState(false)
+  const [tabPrompt, setTabPrompt] = useState(null)
   const [problem, setProblem] = useState('')
   const [message, setMessage] = useState('')
   const messageTimer = useRef(0)
   const headingRef = useRef(null)
   const reviewing = Boolean(draft.questions) && !editing
   const allTopics = [...new Set((bank ?? []).map((q) => q.topic))].sort()
+
+  useEffect(() => {
+    onBusyChange?.(busy)
+  }, [busy, onBusyChange])
+
+  useEffect(() => {
+    onLeaveGuard?.(questionDirty ? 'Lose this question?' : '')
+    return () => onLeaveGuard?.('')
+  }, [questionDirty, onLeaveGuard])
 
   useEffect(() => {
     let active = true
@@ -301,11 +406,11 @@ export default function QuizBuilder({ admin, draft, setDraft, onBack, onLogout }
   if (tab === 'saved') {
     body = (
       <SavedQuizzes
-       
         unsaved={Boolean(draft.questions) && draft.changed}
         notify={notify}
         onOpen={(row) => start(fromRow(row))}
         onDeleted={(id) => setDraft((d) => (d.saved?.id === id ? { ...d, saved: null, changed: true } : d))}
+        onGoToQuiz={() => setTab('quiz')}
       />
     )
   } else if (bankProblem) {
@@ -318,7 +423,7 @@ export default function QuizBuilder({ admin, draft, setDraft, onBack, onLogout }
   } else if (!bank) {
     body = <p className="quiz-summary" role="status">Loading questions…</p>
   } else if (tab === 'bank') {
-    body = <QuestionBank bank={bank} setBank={setBank} topics={allTopics} notify={notify} />
+    body = <QuestionBank bank={bank} setBank={setBank} topics={allTopics} notify={notify} onDirtyChange={setQuestionDirty} />
   } else if (reviewing) {
     body = (
       <Review
@@ -335,7 +440,8 @@ export default function QuizBuilder({ admin, draft, setDraft, onBack, onLogout }
     )
   } else if (!bank.length) {
     body = (
-      <div className="quiz-empty">
+      <div className="studio-list-empty">
+        <h3>No questions in the bank yet</h3>
         <p>The question bank is empty. Add some questions first, then a quiz can be made from them.</p>
         <Button look="primary" onClick={() => setTab('bank')}>Open question bank</Button>
       </div>
@@ -343,32 +449,52 @@ export default function QuizBuilder({ admin, draft, setDraft, onBack, onLogout }
   } else {
     body = (
       <>
-        <p className="home-lead">Questions are picked at random from the bank and shared out between your topics.</p>
+        <p className="studio-lead">Questions are picked at random from the bank and shared out between your topics.</p>
         <Rules draft={draft} bank={bank} allTopics={allTopics} update={update} onGenerate={generate} onKeep={() => setEditing(false)} />
       </>
     )
   }
 
+  function chooseTab(id) {
+    if (id === tab) return
+    if (questionDirty) {
+      setTabPrompt(id)
+      return
+    }
+    setTabPrompt(null)
+    setTab(id)
+  }
+
   return (
-    <main className="studio-stage" data-testid="quiz-builder">
-      <StageHeader admin={admin} onLogout={onLogout}>
-        <Button onClick={onBack} disabled={busy} data-testid="to-cards">All cards</Button>
-      </StageHeader>
-      <section className="quiz-panel">
-        <nav className="quiz-tabs" aria-label="Quiz">
-          {TABS.map(([id, label]) => (
-            <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} disabled={busy} onClick={() => setTab(id)}>
-              {label}
-            </button>
-          ))}
-        </nav>
-        {tab === 'quiz' && <p className="studio-eyebrow">{draft.type} quiz</p>}
-        <h2 ref={headingRef} tabIndex={-1}>{title}</h2>
-        {body}
-      </section>
-      <p className={'quiz-message' + (message ? ' is-shown' : '')} role="status" data-testid="quiz-message">
-        {message}
-      </p>
-    </main>
+    <div className="studio-page" data-testid="quiz-builder">
+      <nav className="studio-tabs" aria-label="Quiz">
+        {TABS.map(([id, label]) => (
+          <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} disabled={busy} onClick={() => chooseTab(id)}>
+            {label}
+          </button>
+        ))}
+      </nav>
+      {tabPrompt && (
+        <div className="leave-prompt" role="alertdialog" aria-label="Unsaved question" data-testid="tab-leave-prompt">
+          <p>Lose this question?</p>
+          <div className="leave-prompt-actions">
+            <Button onClick={() => setTabPrompt(null)} data-testid="tab-leave-cancel">Keep editing</Button>
+            <Button look="danger" onClick={() => { setTabPrompt(null); setQuestionDirty(false); setTab(tabPrompt) }} data-testid="tab-leave-confirm">Leave</Button>
+          </div>
+        </div>
+      )}
+      <div className="studio-page-head">
+        <div className="studio-title-row">
+          <h2 ref={headingRef} tabIndex={-1}>{title}</h2>
+          {tab === 'quiz' && <span className="studio-badge">{draft.type} quiz</span>}
+        </div>
+        <ConfirmButton look="quiet" skip={!questionDirty} confirm="Lose this question?" onConfirm={onBack} disabled={busy} data-testid="to-cards">
+          <CardsIcon />
+          <span>All cards</span>
+        </ConfirmButton>
+      </div>
+      {body}
+      <Toast message={message} testId="quiz-message" />
+    </div>
   )
 }

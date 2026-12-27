@@ -4,6 +4,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import { createBlogs } from './blogs.mjs'
 import { createEvents } from './events.mjs'
 import { createGallery } from './gallery.mjs'
+import { createTraffic } from './traffic.mjs'
 
 const ADMINS = ['admin']
 const COOKIE = 'studio_session'
@@ -38,7 +39,7 @@ function explain(error) {
 
 // members: the club's database (only ever read). studio: our own database. Both need query(sql, params) -> { rows }.
 // verifyGoogle(credential) returns { email } or throws. practiceLogins exists only in `npm run demo` and tests.
-export function createApi({ members, studio, verifyGoogle, googleClientId, secret, secure = false, practiceLogins = null }) {
+export function createApi({ members, studio, verifyGoogle, googleClientId, secret, secure = false, practiceLogins = null, trafficNow }) {
   if (!secret || secret.length < 32) throw new Error('SESSION_SECRET must be at least 32 characters.')
 
   const sign = (text) => createHmac('sha256', secret).update(text).digest('base64url')
@@ -96,6 +97,7 @@ export function createApi({ members, studio, verifyGoogle, googleClientId, secre
   const blogs = createBlogs(studio, Refusal)
   const gallery = createGallery(studio, Refusal)
   const events = createEvents(studio, Refusal)
+  const traffic = createTraffic(studio, Refusal, { now: trafficNow, practice: Boolean(practiceLogins) })
 
   // 'METHOD /path' -> which roles may use it, and what it does (`true`: it answers with a file, not JSON). A trailing /* passes the last part of the address as `id`.
   const routes = {
@@ -153,6 +155,7 @@ export function createApi({ members, studio, verifyGoogle, googleClientId, secre
     ...blogs.routes,
     ...gallery.routes,
     ...events.routes,
+    ...traffic.routes,
   }
 
   async function logIn(body) {
@@ -175,6 +178,9 @@ export function createApi({ members, studio, verifyGoogle, googleClientId, secre
 
   async function answer({ method, url, headers, body: text }) {
     const { pathname, searchParams } = new URL(url, 'http://studio')
+    if (pathname.startsWith('/traffic-live/')) {
+      return traffic.publicAnswer(pathname, method, text)
+    }
     const open = { '/journal-live/': blogs, '/gallery-live/': gallery, '/events-live/': events }[/^\/[a-z-]+\//.exec(pathname)?.[0]]
     if (open) {
       if (method !== 'GET') throw new Refusal(404, 'Not found.')
@@ -218,18 +224,24 @@ export function createApi({ members, studio, verifyGoogle, googleClientId, secre
 
   // The same thing for a Node or Vite server.
   async function middleware(req, res) {
+    const isTrafficHit = req.url?.startsWith('/traffic-live/')
+    const limit = isTrafficHit ? 1024 : MAX_BODY
     const chunks = []
     let size = 0
     let reply
     try {
       for await (const chunk of req) {
         size += chunk.length
-        if (size <= MAX_BODY) chunks.push(chunk)
+        if (size > limit) {
+          req.destroy()
+          break
+        }
+        chunks.push(chunk)
       }
     } catch {
       return
     }
-    if (size > MAX_BODY) reply = { status: 413, body: { error: 'This is too large to save at once.' } }
+    if (size > limit) reply = { status: 413, body: { error: 'This is too large to save at once.' } }
     else reply = await handle({ method: req.method, url: req.originalUrl ?? req.url, headers: req.headers, body: Buffer.concat(chunks).toString() })
     res.statusCode = reply.status
     res.setHeader('content-type', reply.type ?? 'application/json')

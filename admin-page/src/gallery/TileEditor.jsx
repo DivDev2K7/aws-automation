@@ -188,70 +188,82 @@ export default function TileEditor({ start, busy, saveLabel, confirm, onSave, on
   const percent = (n, of) => `${(n / of) * 100}%`
   const off = busy || loading
   return (
-    <div className="tile-editor" data-testid="tile-editor">
-      <div className="tile-stage">
-        <canvas
-          ref={canvas} className="tile-picture" width={W} height={H} tabIndex={0} role="application"
-          aria-label="Your tile. Arrow keys move the chosen text or photo." data-testid="tile-canvas" data-tool={tool}
-          onPointerDown={press} onPointerMove={slide} onPointerUp={release} onPointerCancel={release} onKeyDown={press2}
-        />
-        {box && (
-          <>
-            {text && <div className="tile-box" style={{ left: percent(box.x, W), top: percent(box.y, H), width: percent(box.width, W), height: percent(box.height, H) }} />}
-            <div
-              className="tile-handle" data-testid="tile-handle" title="Drag to resize"
-              style={{ left: percent(clamp(box.x + box.width, 30, W - 22), W), top: percent(clamp(box.y + box.height, 30, H - 22), H) }}
-              onPointerDown={grab} onPointerMove={slide} onPointerUp={release} onPointerCancel={release}
-            />
-          </>
-        )}
+    <div className="tile-workspace" data-testid="tile-editor">
+      <div className="tile-canvas-surface">
+        <div className="tile-stage">
+          <canvas
+            ref={canvas} className="tile-picture" width={W} height={H} tabIndex={0} role="application"
+            aria-label="Your tile. Arrow keys move the chosen text or photo." data-testid="tile-canvas" data-tool={tool}
+            onPointerDown={press} onPointerMove={slide} onPointerUp={release} onPointerCancel={release} onKeyDown={press2}
+          />
+          {box && (
+            <>
+              {text && <div className="tile-box" style={{ left: percent(box.x, W), top: percent(box.y, H), width: percent(box.width, W), height: percent(box.height, H) }} />}
+              <div
+                className="tile-handle" data-testid="tile-handle" title="Drag to resize"
+                style={{ left: percent(clamp(box.x + box.width, 30, W - 22), W), top: percent(clamp(box.y + box.height, 30, H - 22), H) }}
+                onPointerDown={grab} onPointerMove={slide} onPointerUp={release} onPointerCancel={release}
+              />
+            </>
+          )}
+        </div>
       </div>
 
-      <fieldset className="tile-controls" disabled={off}>
-        <div className="quiz-actions" role="group" aria-label="Tools">
-          <Button aria-pressed={tool === 'move'} onClick={() => setTool('move')}>Move</Button>
-          <Button aria-pressed={tool === 'brush'} onClick={() => setTool('brush')}>Brush</Button>
-          <Button disabled={design.texts.length >= LIMITS.texts} onClick={addText}>Add text</Button>
-          <Button disabled={!state.past.length} onClick={undo}>Undo</Button>
-          <Button disabled={!state.next.length} onClick={redo}>Redo</Button>
+      <aside className="tile-sidebar">
+        <fieldset className="tile-controls" disabled={off}>
+          <div className="tile-group">
+            <p className="tile-group-title">Tools and history</p>
+            <div className="quiz-actions tile-tools-row" role="group" aria-label="Tools">
+              <Button className="studio-btn-compact" aria-pressed={tool === 'move'} onClick={() => setTool('move')}>Move</Button>
+              <Button className="studio-btn-compact" aria-pressed={tool === 'brush'} onClick={() => setTool('brush')}>Brush</Button>
+              <Button className="studio-btn-compact" disabled={design.texts.length >= LIMITS.texts} onClick={addText}>Add text</Button>
+              <Button className="studio-btn-compact" disabled={!state.past.length} onClick={undo}>Undo</Button>
+              <Button className="studio-btn-compact" disabled={!state.next.length} onClick={redo}>Redo</Button>
+            </div>
+          </div>
+
+          {tool === 'brush' ? (
+            <div className="tile-group" role="group" aria-label="Brush">
+              <p className="tile-group-title">Brush</p>
+              <Colour label="Brush colour" value={brush.color} onChange={(color) => setBrush({ ...brush, color })} />
+              <Size label="Brush size" value={brush.width} range={LIMITS.brush} onChange={(width) => setBrush({ ...brush, width: Math.round(width) })} />
+              <Button className="studio-btn-compact" look="quiet-danger" disabled={!design.strokes.length} onClick={() => draw(() => ({ strokes: [] }))}>Clear drawing</Button>
+            </div>
+          ) : text ? (
+            <div className="tile-group" role="group" aria-label="Text" ref={words}>
+              <p className="tile-group-title">Text</p>
+              <Field id="tile-text" label="Text" as="textarea" rows={2} maxLength={LIMITS.text} value={text.text} onChange={(e) => setText(text.id, () => ({ text: e.target.value }), `text-${text.id}`)} onBlur={settle} />
+              <Size label="Text size" value={text.size} range={LIMITS.size} onChange={(size) => resize(text.id, size, `size-${text.id}`)} onDone={settle} />
+              <Colour label="Text colour" value={text.color} onChange={(color) => setText(text.id, () => ({ color }), `colour-${text.id}`)} />
+              <div className="quiz-actions" style={{ marginTop: 12 }}>
+                {Object.entries(FONTS).map(([font, { name, css }]) => (
+                  <Button key={font} className="studio-btn-compact" aria-pressed={text.font === font} style={{ fontFamily: css }} onClick={() => setText(text.id, () => ({ font }))}>{name}</Button>
+                ))}
+                <Button className="studio-btn-compact" aria-pressed={text.bold} onClick={() => setText(text.id, (t) => ({ bold: !t.bold }))}>Bold</Button>
+                <Button className="studio-btn-compact" look="quiet-danger" onClick={() => removeText(text.id)}>Delete text</Button>
+              </div>
+            </div>
+          ) : (
+            <div className="tile-group" role="group" aria-label="Photo and background">
+              <p className="tile-group-title">Photo and background</p>
+              {photo && <Size label="Photo size" value={photo.width} range={photoRange} onChange={(width) => resize('photo', width, 'size-photo')} onDone={settle} />}
+              <div className="quiz-actions" style={{ marginBottom: 12 }}>
+                {photo && <Button className="studio-btn-compact" onClick={() => setPhoto(() => fill(image))}>Fill the tile</Button>}
+                {photo && <Button className="studio-btn-compact" onClick={() => setPhoto(() => fit(image))}>Show whole photo</Button>}
+                <Button className="studio-btn-compact" onClick={() => input.current.click()}>{loading ? 'Opening…' : photo ? 'Change photo' : 'Choose photo'}</Button>
+                {photo && <Button className="studio-btn-compact" look="quiet-danger" onClick={() => draw(() => ({ photo: null }))}>Remove photo</Button>}
+                <input ref={input} type="file" accept="image/*" hidden onChange={choose} data-testid="tile-photo" />
+              </div>
+              <Colour label="Background" value={design.background} onChange={(background) => draw(() => ({ background }), 'background')} />
+            </div>
+          )}
+        </fieldset>
+
+        <div className="quiz-actions tile-done">
+          <ConfirmButton look="quiet" skip={!state.past.length} confirm="Lose changes?" disabled={off} onConfirm={onCancel}>Cancel</ConfirmButton>
+          <ConfirmButton look="primary" skip={!confirm} confirm={confirm} disabled={off} onConfirm={() => onSave(now)}>{busy ? 'Saving…' : saveLabel}</ConfirmButton>
         </div>
-        {tool === 'brush' ? (
-          <div className="tile-panel" role="group" aria-label="Brush">
-            <Colour label="Brush colour" value={brush.color} onChange={(color) => setBrush({ ...brush, color })} />
-            <Size label="Brush size" value={brush.width} range={LIMITS.brush} onChange={(width) => setBrush({ ...brush, width: Math.round(width) })} />
-            <Button disabled={!design.strokes.length} onClick={() => draw(() => ({ strokes: [] }))}>Clear drawing</Button>
-          </div>
-        ) : text ? (
-          <div className="tile-panel" role="group" aria-label="Text" ref={words}>
-            <Field id="tile-text" label="Text" as="textarea" rows={2} maxLength={LIMITS.text} value={text.text} onChange={(e) => setText(text.id, () => ({ text: e.target.value }), `text-${text.id}`)} onBlur={settle} />
-            <Size label="Text size" value={text.size} range={LIMITS.size} onChange={(size) => resize(text.id, size, `size-${text.id}`)} onDone={settle} />
-            <Colour label="Text colour" value={text.color} onChange={(color) => setText(text.id, () => ({ color }), `colour-${text.id}`)} />
-            <div className="quiz-actions">
-              {Object.entries(FONTS).map(([font, { name, css }]) => (
-                <Button key={font} aria-pressed={text.font === font} style={{ fontFamily: css }} onClick={() => setText(text.id, () => ({ font }))}>{name}</Button>
-              ))}
-              <Button aria-pressed={text.bold} onClick={() => setText(text.id, (t) => ({ bold: !t.bold }))}>Bold</Button>
-              <Button onClick={() => removeText(text.id)}>Delete text</Button>
-            </div>
-          </div>
-        ) : (
-          <div className="tile-panel" role="group" aria-label="Photo and background">
-            {photo && <Size label="Photo size" value={photo.width} range={photoRange} onChange={(width) => resize('photo', width, 'size-photo')} onDone={settle} />}
-            <div className="quiz-actions">
-              {photo && <Button onClick={() => setPhoto(() => fill(image))}>Fill the tile</Button>}
-              {photo && <Button onClick={() => setPhoto(() => fit(image))}>Show whole photo</Button>}
-              <Button onClick={() => input.current.click()}>{loading ? 'Opening…' : photo ? 'Change photo' : 'Choose photo'}</Button>
-              {photo && <Button onClick={() => draw(() => ({ photo: null }))}>Remove photo</Button>}
-              <input ref={input} type="file" accept="image/*" hidden onChange={choose} data-testid="tile-photo" />
-            </div>
-            <Colour label="Background" value={design.background} onChange={(background) => draw(() => ({ background }), 'background')} />
-          </div>
-        )}
-      </fieldset>
-      <div className="quiz-actions tile-done">
-        <ConfirmButton look="primary" skip={!confirm} confirm={confirm} disabled={off} onConfirm={() => onSave(now)}>{busy ? 'Saving…' : saveLabel}</ConfirmButton>
-        <ConfirmButton skip={!state.past.length} confirm="Lose changes?" disabled={off} onConfirm={onCancel}>Cancel</ConfirmButton>
-      </div>
+      </aside>
     </div>
   )
 }

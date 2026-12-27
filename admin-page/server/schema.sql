@@ -187,3 +187,15 @@ create or replace trigger touch_updated_at
   before update on public.events_book
   for each row
   execute function public.touch_updated_at();
+
+-- Aggregated website traffic totals (no personal data, IPs, or visitor IDs).
+create table if not exists public.site_traffic (
+  day date not null,
+  hour smallint not null check (hour between 0 and 23),
+  page text not null check (page ~ '^(home|team|gallery|journal|journal/[a-z0-9-]{1,80})$'),
+  source text not null check (source in ('direct', 'google', 'instagram', 'linkedin', 'github', 'whatsapp', 'other')),
+  device text not null check (device in ('phone', 'desktop')),
+  visits integer not null default 0 check (visits >= 0),
+  views integer not null default 0 check (views >= 0),
+  primary key (day, hour, page, source, device)
+);

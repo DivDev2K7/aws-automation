@@ -48,6 +48,7 @@ async function open(browser, options, type = 'Proctored', { empty = false, db } 
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => m.type() === 'error' && !m.text().startsWith('Failed to load resource') && errors.push(m.text()))
   await page.goto(URL)
+  await page.getByTestId('any-login').click()
   await page.getByTestId('login-admin').click()
   await page.getByTestId('open-cards').click()
   await choose(page, type)
@@ -67,7 +68,7 @@ const field = (page, name) => page.getByLabel(name)
 const texts = (page) => page.getByTestId('quiz-question').locator('h3').allInnerTexts()
 const overflows = (page) => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
 
-const tab = (page, name) => page.getByRole('navigation').getByRole('button', { name, exact: true }).click()
+const tab = (page, name) => page.getByRole('navigation', { name: 'Quiz' }).getByRole('button', { name, exact: true }).click()
 const button = (page, name) => page.getByRole('button', { name, exact: true })
 const says = (page, text) => page.getByTestId('quiz-message').getByText(text, { exact: true }).waitFor()
 const csv = (text, name = 'bank.csv') => ({ name, mimeType: 'text/csv', buffer: Buffer.from(text) })
@@ -79,7 +80,8 @@ const checks = {
       await page.getByTestId('to-cards').click()
       await stage(page, 'ready')
       await page.getByTestId('to-home').click()
-      await page.getByTestId('open-members').click()
+      if (options.viewport.width < 1024) await page.getByTestId('mobile-menu-btn').click()
+      await page.getByTestId('rail-members').click()
       await page.getByTestId('member').nth(2).waitFor()
       assert.equal(await page.getByTestId('member').count(), 3)
       await field(page, 'Status').selectOption('')
@@ -100,8 +102,12 @@ const checks = {
       await page.getByText('Demo Member is now a Member.').waitFor()
       assert.equal(await saved(), 0)
       assert.equal(await overflows(page), false)
-      await page.getByTestId('to-home').click()
-      assert.ok(await page.getByTestId('open-members').evaluate((e) => e === document.activeElement))
+      if (options.viewport.width < 1024) {
+        await page.getByTestId('to-home').click()
+      } else {
+        await page.getByTestId('rail-home').click()
+      }
+      await page.getByTestId('home').waitFor()
       await done()
     }
   },
@@ -298,6 +304,20 @@ const checks = {
     assert.match(await page.getByTestId('quiz-message').innerText(), /^No other easy/)
     await page.getByTestId('quiz-edit').click()
     assert.equal(await field(page, 'Quiz title').inputValue(), 'Storage only')
+    // Navigating to Dashboard / another section keeps the unsaved quiz draft
+    await page.getByTestId('rail-home').click()
+    await page.getByTestId('open-cards').click()
+    await stage(page, 'ready')
+    await page.getByTestId('studio-card').filter({ hasText: 'Upload a blog' }).click({ force: true })
+    await stage(page, 'open')
+    await page.getByRole('button', { name: 'Edit a blog', exact: true }).click()
+    await page.getByTestId('card-continue').click()
+    await page.getByTestId('blog-studio').waitFor()
+    await page.getByTestId('to-cards').click()
+    await choose(page, 'Proctored')
+    assert.deepEqual(await texts(page), before)
+    await page.getByTestId('quiz-edit').click()
+    assert.equal(await field(page, 'Quiz title').inputValue(), 'Storage only')
     // An emptied title brings the form back, not a quiz without a name
     await field(page, 'Quiz title').fill('')
     await page.getByTestId('to-cards').click()
@@ -305,7 +325,7 @@ const checks = {
     await page.getByTestId('quiz-keep').click()
     await page.getByText('Give the quiz a title.').waitFor()
     await page.getByTestId('logout').click()
-    await page.getByTestId('login-admin').waitFor()
+    await page.getByTestId('any-login').waitFor()
     await done()
   },
   async 'phone, tablet and long titles fit, with the keyboard and reduced motion'(browser) {
@@ -328,6 +348,25 @@ const checks = {
       assert.ok(!(await overflows(page)), `question form overflows at ${width}`)
       await done()
     }))
+  },
+  async 'unsaved question prompts before leaving via tab, sidebar, log out, or All cards'(browser) {
+    const { page, done } = await open(browser, DESKTOP)
+    await tab(page, 'Question bank')
+    await button(page, 'Add question').click()
+    await page.getByLabel('Question').fill('Unsaved draft question')
+    await tab(page, 'Quiz')
+    await page.getByTestId('tab-leave-prompt').getByText('Lose this question?').waitFor()
+    await page.getByTestId('tab-leave-cancel').click()
+    assert.equal(await page.getByLabel('Question').inputValue(), 'Unsaved draft question')
+    await page.getByTestId('rail-home').click()
+    await page.getByTestId('leave-prompt').getByText('Lose this question?').waitFor()
+    await page.getByTestId('leave-cancel').click()
+    await page.getByTestId('to-cards').click()
+    await page.getByText('Lose this question?').waitFor()
+    await page.getByTestId('rail-home').click()
+    await page.getByTestId('leave-confirm').click()
+    await page.getByTestId('open-cards').waitFor()
+    await done()
   },
 }
 

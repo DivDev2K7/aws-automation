@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { DIFFICULTIES } from './generator'
 import { LETTERS, TEMPLATE, checkQuestion, decodeFile, readSpreadsheet } from './questions'
 import { SAMPLE_QUESTIONS } from './sample-questions'
@@ -7,7 +7,7 @@ import { Button, ConfirmButton, Field, NAMES, plural } from './parts'
 
 const SHOWN = 50
 
-function QuestionForm({ question, topics, onSave, onCancel }) {
+function QuestionForm({ question, topics, onSave, onCancel, onDirtyChange }) {
   const [values, setValues] = useState(() => ({
     topic: question?.topic ?? '',
     difficulty: question?.difficulty ?? 'easy',
@@ -20,6 +20,18 @@ function QuestionForm({ question, topics, onSave, onCancel }) {
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState('')
   const formRef = useRef(null)
+  const dirty =
+    values.text !== (question?.text ?? '') ||
+    values.topic !== (question?.topic ?? '') ||
+    values.difficulty !== (question?.difficulty ?? 'easy') ||
+    values.answer !== (question?.answer ?? -1) ||
+    values.marks !== (question ? String(question.marks) : '') ||
+    values.options.some((o, i) => o !== (question?.options[i] ?? ''))
+
+  useEffect(() => {
+    onDirtyChange?.(dirty)
+    return () => onDirtyChange?.(false)
+  }, [dirty, onDirtyChange])
   const { question: tidy, errors } = checkQuestion(values)
   const shown = tried ? errors : {}
   const set = (key) => (e) => setValues((v) => ({ ...v, [key]: e.target.value }))
@@ -85,8 +97,8 @@ function QuestionForm({ question, topics, onSave, onCancel }) {
       </fieldset>
       {problem && <p className="quiz-problem" role="alert">{problem}</p>}
       <div className="quiz-actions">
-        <Button type="submit" look="primary" disabled={busy}>{busy ? 'Saving…' : 'Save question'}</Button>
         <Button onClick={onCancel}>Cancel</Button>
+        <Button type="submit" look="primary" disabled={busy}>{busy ? 'Saving…' : 'Save question'}</Button>
       </div>
     </form>
   )
@@ -124,18 +136,18 @@ function ImportPreview({ name, result, onAdd, onCancel }) {
       )}
       {problem && <p className="quiz-problem" role="alert">{problem}</p>}
       <div className="quiz-actions">
+        <Button onClick={onCancel}>{ready.length ? 'Cancel' : 'Back'}</Button>
         {ready.length > 0 && (
           <Button look="primary" disabled={busy} onClick={add}>
             {busy ? 'Adding…' : `Add ${plural(ready.length, 'question')}`}
           </Button>
         )}
-        <Button onClick={onCancel}>{ready.length ? 'Cancel' : 'Back'}</Button>
       </div>
     </div>
   )
 }
 
-export default function QuestionBank({ bank, setBank, topics, notify }) {
+export default function QuestionBank({ bank, setBank, topics, notify, onDirtyChange }) {
   const [view, setView] = useState({ name: 'list' })
   const [search, setSearch] = useState('')
   const [topic, setTopic] = useState('')
@@ -196,6 +208,7 @@ export default function QuestionBank({ bank, setBank, topics, notify }) {
         question={view.question}
         topics={topics}
         onCancel={showList}
+        onDirtyChange={onDirtyChange}
         onSave={async (question) => {
           if (!view.question) return add([question])
           const saved = await updateQuestion(view.question.id, question)
@@ -218,67 +231,86 @@ export default function QuestionBank({ bank, setBank, topics, notify }) {
 
   return (
     <>
-      <p className="quiz-summary" data-testid="bank-count">{plural(bank.length, 'question')} in the bank</p>
-      <div className="quiz-actions">
-        <Button look="primary" onClick={() => setView({ name: 'form' })}>Add question</Button>
-        <Button onClick={() => fileRef.current.click()}>Import spreadsheet</Button>
-        <Button onClick={downloadTemplate}>Download template</Button>
-        <input ref={fileRef} type="file" accept=".csv,.tsv,.txt" hidden onChange={readFile} data-testid="import-file" />
+      <div className="studio-page-head">
+        <p className="quiz-summary" style={{ margin: 0 }} data-testid="bank-count">{plural(bank.length, 'question')} in the bank</p>
+        <div className="quiz-actions">
+          <Button onClick={downloadTemplate}>Download template</Button>
+          <Button onClick={() => fileRef.current.click()}>Import spreadsheet</Button>
+          <Button look="primary" onClick={() => setView({ name: 'form' })}>Add question</Button>
+          <input ref={fileRef} type="file" accept=".csv,.tsv,.txt" hidden onChange={readFile} data-testid="import-file" />
+        </div>
       </div>
       {problem && <p className="quiz-problem" role="alert">{problem}</p>}
 
       {bank.length === 0 ? (
-        <div className="quiz-empty">
+        <div className="studio-list-empty">
+          <h3>Your question bank is empty</h3>
           <p>Add questions one at a time, or fill in the template and import it. To try things out, start with the samples.</p>
-          <Button disabled={busy} onClick={() => attempt(() => add(SAMPLE_QUESTIONS.map(({ id, ...q }) => q)))}>
-            Add {SAMPLE_QUESTIONS.length} sample questions
-          </Button>
+          <div className="quiz-actions">
+            <Button look="primary" disabled={busy} onClick={() => attempt(() => add(SAMPLE_QUESTIONS.map(({ id, ...q }) => q)))}>
+              Add {SAMPLE_QUESTIONS.length} sample questions
+            </Button>
+            <Button onClick={() => setView({ name: 'form' })}>Add question</Button>
+          </div>
         </div>
       ) : (
         <>
-          <div className="quiz-row quiz-filters">
-            <Field id="bank-search" label="Search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
-            <Field id="bank-topic" label="Topic" as="select" value={topics.includes(topic) ? topic : ''} onChange={(e) => setTopic(e.target.value)}>
-              <option value="">All topics</option>
-              {topics.map((t) => (
-                <option key={t}>{t}</option>
-              ))}
-            </Field>
-            <Field id="bank-difficulty" label="Difficulty" as="select" value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
-              <option value="">All difficulties</option>
-              {DIFFICULTIES.map((d) => (
-                <option key={d} value={d}>{NAMES[d]}</option>
-              ))}
-            </Field>
+          <div className="studio-list-shell">
+            <div className="studio-list-toolbar">
+              <Field id="bank-search" label="Search" type="search" wrapperClassName="quiz-field--search" value={search} onChange={(e) => setSearch(e.target.value)} />
+              <Field id="bank-topic" label="Topic" as="select" value={topics.includes(topic) ? topic : ''} onChange={(e) => setTopic(e.target.value)}>
+                <option value="">All topics</option>
+                {topics.map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </Field>
+              <Field id="bank-difficulty" label="Difficulty" as="select" value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
+                <option value="">All difficulties</option>
+                {DIFFICULTIES.map((d) => (
+                  <option key={d} value={d}>{NAMES[d]}</option>
+                ))}
+              </Field>
+              <p className="studio-list-count">{plural(found.length, 'result')}</p>
+            </div>
+
+            {found.length === 0 ? (
+              <div className="studio-list-empty">
+                <p>No questions match.</p>
+              </div>
+            ) : (
+              <ul className="studio-list-rows">
+                {found.slice(0, limit).map((q) => (
+                  <li key={q.id} className="studio-list-row" data-testid="bank-question">
+                    <div className="studio-list-main">
+                      <p className="quiz-meta">{NAMES[q.difficulty]} / {q.topic} / {q.marks} marks</p>
+                      <h3 style={{ margin: '4px 0' }}>{q.text}</h3>
+                      <p className="quiz-meta">Answer: {q.options[q.answer]}</p>
+                    </div>
+                    <div className="studio-list-actions">
+                      <Button className="studio-btn-compact" aria-label={`Edit: ${q.text}`} disabled={busy} onClick={() => setView({ name: 'form', question: q })}>
+                        Edit
+                      </Button>
+                      <ConfirmButton
+                        look="quiet-danger"
+                        className="studio-btn-compact"
+                        confirm="Confirm delete"
+                        disabled={busy}
+                        onConfirm={() =>
+                          attempt(async () => {
+                            await deleteQuestion(q.id)
+                            setBank((all) => all.filter((other) => other.id !== q.id))
+                            notify('Question deleted.')
+                          })
+                        }
+                      >
+                        Delete
+                      </ConfirmButton>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-          <ul className="quiz-list">
-            {found.slice(0, limit).map((q) => (
-              <li key={q.id} data-testid="bank-question">
-                <div className="quiz-question-top">
-                  <p className="quiz-meta">{NAMES[q.difficulty]} / {q.topic} / {q.marks} marks</p>
-                  <div className="quiz-actions">
-                    <Button aria-label={`Edit: ${q.text}`} disabled={busy} onClick={() => setView({ name: 'form', question: q })}>Edit</Button>
-                    <ConfirmButton
-                      confirm="Confirm delete"
-                      disabled={busy}
-                      onConfirm={() =>
-                        attempt(async () => {
-                          await deleteQuestion(q.id)
-                          setBank((all) => all.filter((other) => other.id !== q.id))
-                          notify('Question deleted.')
-                        })
-                      }
-                    >
-                      Delete
-                    </ConfirmButton>
-                  </div>
-                </div>
-                <h3>{q.text}</h3>
-                <p className="quiz-meta">Answer: {q.options[q.answer]}</p>
-              </li>
-            ))}
-          </ul>
-          {!found.length && <p className="quiz-summary">No questions match.</p>}
           {found.length > limit && (
             <Button className="quiz-more" onClick={() => setLimit(limit + SHOWN)}>Show more ({found.length - limit} left)</Button>
           )}

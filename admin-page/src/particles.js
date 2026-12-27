@@ -1,14 +1,14 @@
-// Single-canvas fixed-pool 2D particle engine for AWS SBG Studio.
-// Zero per-frame allocations; time-based damping; pauses when tab is hidden.
+// Single-canvas fixed-pool 2D particle + dotted-wave engine for AWS SBG Studio.
+// Zero per-frame allocations; time-based damping; pauses completely when tab is hidden or reduced motion is enabled.
 
-export function createParticleSystem(canvas) {
+export function createParticleSystem(canvas, { wave = true, particles = true } = {}) {
   if (!canvas) return null
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
 
   const isMobile = window.innerWidth < 700
-  const MAX_POOL = isMobile ? 180 : 400
-  const AMBIENT_COUNT = isMobile ? 16 : 28
+  const MAX_POOL = particles ? (isMobile ? 160 : 340) : 0
+  const AMBIENT_COUNT = 0
 
   const pool = Array.from({ length: MAX_POOL }, () => ({
     active: false,
@@ -36,6 +36,7 @@ export function createParticleSystem(canvas) {
   let paused = document.hidden
   let reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   let lastTime = 0
+  let wavePhase = 0.65
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -44,6 +45,10 @@ export function createParticleSystem(canvas) {
     canvas.width = Math.max(1, Math.floor(width * dpr))
     canvas.height = Math.max(1, Math.floor(height * dpr))
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    if (reducedMotion && wave) {
+      ctx.clearRect(0, 0, width, height)
+      drawWave(wavePhase)
+    }
   }
 
   function seedAmbient() {
@@ -53,15 +58,85 @@ export function createParticleSystem(canvas) {
       p.ambient = true
       p.x = Math.random() * width
       p.y = Math.random() * height
-      p.vx = (Math.random() - 0.5) * 14
-      p.vy = -6 - Math.random() * 14
+      p.vx = (Math.random() - 0.5) * 10
+      p.vy = -4 - Math.random() * 10
       p.attract = false
       p.life = 0
       p.maxLife = 1
-      p.size = 1.2 + Math.random() * 1.4
-      p.color = i % 4 === 0 ? '#ff9900' : i % 4 === 1 ? '#b497ff' : i % 4 === 2 ? '#8bcbff' : '#9de5c6'
-      p.alpha = 0.14 + Math.random() * 0.2
+      p.size = 1.1 + Math.random() * 1.1
+      p.color = i % 3 === 0 ? '#ff9900' : '#cba6ff'
+      p.alpha = 0.1 + Math.random() * 0.14
     }
+  }
+
+  function drawWave(phase) {
+    if (!wave || !width || !height) return
+    const isLight = document.documentElement.dataset.theme === 'light'
+    const rows = isMobile ? 16 : 24
+    const cols = isMobile ? 38 : 68
+    const topY = height * 0.48
+    const spanY = height * 0.54
+    const ampScale = Math.min(1, width / 900) * 0.45 + 0.55
+
+    const violet = isLight ? '#7c3aed' : '#b78aff'
+    const orange = isLight ? '#d96b00' : '#ff9900'
+    const buckets = [
+      { color: violet, alpha: isLight ? 0.08 : 0.11, pts: [] },
+      { color: violet, alpha: isLight ? 0.15 : 0.21, pts: [] },
+      { color: violet, alpha: isLight ? 0.24 : 0.34, pts: [] },
+      { color: violet, alpha: isLight ? 0.34 : 0.48, pts: [] },
+      { color: orange, alpha: isLight ? 0.12 : 0.17, pts: [] },
+      { color: orange, alpha: isLight ? 0.22 : 0.32, pts: [] },
+      { color: orange, alpha: isLight ? 0.34 : 0.46, pts: [] },
+    ]
+
+    for (let r = 0; r < rows; r++) {
+      const rowT = r / (rows - 1)
+      const persp = Math.pow(rowT, 1.55)
+      const baseY = topY + persp * spanY
+      const edgeFade = Math.sin(Math.min(1, rowT * 1.15) * Math.PI * 0.5) * (1 - Math.pow(rowT, 3) * 0.32)
+      const dotR = 0.85 + rowT * 1.35
+
+      for (let c = 0; c < cols; c++) {
+        const nx = c / (cols - 1)
+        const x = (nx - 0.5) * width * (1.04 + rowT * 0.18) + width * 0.5
+        if (x < -12 || x > width + 12) continue
+
+        // Flowing dual-crest horizon wave clearly readable as a wave in still frames.
+        const w1 = Math.sin(nx * 4.8 + phase + r * 0.32) * (14 + rowT * 34) * ampScale
+        const w2 = Math.cos(nx * 2.6 - phase * 0.6 + r * 0.21) * (8 + rowT * 18) * ampScale
+        const y = baseY + w1 + w2
+        if (y < topY * 0.82 || y > height + 10) continue
+
+        const crest = Math.pow(0.5 + 0.5 * Math.sin(nx * 4.8 + phase + r * 0.32), 1.35)
+        const sideMask = Math.sin(nx * Math.PI)
+        const alpha = (0.06 + crest * 0.36) * edgeFade * (0.3 + 0.7 * sideMask)
+        if (alpha < 0.035) continue
+
+        const warm = rowT > 0.38 && crest > 0.52 && nx > 0.16 && nx < 0.88
+        const level = warm
+          ? (alpha > 0.30 ? 6 : alpha > 0.18 ? 5 : 4)
+          : (alpha > 0.32 ? 3 : alpha > 0.20 ? 2 : alpha > 0.11 ? 1 : 0)
+        buckets[level].pts.push(x, y, dotR)
+      }
+    }
+
+    for (let b = 0; b < buckets.length; b++) {
+      const { color, alpha, pts } = buckets[b]
+      if (!pts.length) continue
+      ctx.globalAlpha = alpha
+      ctx.fillStyle = color
+      ctx.beginPath()
+      for (let i = 0; i < pts.length; i += 3) {
+        const x = pts[i]
+        const y = pts[i + 1]
+        const r = pts[i + 2]
+        ctx.moveTo(x + r, y)
+        ctx.arc(x, y, r, 0, Math.PI * 2)
+      }
+      ctx.fill()
+    }
+    ctx.globalAlpha = 1
   }
 
   function findSlot() {
@@ -71,9 +146,8 @@ export function createParticleSystem(canvas) {
     return null
   }
 
-  // Spawn particles along the card's edges flying outwards so they are clearly visible past the card border.
   function edgeBurst(rect, color, count = 28, speed = 190) {
-    if (reducedMotion || !rect) return
+    if (reducedMotion || !rect || !particles) return
     const n = isMobile ? Math.ceil(count * 0.65) : count
     const cx = rect.left + rect.width / 2
     const cy = rect.top + rect.height / 2
@@ -115,7 +189,7 @@ export function createParticleSystem(canvas) {
   }
 
   function burst(x, y, color, count = 20, speed = 160) {
-    if (reducedMotion) return
+    if (reducedMotion || !particles) return
     const n = isMobile ? Math.ceil(count * 0.65) : count
     for (let i = 0; i < n; i++) {
       const p = findSlot()
@@ -139,7 +213,7 @@ export function createParticleSystem(canvas) {
   }
 
   function ringBurst(x, y, color, count = 48, startRadius = 90, speed = 280) {
-    if (reducedMotion) return
+    if (reducedMotion || !particles) return
     const n = isMobile ? Math.ceil(count * 0.65) : count
     for (let i = 0; i < n; i++) {
       const p = findSlot()
@@ -163,7 +237,7 @@ export function createParticleSystem(canvas) {
   }
 
   function edgeRise(rect, color, count = 3) {
-    if (reducedMotion || !rect) return
+    if (reducedMotion || !rect || !particles) return
     for (let i = 0; i < count; i++) {
       const p = findSlot()
       if (!p) break
@@ -189,7 +263,7 @@ export function createParticleSystem(canvas) {
   }
 
   function pullToward(rect, tx, ty, color, count = 26) {
-    if (reducedMotion || !rect) return
+    if (reducedMotion || !rect || !particles) return
     const n = isMobile ? Math.ceil(count * 0.65) : count
     for (let i = 0; i < n; i++) {
       const p = findSlot()
@@ -220,16 +294,18 @@ export function createParticleSystem(canvas) {
 
   function tick(now) {
     if (!running) return
-    rafId = requestAnimationFrame(tick)
     if (paused || reducedMotion) {
-      lastTime = now
-      ctx.clearRect(0, 0, width, height)
+      rafId = 0
       return
     }
+    rafId = requestAnimationFrame(tick)
 
     const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016
     lastTime = now
+    wavePhase += dt * 0.34
     ctx.clearRect(0, 0, width, height)
+
+    drawWave(wavePhase)
 
     for (let i = 0; i < MAX_POOL; i++) {
       const p = pool[i]
@@ -277,26 +353,56 @@ export function createParticleSystem(canvas) {
     ctx.globalAlpha = 1
   }
 
+  function startLoop() {
+    if (!running || paused || reducedMotion || rafId) return
+    lastTime = performance.now()
+    rafId = requestAnimationFrame(tick)
+  }
+
   function onVisibility() {
     paused = document.hidden
-    if (!paused) lastTime = performance.now()
+    if (!paused) {
+      startLoop()
+    } else if (rafId) {
+      cancelAnimationFrame(rafId)
+      rafId = 0
+    }
   }
 
   function setReducedMotion(value) {
     reducedMotion = value
     if (reducedMotion) {
+      if (rafId) {
+        cancelAnimationFrame(rafId)
+        rafId = 0
+      }
       clearBursts()
       ctx.clearRect(0, 0, width, height)
+      if (wave) drawWave(wavePhase)
+    } else {
+      startLoop()
+    }
+  }
+
+  function onThemeChange() {
+    if (reducedMotion && wave) {
+      ctx.clearRect(0, 0, width, height)
+      drawWave(wavePhase)
     }
   }
 
   resize()
   seedAmbient()
   window.addEventListener('resize', resize)
+  window.addEventListener('studio-theme-change', onThemeChange)
   document.addEventListener('visibilitychange', onVisibility)
   running = true
-  lastTime = performance.now()
-  rafId = requestAnimationFrame(tick)
+  if (reducedMotion && wave) {
+    ctx.clearRect(0, 0, width, height)
+    drawWave(wavePhase)
+  } else {
+    startLoop()
+  }
 
   return {
     edgeBurst,
@@ -309,6 +415,7 @@ export function createParticleSystem(canvas) {
       running = false
       cancelAnimationFrame(rafId)
       window.removeEventListener('resize', resize)
+      window.removeEventListener('studio-theme-change', onThemeChange)
       document.removeEventListener('visibilitychange', onVisibility)
       ctx.clearRect(0, 0, width, height)
     },

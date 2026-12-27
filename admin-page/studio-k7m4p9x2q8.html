@@ -6,9 +6,23 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>AWS SBG Studio</title>
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="/club-mark.svg">
+<script>
+(function () {
+  var t = 'dark';
+  try {
+    var s = localStorage.getItem('studio-theme');
+    if (s === 'light' || s === 'dark') t = s;
+    else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) t = 'light';
+  } catch (e) {}
+  var r = document.documentElement;
+  r.dataset.theme = t;
+  r.style.colorScheme = t;
+  r.style.background = t === 'light' ? '#f4f1ea' : '#15111d';
+})();
+</script>
 </head>
-<body style="margin:0;background:#0b0c0e">
+<body style="margin:0">
 <div id="root"></div>
 <script type="module" src="/src/main.jsx"></script>
 </body>

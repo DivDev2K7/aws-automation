@@ -32,6 +32,7 @@ async function open(browser, { viewport = { width: 1280, height: 800 }, role = '
   })
   const page = await context.newPage()
   await page.goto(ADMIN)
+  await page.getByTestId('any-login').click()
   await page.getByTestId('login-' + role).click()
   await page.getByTestId('open-cards').click()
   await choose(page, option)
@@ -79,7 +80,7 @@ const checks = {
       for (const [label, text] of Object.entries(fields)) await block.getByLabel(label, { exact: true }).fill(text)
     }
     await page.getByRole('button', { name: /^Move Question and answer 7 up/ }).click()
-    await button(page, 'Preview').click()
+    if (await button(page, 'Preview').isVisible()) await button(page, 'Preview').click()
     const preview = page.getByTestId('blog-preview')
     assert.equal(await preview.locator('h3').innerText(), 'Our <b>first</b> blog')
     assert.equal(await preview.locator('p em').innerText(), 'paragraph')
@@ -163,6 +164,11 @@ const checks = {
     await site.goto(SITE + '/journal')
     await site.locator('.jr-index li').first().waitFor()
     net.down = false
+    await page.getByTestId('rail-home').click()
+    await page.getByTestId('home').waitFor()
+    await page.getByTestId('open-cards').click()
+    await choose(page, 'New blog')
+    assert.equal(await page.getByLabel('Title').inputValue(), 'Offline')
     await page.getByTestId('to-cards').click()
     await choose(page, 'New blog')
     assert.equal(await page.getByLabel('Title').inputValue(), 'Offline')

@@ -44,6 +44,12 @@ async function mockServer(ctx, { logoutMode, role = 'admin' } = {}) {
       person = null
       return json({})
     }
+    const statusRoutes = role === 'admin'
+      ? ['/api/blogs', '/api/quizzes', '/api/questions', '/api/gallery', '/api/events', '/api/traffic']
+      : ['/api/blogs']
+    if (statusRoutes.includes(path)) {
+      return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'Offline' }) })
+    }
     throw new Error('Unexpected request: ' + path)
   })
 }
@@ -53,9 +59,14 @@ async function clickCard(loc) {
   await loc.click({ force: true })
 }
 
+async function clickPractice(page, role = 'admin') {
+  await page.getByTestId('any-login').click()
+  await page.getByTestId(`login-${role}`).click()
+}
+
 async function login(page) {
   await page.goto(ADMIN_URL, { waitUntil: 'domcontentloaded' })
-  await page.getByTestId('login-admin').click()
+  await clickPractice(page, 'admin')
   await page.getByTestId('open-cards').click()
   await page.getByTestId('dashboard').waitFor()
   await page.waitForFunction(
@@ -113,6 +124,7 @@ try {
       })
       // Rest mouse over where card 1 lands (~x: 570, y: 460 at 1440x900) before pop-up finishes
       await pZ.mouse.move(570, 460)
+      await pZ.getByTestId('any-login').click()
       await pZ.getByTestId('login-admin').click()
       // Open the cards without moving the resting mouse
       await pZ.getByTestId('open-cards').press('Enter')
@@ -407,7 +419,7 @@ try {
     await clickCard(cards.nth(3))
     await page.waitForTimeout(200)
     await page.getByTestId('logout').click()
-    await page.getByTestId('login-admin').waitFor()
+    await page.getByTestId('any-login').waitFor()
 
     assert(errors.length === 0, `Page errors on desktop: ${errors.join('; ')}`)
     await ctx.close()
@@ -424,10 +436,10 @@ try {
 
     await login(page)
     await page.getByTestId('logout').click()
-    await page.getByTestId('login-admin').waitFor({ timeout: 4000 })
+    await page.getByTestId('any-login').waitFor({ timeout: 4000 })
 
     await page.reload({ waitUntil: 'domcontentloaded' })
-    await page.getByTestId('login-admin').waitFor({ timeout: 4000 })
+    await page.getByTestId('any-login').waitFor({ timeout: 4000 })
     assert((await page.getByTestId('home').count()) === 0, `Expected login form after failed logout (${mode}) + reload`)
 
     assert(errors.length === 0, `Page errors on failed logout (${mode}): ${errors.join('; ')}`)
@@ -445,10 +457,10 @@ try {
 
     await login(page)
     await page.getByTestId('logout').click()
-    await page.getByTestId('login-admin').waitFor({ timeout: 6000 })
+    await page.getByTestId('any-login').waitFor({ timeout: 6000 })
 
     // Log in again immediately, then wait past the 5s late reply
-    await page.getByTestId('login-admin').click()
+    await clickPractice(page, 'admin')
     await page.getByTestId('home').waitFor()
     await page.waitForTimeout(3500)
     assert((await page.getByTestId('home').count()) === 1, 'Z2: Late sign-out reply logged out new session')
@@ -516,7 +528,7 @@ try {
     await page.getByTestId('to-home').click()
     await page.getByTestId('open-cards').click()
     await page.getByTestId('logout').click()
-    await page.getByTestId('login-admin').click()
+    await clickPractice(page, 'admin')
     await page.getByTestId('home').waitFor()
     assert(errors.length === 0, `Page errors on dashboard: ${errors.join('; ')}`)
     await ctx.close()
@@ -563,16 +575,28 @@ try {
   }
   console.log('PASS 5: Six screen sizes, with and without motion')
 
-  // 6. Editorial sees only the blog card, and no Members button
+  // 6. Editorial sees only the blog card, no Members button, only Dashboard and Blog in the rail, and phone menu closes with Escape
   for (const width of [390, 1280]) {
     const ctx = await browser.newContext({ viewport: { width, height: 844 } })
     await mockServer(ctx, { role: 'editorial' })
     const page = await ctx.newPage()
     await page.goto(ADMIN_URL)
-    await page.getByTestId('login-admin').click()
+    await clickPractice(page, 'admin')
     await page.getByTestId('home').waitFor()
-    assert((await page.locator('.home-list li').count()) === 1, 'Editorial dashboard lists one job')
+    assert((await page.locator('.dash-now-btn').count()) === 1, 'Editorial dashboard lists one job')
     assert((await page.getByTestId('open-members').count()) === 0, 'Editorial has no Members button')
+    if (width >= 1024) {
+      const railLabels = await page.getByRole('navigation', { name: 'Studio' }).getByRole('button').allInnerTexts()
+      assert(railLabels.map((s) => s.trim()).join() === 'Dashboard', 'Editorial rail: ' + railLabels)
+    } else {
+      const menuBtn = page.getByTestId('mobile-menu-btn')
+      await menuBtn.click()
+      const railLabels = await page.getByRole('navigation', { name: 'Studio' }).getByRole('button').allInnerTexts()
+      assert(railLabels.map((s) => s.trim()).join() === 'Dashboard', 'Editorial mobile menu: ' + railLabels)
+      await page.keyboard.press('Escape')
+      assert((await page.getByRole('dialog', { name: 'Studio navigation' }).count()) === 0, 'Mobile menu closes on Escape')
+      assert(await menuBtn.evaluate((el) => el === document.activeElement), 'Focus returns to mobile menu button')
+    }
     await page.getByTestId('open-cards').click()
     await page.waitForFunction(() => document.querySelector('[data-testid="dashboard"]')?.getAttribute('data-stage') === 'ready')
     assert((await page.getByTestId('studio-card').count()) === 1, 'Editorial has one card')

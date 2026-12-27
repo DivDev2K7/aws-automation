@@ -31,6 +31,7 @@ async function open(browser, { viewport = { width: 1280, height: 800 }, option =
   })
   const page = await context.newPage()
   await page.goto(ADMIN)
+  await page.getByTestId('any-login').click()
   await page.getByTestId('login-admin').click()
   await page.getByTestId('open-cards').click()
   const stage = (name) => page.waitForFunction((s) => document.querySelector('[data-testid=dashboard]')?.dataset.stage === s, name)
@@ -252,7 +253,9 @@ const checks = {
     await button(page, 'Edit this tile').click()
     await button(page, 'Add text').click()
     await page.locator('#tile-text').fill('Day one')
-    assert.ok(await page.getByRole('button', { name: 'Add photos' }).isDisabled())
+    await button(page, 'Add photos').click()
+    await page.getByTestId('tab-leave-prompt').getByText('Lose this tile?').waitFor()
+    await page.getByTestId('tab-leave-cancel').click()
     net.down = true
     await twice(page, 'Replace on website', 'Confirm replace')
     await page.getByRole('alert').getByText(/Could not reach the server/).waitFor()
@@ -361,6 +364,33 @@ const checks = {
     await site.keyboard.press('ArrowLeft')
     await site.getByRole('dialog', { name: 'Event photo 132 of 132' }).waitFor()
     await until(async () => (await share(site, GREEN, MIDDLE)) > 0.8, 'photo 132 is not green')
+    await done()
+  },
+
+  async 'unsaved tile guard on tabs/sidebar and drag-and-drop photo upload'(browser) {
+    const { page, done } = await open(browser, { option: 'Photo upload' })
+    const img = await picture(page, 'dragged.png', [RED, GREEN])
+    await page.evaluate(async ([name, b64]) => {
+      const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
+      const file = new File([bin], name, { type: 'image/png' })
+      const dt = new DataTransfer()
+      dt.items.add(file)
+      const zone = document.querySelector('.wall-dropzone')
+      zone.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }))
+      zone.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }))
+    }, [img.name, img.buffer.toString('base64')])
+    await page.getByTestId('wall-chosen').first().waitFor()
+
+    await button(page, 'Start blank').click()
+    await page.getByTestId('tile-canvas').waitFor()
+    await page.getByRole('navigation', { name: 'Gallery' }).getByRole('button', { name: 'Photo wall' }).click()
+    await page.getByTestId('tab-leave-prompt').getByText('Lose this tile?').waitFor()
+    await page.getByTestId('tab-leave-cancel').click()
+    await page.getByTestId('tile-canvas').waitFor()
+    await page.getByTestId('rail-home').click()
+    await page.getByTestId('leave-prompt').getByText('Lose this tile?').waitFor()
+    await page.getByTestId('leave-confirm').click()
+    await page.getByTestId('home').waitFor()
     await done()
   },
 }

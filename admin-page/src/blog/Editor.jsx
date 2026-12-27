@@ -1,5 +1,7 @@
-import React, { useRef, useState } from 'react'
+import React, { useDeferredValue, useRef, useState } from 'react'
+import { CheckIcon } from '../icons'
 import { Button, ConfirmButton, Field } from '../quiz/parts'
+import { useMediaQuery } from '../StudioShell'
 import { BLOCKS, LIMITS, findProblems, isUpload, tidyBlog } from './content'
 import Preview from './Preview'
 import { pictureUrl, uploadPicture } from './picture'
@@ -31,7 +33,7 @@ function Picture({ id, label, value, alt, onPicture, onAlt, error, setProblem })
         <Button disabled={busy} onClick={() => input.current.click()} aria-label={`${value ? 'Change' : 'Choose'} ${label}`}>
           {busy ? 'Uploading…' : value ? 'Change picture' : 'Choose picture'}
         </Button>
-        {value && <Button disabled={busy} onClick={() => onPicture('')} aria-label={`Remove ${label}`}>Remove picture</Button>}
+        {value && <Button look="quiet-danger" disabled={busy} onClick={() => onPicture('')} aria-label={`Remove ${label}`}>Remove picture</Button>}
         <input ref={input} type="file" accept="image/*" hidden onChange={choose} data-testid={`${id}-file`} />
       </div>
       {isUpload(value) && (
@@ -68,10 +70,12 @@ function BlockFields({ block: b, id, set, setProblem }) {
 
 export default function Editor({ draft, topics, busy, problem, setProblem, update, onSave, onRemove, onNew }) {
   const { values, saved } = draft
+  const isWide = useMediaQuery('(min-width: 1200px)')
   const [preview, setPreview] = useState(false)
   const [tried, setTried] = useState(null) // the last button pressed: its missing fields stay marked until filled in
   const formRef = useRef(null)
   const blog = tidyBlog({ ...values, tags: values.tags.split(',') })
+  const deferredBlog = useDeferredValue(blog)
   const errors = tried ? findProblems(blog, topics, tried === 'publish') : {}
   const set = (key) => (e) => update({ [key]: e.target.value })
   const setBody = (change) => update((v) => ({ body: change(v.body) }))
@@ -105,74 +109,140 @@ export default function Editor({ draft, topics, busy, problem, setProblem, updat
       ? pending ? 'On the website, with changes not published' : 'On the website'
       : (saved.original ? 'The original is on the website, this draft is not' : 'Draft, not on the website') + (draft.dirty ? ', with unsaved changes' : '')
   const site = import.meta.env.VITE_MAIN_SITE_URL?.trim().replace(/\/$/, '')
-  return (
-    <div ref={formRef}>
-      <div className="quiz-question-top">
-        <p className="quiz-summary" data-testid="blog-state">{state}</p>
-        <div className="quiz-actions">
-          <Button aria-pressed={preview} onClick={() => setPreview(!preview)}>{preview ? 'Back to writing' : 'Preview'}</Button>
-          {saved?.live && site && <a className="studio-btn studio-btn-secondary" href={`${site}/journal/stories/${saved.slug}`} target="_blank" rel="noreferrer">View on website</a>}
+
+  const formContent = (
+    <fieldset className="editor-form studio-form-pad" disabled={busy}>
+      <div className="editor-section">
+        <h3>Story details</h3>
+        <Field
+          id="blog-title"
+          label="Title"
+          className="studio-input--headline"
+          maxLength={LIMITS.title}
+          value={values.title}
+          onChange={set('title')}
+          error={errors.title}
+        />
+        <Field
+          id="blog-dek"
+          label="Summary"
+          as="textarea"
+          rows={2}
+          maxLength={LIMITS.dek}
+          value={values.dek}
+          onChange={set('dek')}
+          hint="One or two sentences, shown under the title"
+          error={errors.dek}
+        />
+        <div className="quiz-row">
+          <Field id="blog-author" label="Author" maxLength={LIMITS.author} value={values.author} onChange={set('author')} error={errors.author} />
+          <Field id="blog-topic" label="Topic" as="select" value={values.topic} onChange={set('topic')} error={errors.topic}>
+            <option value="">Choose</option>
+            {topics.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          </Field>
+          <Field id="blog-tags" label="Tags" value={values.tags} onChange={set('tags')} hint={`Up to ${LIMITS.tags}, with commas between`} />
         </div>
       </div>
-      {preview ? (
+
+      <section className="editor-section" aria-label="Cover picture">
+        <h3>Cover picture <span>optional</span></h3>
+        <Picture
+          id="blog-cover"
+          label="cover picture"
+          value={values.image}
+          alt={values.imageAlt}
+          error={errors.imageAlt}
+          setProblem={setProblem}
+          onPicture={(image) => update({ image, imageAlt: '' })}
+          onAlt={(imageAlt) => update({ imageAlt })}
+        />
+      </section>
+
+      <div className="blog-blocks-group">
+        <h3>Content</h3>
+        {values.body.map((b, i) => {
+          const name = `${BLOCKS[b.type].name} ${i + 1}`
+          return (
+            <section key={b.key} className="blog-block-item" data-block={b.key} data-testid="blog-block" aria-label={name}>
+              <div className="blog-block-bar">
+                <h4>{BLOCKS[b.type].name}</h4>
+                <div className="quiz-actions">
+                  <Button data-tool className="studio-btn-compact" disabled={i === 0} aria-label={`Move ${name} up`} onClick={() => move(i, -1)}>Up</Button>
+                  <Button data-tool className="studio-btn-compact" disabled={i === values.body.length - 1} aria-label={`Move ${name} down`} onClick={() => move(i, 1)}>Down</Button>
+                  <ConfirmButton data-tool look="quiet-danger" className="studio-btn-compact" confirm="Confirm" aria-label={`Remove ${name}`} skip={!tidyBlog({ body: [b] }).body.length} onConfirm={() => setBody((body) => body.filter((x) => x.key !== b.key))}>Remove</ConfirmButton>
+                </div>
+              </div>
+              <BlockFields block={b} id={`block-${b.key}`} setProblem={setProblem} set={(change) => setBody((body) => body.map((x) => (x.key === b.key ? { ...x, ...change } : x)))} />
+            </section>
+          )
+        })}
+        {errors.body && <p className="quiz-help is-error" data-problem tabIndex={-1}>{errors.body}</p>}
+        <div className="blog-add" role="group" aria-label="Add to the blog">
+          <p>Add</p>
+          {Object.entries(BLOCKS).map(([type, { name }]) => (
+            <Button key={type} className="studio-btn-compact" disabled={values.body.length >= LIMITS.blocks} onClick={() => add(type)}>{name}</Button>
+          ))}
+        </div>
+        <p className="quiz-help">In text you can write *emphasis*, `code` and [words](https://address) for a link.</p>
+      </div>
+    </fieldset>
+  )
+
+  return (
+    <div ref={formRef}>
+      {(!isWide || (saved?.live && site)) && (
+        <div className="studio-page-head" style={{ marginBottom: 16 }}>
+          <span className="quiz-summary" style={{ margin: 0 }}>{isWide ? 'Editing alongside live preview' : 'Switch to Preview to check formatting'}</span>
+          <div className="quiz-actions">
+            {!isWide && (
+              <Button aria-pressed={preview} onClick={() => setPreview(!preview)}>{preview ? 'Back to writing' : 'Preview'}</Button>
+            )}
+            {saved?.live && site && (
+              <a className="studio-btn studio-btn-secondary" href={`${site}/journal/stories/${saved.slug}`} target="_blank" rel="noreferrer">View on website</a>
+            )}
+          </div>
+        </div>
+      )}
+
+      {isWide ? (
+        <div className="editor-split">
+          <div className="editor-pane-write">{formContent}</div>
+          <aside className="editor-pane-preview" aria-label="Preview">
+            <div className="editor-preview-head">
+              <h3>Preview</h3>
+              <span>Live</span>
+            </div>
+            <Preview blog={deferredBlog} topics={topics} />
+          </aside>
+        </div>
+      ) : preview ? (
         <Preview blog={blog} topics={topics} />
       ) : (
-        <fieldset className="blog-form" disabled={busy}>
-          <Field id="blog-title" label="Title" maxLength={LIMITS.title} value={values.title} onChange={set('title')} error={errors.title} />
-          <Field id="blog-dek" label="Summary" as="textarea" rows={2} maxLength={LIMITS.dek} value={values.dek} onChange={set('dek')} hint="One or two sentences, shown under the title" error={errors.dek} />
-          <div className="quiz-row">
-            <Field id="blog-author" label="Author" maxLength={LIMITS.author} value={values.author} onChange={set('author')} error={errors.author} />
-            <Field id="blog-topic" label="Topic" as="select" value={values.topic} onChange={set('topic')} error={errors.topic}>
-              <option value="">Choose</option>
-              {topics.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-            </Field>
-            <Field id="blog-tags" label="Tags" value={values.tags} onChange={set('tags')} hint={`Up to ${LIMITS.tags}, with commas between`} />
-          </div>
-          <section className="blog-block" aria-label="Cover picture">
-            <h3>Cover picture <span>optional</span></h3>
-            <Picture id="blog-cover" label="cover picture" value={values.image} alt={values.imageAlt} error={errors.imageAlt} setProblem={setProblem} onPicture={(image) => update({ image, imageAlt: '' })} onAlt={(imageAlt) => update({ imageAlt })} />
-          </section>
-
-          {values.body.map((b, i) => {
-            const name = `${BLOCKS[b.type].name} ${i + 1}`
-            return (
-              <section key={b.key} className="blog-block" data-block={b.key} data-testid="blog-block" aria-label={name}>
-                <div className="quiz-question-top">
-                  <h3>{BLOCKS[b.type].name}</h3>
-                  <div className="quiz-actions">
-                    <Button data-tool disabled={i === 0} aria-label={`Move ${name} up`} onClick={() => move(i, -1)}>Up</Button>
-                    <Button data-tool disabled={i === values.body.length - 1} aria-label={`Move ${name} down`} onClick={() => move(i, 1)}>Down</Button>
-                    <ConfirmButton data-tool confirm="Confirm" aria-label={`Remove ${name}`} skip={!tidyBlog({ body: [b] }).body.length} onConfirm={() => setBody((body) => body.filter((x) => x.key !== b.key))}>Remove</ConfirmButton>
-                  </div>
-                </div>
-                <BlockFields block={b} id={`block-${b.key}`} setProblem={setProblem} set={(change) => setBody((body) => body.map((x) => (x.key === b.key ? { ...x, ...change } : x)))} />
-              </section>
-            )
-          })}
-          {errors.body && <p className="quiz-help is-error" data-problem tabIndex={-1}>{errors.body}</p>}
-          <div className="blog-add" role="group" aria-label="Add to the blog">
-            <p>Add</p>
-            {Object.entries(BLOCKS).map(([type, { name }]) => (
-              <Button key={type} disabled={values.body.length >= LIMITS.blocks} onClick={() => add(type)}>{name}</Button>
-            ))}
-          </div>
-          <p className="quiz-help">In text you can write *emphasis*, `code` and [words](https://address) for a link.</p>
-        </fieldset>
+        formContent
       )}
+
       {problem && <p className="quiz-problem" role="alert">{problem}</p>}
-      <div className="quiz-publish">
+
+      <div className="studio-action-bar">
+        <div className="studio-action-state">
+          {saved && !pending && <CheckIcon />}
+          <span data-testid="blog-state">{state}</span>
+        </div>
         <div className="quiz-actions">
-          <Button disabled={busy} onClick={() => save('draft')}>{busy ? 'Saving…' : 'Save draft'}</Button>
-          <ConfirmButton look="primary" disabled={busy} confirm="Confirm publish" onConfirm={() => save('publish')}>{saved?.live ? 'Publish changes' : 'Publish'}</ConfirmButton>
-          {saved?.live && saved.version && !saved.original && <ConfirmButton disabled={busy} confirm="Confirm take off" onConfirm={() => onRemove('unpublish')}>Take off website</ConfirmButton>}
+          {saved && !draft.dirty && <Button look="quiet" disabled={busy} onClick={onNew}>New blog</Button>}
           {saved?.version && (
-            <ConfirmButton disabled={busy} confirm={saved.original ? 'Lose all changes?' : 'Confirm delete'} onConfirm={() => onRemove('delete')}>
+            <ConfirmButton look="quiet-danger" disabled={busy} confirm={saved.original ? 'Lose all changes?' : 'Confirm delete'} onConfirm={() => onRemove('delete')}>
               {saved.original ? 'Go back to original' : 'Delete blog'}
             </ConfirmButton>
           )}
-          {saved && !draft.dirty && <Button disabled={busy} onClick={onNew}>New blog</Button>}
+          {saved?.live && saved.version && !saved.original && (
+            <ConfirmButton look="quiet-danger" disabled={busy} confirm="Confirm take off" onConfirm={() => onRemove('unpublish')}>Take off website</ConfirmButton>
+          )}
+          <Button disabled={busy} onClick={() => save('draft')}>{busy ? 'Saving…' : 'Save draft'}</Button>
+          <ConfirmButton look="primary" disabled={busy} confirm="Confirm publish" onConfirm={() => save('publish')}>
+            {saved?.live ? 'Publish changes' : 'Publish'}
+          </ConfirmButton>
         </div>
-        <p>Publishing puts the blog on the main website for everyone.</p>
       </div>
     </div>
   )

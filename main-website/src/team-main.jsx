@@ -2,6 +2,9 @@ import React,{useEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import BoardShowcase from './BoardShowcase'
 import club from './vendor/club-mark.svg?url'
+import {trackPage} from './traffic'
+
+trackPage('team')
 
 function TeamPage(){
  const [still,setStill]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)

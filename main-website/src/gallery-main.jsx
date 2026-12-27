@@ -3,6 +3,9 @@ import {createRoot} from 'react-dom/client'
 import GallerySection from './GallerySection'
 import GalleryReels from './GalleryReels'
 import club from './vendor/club-mark.svg?url'
+import {trackPage} from './traffic'
+
+trackPage('gallery')
 
 // Standalone Gallery page. The same photo section also sits in the home page scroll.
 function GalleryPage(){

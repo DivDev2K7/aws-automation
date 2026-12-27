@@ -55,7 +55,7 @@ async function start(env) {
 export function studioServer(env) {
   const attach = async (server) => {
     const api = await start(env)
-    server.middlewares.use((req, res, next) => (/^\/(api|journal-live|gallery-live|events-live)\//.test(req.url) ? api.middleware(req, res) : next()))
+    server.middlewares.use((req, res, next) => (/^\/(api|journal-live|gallery-live|events-live|traffic-live)\//.test(req.url) ? api.middleware(req, res) : next()))
     server.httpServer?.on('close', () => api.close())
   }
   return { name: 'studio-server', configureServer: attach, configurePreviewServer: attach }

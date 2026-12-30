@@ -218,6 +218,34 @@ const checks = {
     await done()
   },
 
+  async 'menu and dashboard: straight to a job, live numbers, and unfinished work is kept'(browser) {
+    const { page, done } = await open(browser)
+    const menu = (id) => page.getByTestId('menu-' + id)
+    await fill(page, 'Half written')
+    assert.equal(await menu('showcase-event').getAttribute('aria-current'), 'page')
+    await menu('upload-blog').click()
+    await page.getByTestId('blog-row').first().waitFor()
+    await menu('showcase-event').click()
+    assert.equal(await page.locator('#event-title').inputValue(), 'Half written')
+    await twice(page, 'Publish', 'Confirm publish')
+    await says(page, 'Published on the website.')
+    // Chosen photos would be lost, so the menu asks first.
+    await menu('gallery-updation').click()
+    await button(page, 'Add photos').click()
+    await page.getByTestId('wall-file').setInputFiles(PHOTO)
+    await page.getByTestId('wall-chosen').waitFor()
+    await menu('home').click()
+    await menu('home').getByText('Lose photos?').waitFor()
+    await menu('home').click()
+    await page.getByTestId('go-showcase-event').getByText('7 events in the book').waitFor()
+    await page.getByTestId('go-create-quiz').click()
+    await page.getByTestId('quiz-builder').waitFor()
+    await menu('home').click()
+    await page.getByTestId('go-showcase-event').click()
+    assert.equal((await page.getByTestId('event-row').last().locator('h3').innerText()), 'Half written')
+    await done()
+  },
+
   async 'phones and small screens fit'(browser) {
     for (const width of [320, 390, 768]) {
       const { page, done } = await open(browser, { viewport: { width, height: 800 } })

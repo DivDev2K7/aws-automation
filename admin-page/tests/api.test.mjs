@@ -51,6 +51,20 @@ test('visitors and editorial cannot reach questions, quizzes or members', async 
   }
 })
 
+test('the summary counts everything for admins, and only the blog for editorial', async () => {
+  assert.equal((await ask(null, 'GET', '/summary')).status, 401)
+  const admin = await logIn('admin@example.com')
+  const { body: empty } = await ask(admin, 'GET', '/summary')
+  assert.deepEqual(empty.quiz, { questions: 0, drafts: 0, published: 0, sample: null })
+  assert.deepEqual([empty.gallery.photos, empty.gallery.tiles.length, empty.event.count, empty.blog.drafts], [62, 4, 6, 0])
+  assert.ok(empty.blog.live > 0 && empty.blog.latest.title)
+  await ask(admin, 'POST', '/questions', [QUESTION])
+  await ask(admin, 'POST', '/quizzes', QUIZ)
+  const { body: full } = await ask(admin, 'GET', '/summary')
+  assert.deepEqual(full.quiz, { questions: 1, drafts: 1, published: 0, sample: { text: 'What is EC2?', options: ['A server', 'A file'] } })
+  assert.deepEqual(Object.keys((await ask(await logIn('editor@example.com'), 'GET', '/summary')).body), ['blog'])
+})
+
 test('changed, expired and foreign logins are refused', async () => {
   const cookie = await logIn('admin@example.com')
   assert.equal((await ask(cookie, 'GET', '/members')).status, 200)

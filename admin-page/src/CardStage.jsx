@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { cardsFor } from './cards'
+import { Peek, statusOf } from './summary'
 import StageHeader from './StageHeader'
 import { createParticleSystem } from './particles'
 
@@ -12,7 +13,7 @@ function ClubMarkSvg() {
   )
 }
 
-export default function CardStage({ admin, onLogout, onExit, onChoose }) {
+export default function CardStage({ admin, summary, onLogout, onExit, onChoose }) {
   const [CARDS] = useState(() => cardsFor(admin))
   const [stage, setStage] = useState('dealing')
   const [hoverReady, setHoverReady] = useState(false)
@@ -566,8 +567,14 @@ export default function CardStage({ admin, onLogout, onExit, onChoose }) {
                       <span className="card-num">{card.num}</span>
                       <span className="card-dot" aria-hidden="true" />
                     </span>
-                    <span className="card-icon">{card.icon}</span>
-                    <span className="card-label">{card.label}</span>
+                    <span className="card-peek" aria-hidden="true">
+                      <Peek id={card.id} summary={summary} />
+                    </span>
+                    <span className="card-foot">
+                      <span className="card-icon">{card.icon}</span>
+                      <span className="card-label">{card.label}</span>
+                      <span className="card-status">{statusOf(card.id, summary)}</span>
+                    </span>
                   </button>
 
                   <div

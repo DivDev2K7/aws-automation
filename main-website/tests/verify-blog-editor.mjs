@@ -2,6 +2,8 @@
 // Needs the admin page on port 4209 (`npm run demo` in admin-page/) and the built website (`npm run preview -- --port 4208`).
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { readFileSync } from 'node:fs'
+import { docx, image, link, p, run, table } from '../../admin-page/tests/docx.mjs'
 import { createApi } from '../../admin-page/server/api.mjs'
 import { PRACTICE_LOGINS, createPracticeDb } from '../../admin-page/server/practice.mjs'
 
@@ -26,7 +28,7 @@ async function open(browser, { viewport = { width: 1280, height: 800 }, role = '
   })
   const errors = []
   context.on('page', (p) => {
-    p.setDefaultTimeout(12000)
+    p.setDefaultTimeout(Number(process.env.WAIT ?? 12000))
     p.on('pageerror', (e) => errors.push(e.message))
     p.on('console', (m) => m.type() === 'error' && !m.text().startsWith('Failed to load resource') && errors.push(m.text()))
   })
@@ -55,8 +57,25 @@ async function fill(page, title) {
   await page.getByLabel('Title').fill(title)
   await page.getByLabel('Summary').fill('What we learned.')
   await page.getByLabel('Topic').selectOption('cloud')
-  await page.getByLabel('Text', { exact: true }).first().fill('First *paragraph*.\n\nSecond with `code` and [a link](https://example.com).')
+  await text(page).click()
+  await page.keyboard.type('First *paragraph*.')
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('Second with `code` and ')
+  await tool(page, 'Link').click()
+  await page.getByLabel('Link address').fill('example.com')
+  await button(page, 'Add link').click()
 }
+const text = (page) => page.getByRole('textbox', { name: 'Blog text' })
+const tool = (page, name) => page.getByRole('toolbar', { name: 'Formatting' }).getByRole('button', { name, exact: true })
+const blocks = (page) => page.locator('.write-page > *').evaluateAll((all) => all.map((e) => e.querySelector('[data-testid]')?.dataset.testid.replace('write-', '') ?? e.tagName))
+// Goes to a new empty line at the end of the text.
+async function newLine(page) {
+  await page.locator('.write-page > p').last().click()
+  await page.keyboard.press('Control+End')
+}
+const PICTURE = readFileSync(PHOTO)
+const wordFile = async (body, name = 'My talk.docx') => ({ name, mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: await docx(body, { picture: PICTURE }) })
+const upload = async (page, file) => page.getByTestId('blog-word-file').setInputFiles(file)
 
 const checks = {
   async 'write with every block and a photo, preview, publish, and read it on the website'(browser) {
@@ -70,19 +89,47 @@ const checks = {
     await page.getByLabel('Tags').fill('aws, Club, aws')
     await page.getByTestId('blog-cover-file').setInputFiles(fileURLToPath(PHOTO))
     await page.getByLabel('Describe the picture').fill('A speaker with a microphone')
-    for (const [add, fields] of [
-      ['Heading', { Heading: 'Part two' }], ['List', { List: 'one\ntwo\n\nthree' }], ['Quote', { Quote: 'Ship it', 'Who said it (optional)': 'A mentor' }],
-      ['Code', { Language: 'js', Code: 'if (a) {\n  b()\n}' }], ['Note', { Note: 'Mind the bill.' }], ['Question and answer', { Question: 'Why?', Answer: 'Because.' }],
-    ]) {
-      await page.getByRole('group', { name: 'Add to the blog' }).getByRole('button', { name: add, exact: true }).click()
-      const block = page.getByTestId('blog-block').last()
-      for (const [label, text] of Object.entries(fields)) await block.getByLabel(label, { exact: true }).fill(text)
-    }
-    await page.getByRole('button', { name: /^Move Question and answer 7 up/ }).click()
+    await page.keyboard.press('Escape')
+    await text(page).click()
+    await page.keyboard.press('Control+End')
+    await page.keyboard.press('Enter')
+    await tool(page, 'Heading').click()
+    await page.keyboard.type('Part two')
+    await page.keyboard.press('Enter')
+    await tool(page, 'Bullet list').click()
+    await page.keyboard.type('one')
+    await page.keyboard.press('Enter')
+    await page.keyboard.type('two')
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Enter')
+    await tool(page, 'Quote').click()
+    await page.keyboard.type('Ship it')
+    await page.getByLabel('Who said it (optional)').pressSequentially('A mentor')
+    await newLine(page)
+    await tool(page, 'Code block').click()
+    await page.keyboard.type('if (a) {')
+    await page.keyboard.press('Enter')
+    await page.keyboard.type('  b()')
+    await page.keyboard.press('Enter')
+    await page.keyboard.type('}')
+    await page.getByLabel('Language, for example python').fill('js')
+    await newLine(page)
+    await tool(page, 'Question and answer').click()
+    await page.keyboard.type('Because.')
+    await page.getByLabel('Question', { exact: true }).fill('Why?')
+    await newLine(page)
+    await tool(page, 'Note').click()
+    await tool(page, 'Bold').click()
+    await page.keyboard.type('Mind')
+    await tool(page, 'Bold').click()
+    await page.keyboard.type(' the bill.')
+    assert.deepEqual(await blocks(page), ['P', 'P', 'H2', 'UL', 'quote', 'code', 'qa', 'note', 'P'])
     await button(page, 'Preview').click()
     const preview = page.getByTestId('blog-preview')
     assert.equal(await preview.locator('h3').innerText(), 'Our <b>first</b> blog')
     assert.equal(await preview.locator('p em').innerText(), 'paragraph')
+    assert.equal(await preview.locator('aside strong').innerText(), 'Mind')
+    assert.equal(await preview.locator('p a').getAttribute('href'), 'https://example.com')
     assert.equal(await preview.locator('img').evaluate(async (i) => { await i.decode(); return i.naturalWidth > 100 }), true)
     await button(page, 'Save draft').click()
     await says(page, 'Draft saved.')
@@ -98,6 +145,8 @@ const checks = {
     assert.equal((await site.locator('.st-head h1').innerText()).replace(/\s+/g, ' '), 'Our <b>first</b> blog')
     assert.deepEqual(await site.locator('.st-body > *').evaluateAll((all) => all.map((e) => e.className || e.tagName)), ['P', 'P', 'H2', 'UL', 'BLOCKQUOTE', 'st-code', 'st-qa', 'st-note', 'st-tags'])
     assert.equal(await site.locator('.st-body pre').innerText(), 'if (a) {\n  b()\n}')
+    assert.equal(await site.locator('.st-note strong').innerText(), 'Mind')
+    assert.equal(await site.locator('.st-body').innerText().then((t) => t.includes('*')), false)
     const cover = site.locator('img.st-lead')
     assert.equal(await cover.getAttribute('alt'), 'A speaker with a microphone')
     assert.equal(await cover.evaluate(async (i) => { await i.decode(); return i.naturalWidth > 100 }), true)
@@ -134,7 +183,8 @@ const checks = {
     await page.getByLabel('Search by title or author').fill('hands up')
     await page.getByRole('button', { name: /^Edit: Hands up/ }).click()
     await state(page, 'On the website')
-    assert.equal(await page.getByTestId('blog-block').count(), 6)
+    const before = await blocks(page)
+    assert.ok(before.length >= 6 && before.includes('picture'), before.join())
     await page.getByLabel('Title').fill('Hands down')
     await twice(page, 'Publish changes', 'Confirm publish')
     await says(page, 'Published on the website.')
@@ -146,6 +196,7 @@ const checks = {
     await twice(page, 'Go back to original', 'Lose all changes?')
     await says(page, 'Back to the original.')
     assert.equal(await page.getByLabel('Title').inputValue(), 'Hands up, laptops open')
+    assert.deepEqual(await blocks(page), before)
     await site.reload()
     await site.locator('.st-head h1', { hasText: 'Hands up' }).waitFor()
     await done()
@@ -166,8 +217,118 @@ const checks = {
     await page.getByTestId('to-cards').click()
     await choose(page, 'New blog')
     assert.equal(await page.getByLabel('Title').inputValue(), 'Offline')
+    assert.match(await text(page).innerText(), /First paragraph/)
+    net.down = true
+    await upload(page, await wordFile([p([image('A photo')])]))
+    await button(page, 'Add to the end').click()
+    await page.getByRole('alert').getByText(/Could not reach the server/).waitFor()
+    assert.match(await text(page).innerText(), /First paragraph/)
+    net.down = false
     await button(page, 'Save draft').click()
     await says(page, 'Draft saved.')
+    await done()
+  },
+
+  async 'a Word file appears ready to edit, and reaches the website'(browser) {
+    const { page, context, done } = await open(browser)
+    await upload(page, await wordFile([
+      p('My talk', { style: 'Title' }), p('All about buckets', { style: 'Subtitle' }),
+      p([run('Hello '), run('everyone', { bold: true }), run(', read '), link('this')]), p('Why', { style: 'Heading2' }),
+      p('one', { list: 1 }), p('two', { list: 1 }), p([image('A speaker on stage')]), p('Me, talking', { style: 'Caption' }), p([image()]),
+      p([image('Chart', 'rOdd')]), table(['Team', 'Score'], ['Lambda', '42']),
+    ]))
+    const word = page.getByTestId('blog-word')
+    await word.getByText('“My talk.docx” is loaded.').waitFor()
+    assert.match(await word.innerText(), /table was turned into a list[\s\S]*One picture could not be read/)
+    assert.equal(await page.getByLabel('Title').inputValue(), 'My talk')
+    assert.equal(await page.getByLabel('Summary').inputValue(), 'All about buckets')
+    assert.deepEqual((await blocks(page)).slice(0, 6), ['P', 'H2', 'OL', 'picture', 'picture', 'UL'])
+    assert.equal(await page.getByTestId('write-picture').first().locator('img').evaluate(async (i) => { await i.decode(); return i.naturalWidth > 100 }), true)
+    // The loaded words are ordinary text: click and change them.
+    await page.locator('.write-page h2').click()
+    await page.keyboard.press('End')
+    await page.keyboard.type(' buckets?')
+    await page.getByLabel('Topic').selectOption('cloud')
+    await twice(page, 'Publish', 'Confirm publish')
+    await page.getByText('Describe every picture, for people who cannot see it.').waitFor()
+    await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label')?.startsWith('Describe the picture'))
+    await page.keyboard.type('The room')
+    await twice(page, 'Publish', 'Confirm publish')
+    await says(page, 'Published on the website.')
+    const site = await context.newPage()
+    await site.goto(SITE + '/journal/stories/my-talk')
+    await site.locator('.st-head h1', { hasText: 'My talk' }).waitFor()
+    assert.deepEqual(await site.locator('.st-body > *').evaluateAll((all) => all.map((e) => e.className || e.tagName)), ['P', 'H2', 'OL', 'st-figure', 'st-figure', 'UL'])
+    assert.equal(await site.locator('.st-body h2').first().innerText(), 'Why buckets?')
+    assert.equal(await site.locator('.st-body p strong').innerText(), 'everyone')
+    assert.equal(await site.locator('.st-body a').first().getAttribute('href'), 'https://example.com/a%28b%29')
+    assert.match(await site.locator('.st-figure figcaption').first().innerText(), /Me, talking/)
+    await done()
+  },
+
+  async 'a Word file over started writing: replace, add, undo; wrong files are refused'(browser) {
+    const { page, done } = await open(browser)
+    await fill(page, 'Mine')
+    const file = await wordFile([p('Theirs', { style: 'Title' }), p('From Word')])
+    await upload(page, file)
+    await button(page, 'Cancel').click()
+    assert.equal(await page.getByLabel('Title').inputValue(), 'Mine')
+    await upload(page, file)
+    await button(page, 'Add to the end').click()
+    await page.getByText('is loaded').waitFor()
+    assert.equal(await page.getByLabel('Title').inputValue(), 'Mine')
+    assert.match(await text(page).innerText(), /First paragraph[\s\S]*From Word/)
+    await button(page, 'Undo upload').click()
+    assert.doesNotMatch(await text(page).innerText(), /From Word/)
+    await upload(page, file)
+    await button(page, 'Replace it').click()
+    await page.getByText('is loaded').waitFor()
+    assert.equal(await page.getByLabel('Title').inputValue(), 'Theirs')
+    assert.equal((await text(page).innerText()).trim(), 'From Word')
+    await button(page, 'Undo upload').click()
+    assert.equal(await page.getByLabel('Title').inputValue(), 'Mine')
+    assert.match(await text(page).innerText(), /First paragraph/)
+    await upload(page, { name: 'old.doc', mimeType: 'application/msword', buffer: Buffer.from('d0cf11e0a1b11ae1', 'hex') })
+    await button(page, 'Replace it').click()
+    await page.getByRole('alert').getByText(/old or locked Word file/).waitFor()
+    assert.equal(await page.getByLabel('Title').inputValue(), 'Mine')
+    await done()
+  },
+
+  async 'writing: undo, pasting from elsewhere, dropping a Word file, and saving while the cursor stays'(browser) {
+    const { page, db, done } = await open(browser)
+    await page.getByLabel('Title').fill('Pasted')
+    await text(page).click()
+    await text(page).evaluate((el) => {
+      const data = new DataTransfer()
+      data.setData('text/html', '<h1>Big</h1><p>Some <b>bold</b> <a href="javascript:alert(1)">bad</a><img src="https://evil.example/x.png"></p><ul><li>a</li></ul><script>alert(1)</script>')
+      data.setData('text/plain', 'Big')
+      el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
+    })
+    assert.deepEqual((await blocks(page)).slice(0, 3), ['H2', 'P', 'UL'])
+    assert.equal(await page.locator('.write-page img:not(.ProseMirror-separator), .write-page a').count(), 0)
+    await tool(page, 'Undo').click()
+    assert.doesNotMatch(await text(page).innerText(), /Big/)
+    await tool(page, 'Redo').click()
+    await button(page, 'Save draft').click()
+    await says(page, 'Draft saved.')
+    assert.deepEqual((await db.query('select draft from blogs')).rows[0].draft.body, [{ type: 'heading', text: 'Big' }, { type: 'text', text: 'Some **bold** bad' }, { type: 'list', items: ['a'] }])
+    await state(page, 'Draft, not on the website')
+    await tool(page, 'Undo').click()
+    await state(page, 'Draft, not on the website, with unsaved changes')
+    await page.getByTestId('blog-picture-file').setInputFiles(fileURLToPath(PHOTO))
+    await page.getByTestId('write-picture').waitFor()
+    await page.getByRole('button', { name: 'Remove picture' }).click()
+    assert.equal(await page.getByTestId('write-picture').count(), 0)
+    const { buffer, name } = await wordFile([p('Dropped')], 'drop.docx')
+    await page.getByTestId('blog-write').evaluate((el, { bytes, name }) => {
+      const data = new DataTransfer()
+      data.items.add(new File([new Uint8Array(bytes)], name))
+      for (const type of ['dragover', 'drop']) el.dispatchEvent(new DragEvent(type, { dataTransfer: data, bubbles: true, cancelable: true }))
+    }, { bytes: [...buffer], name })
+    await button(page, 'Replace it').click()
+    await page.getByText('“drop.docx” is loaded.').waitFor()
+    assert.equal((await text(page).innerText()).trim(), 'Dropped')
     await done()
   },
 
@@ -189,7 +350,9 @@ const checks = {
     for (const width of [320, 390, 768]) {
       const { page, done } = await open(browser, { viewport: { width, height: 800 }, reducedMotion: 'reduce' })
       await fill(page, 'A'.repeat(100))
-      for (const name of ['Code', 'Picture', 'Question and answer']) await page.getByRole('group', { name: 'Add to the blog' }).getByRole('button', { name, exact: true }).click()
+      await upload(page, await wordFile([p('Long' + 'g'.repeat(90), { style: 'Title' }), p('w'.repeat(300)), p([run('x'.repeat(200), { font: 'Consolas' })]), p([image('Photo')]), p('Q: ' + 'q'.repeat(90)), p('A: yes'), table(['a', 'b'], ['c'.repeat(90), 'd'])]))
+      await button(page, 'Replace it').click()
+      await page.getByTestId('write-picture').waitFor()
       assert.equal(await overflows(page), false, 'editor ' + width)
       await button(page, 'Preview').click()
       assert.equal(await overflows(page), false, 'preview ' + width)

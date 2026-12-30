@@ -2,20 +2,24 @@ import React, { useEffect, useRef, useState } from 'react'
 import { api } from '../api'
 import StageHeader from '../StageHeader'
 import { Button, ConfirmButton, Field } from '../quiz/parts'
-import Editor, { newBlock } from './Editor'
+import Editor from './Editor'
 
 const TABS = [['write', 'Write'], ['all', 'All blogs']]
 const when = (b) => new Date(b.updated ?? b.date).toLocaleDateString('en-IN', { dateStyle: 'medium' })
 const version = (saved) => `/blogs/${saved.slug}?version=${encodeURIComponent(saved.version)}`
 
 // `values` is what is on screen, `saved` is the server's copy, `dirty` means they differ.
+// `opened` changes when a different blog is opened, not when this one is saved: the writing area then starts afresh.
+let opened = 0
 export const newBlog = (author) => ({
-  values: { title: '', dek: '', author, topic: '', tags: '', image: '', imageAlt: '', body: [newBlock('text')] },
+  values: { title: '', dek: '', author, topic: '', tags: '', image: '', imageAlt: '', body: [] },
+  opened: ++opened,
   saved: null,
   dirty: false,
 })
 const fromSaved = (saved) => ({
-  values: { image: '', imageAlt: '', ...saved.content, tags: saved.content.tags.join(', '), body: saved.content.body.map((b) => newBlock(b.type, b)) },
+  values: { image: '', imageAlt: '', ...saved.content, tags: saved.content.tags.join(', ') },
+  opened: ++opened,
   saved,
   dirty: false,
 })
@@ -109,7 +113,7 @@ export default function BlogStudio({ admin, start, draft, setDraft, onBack, onLo
       const now = saved?.version
         ? await api('PATCH', version(saved), { action, content })
         : await api('POST', '/blogs', { action, content, slug: saved?.slug })
-      setDraft(fromSaved(now))
+      setDraft((d) => ({ ...fromSaved(now), opened: d.opened }))
       setRound((r) => r + 1)
       notify(action === 'publish' ? 'Published on the website.' : 'Draft saved.')
     })
@@ -132,10 +136,10 @@ export default function BlogStudio({ admin, start, draft, setDraft, onBack, onLo
 
   return (
     <main className="studio-stage" data-testid="blog-studio">
-      <StageHeader admin={admin} onLogout={onLogout}>
+      <StageHeader admin={admin} onLogout={onLogout} busy={busy}>
         <Button onClick={onBack} disabled={busy} data-testid="to-cards">All cards</Button>
       </StageHeader>
-      <section className="quiz-panel">
+      <section className={'quiz-panel' + (tab === 'write' ? ' is-writing' : '')}>
         <nav className="quiz-tabs" aria-label="Blog">
           {TABS.map(([id, label]) => (
             <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} disabled={busy} onClick={() => { setProblem(''); setTab(id) }}>
@@ -158,7 +162,7 @@ export default function BlogStudio({ admin, start, draft, setDraft, onBack, onLo
           </>
         ) : (
           <Editor
-            key={draft.saved?.slug ?? 'new'}
+            key={draft.opened}
             draft={draft}
             topics={list.topics}
             busy={busy}

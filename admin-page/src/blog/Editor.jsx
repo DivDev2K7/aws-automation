@@ -1,11 +1,11 @@
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import { EditorContent, useEditor, useEditorState } from '@tiptap/react'
 import { Button, ConfirmButton, Field } from '../quiz/parts'
-import { BLOCKS, LIMITS, findProblems, isUpload, tidyBlog } from './content'
+import { LIMITS, findProblems, findTooLong, isUpload, readingMinutes, tidyBlog } from './content'
+import { toBody, toDocument } from './document'
 import Preview from './Preview'
 import { pictureUrl, uploadPicture } from './picture'
-
-let count = 0
-export const newBlock = (type, from) => ({ key: ++count, type, ...structuredClone(BLOCKS[type].blank), ...from })
+import { Toolbar, extensions, whereIs } from './writing'
 
 function Picture({ id, label, value, alt, onPicture, onAlt, error, setProblem }) {
   const input = useRef(null)
@@ -41,62 +41,163 @@ function Picture({ id, label, value, alt, onPicture, onAlt, error, setProblem })
   )
 }
 
-function BlockFields({ block: b, id, set, setProblem }) {
-  const text = (key, label, more) => <Field id={`${id}-${key}`} label={label} value={b[key] ?? ''} onChange={(e) => set({ [key]: e.target.value })} {...more} />
-  switch (b.type) {
-    case 'text': return text('text', 'Text', { as: 'textarea', rows: 5, hint: 'An empty line starts a new paragraph.' })
-    case 'heading': return text('text', 'Heading', { maxLength: LIMITS.short })
-    case 'note': return text('text', 'Note', { as: 'textarea', rows: 2, maxLength: LIMITS.text })
-    case 'quote': return <>{text('text', 'Quote', { as: 'textarea', rows: 2, maxLength: LIMITS.text })}{text('cite', 'Who said it (optional)', { maxLength: LIMITS.short })}</>
-    case 'qa': return <>{text('q', 'Question', { maxLength: LIMITS.short })}{text('a', 'Answer', { as: 'textarea', rows: 3, maxLength: LIMITS.text })}</>
-    case 'code': return <>{text('lang', 'Language', { maxLength: 30 })}{text('code', 'Code', { as: 'textarea', rows: 6, maxLength: LIMITS.text, spellCheck: false })}{text('caption', 'Caption (optional)', { maxLength: LIMITS.short })}</>
-    case 'image': return (
-      <>
-        <Picture id={id} label="picture in the blog" value={b.media} alt={b.alt} onPicture={(media) => set({ media, alt: '' })} onAlt={(alt) => set({ alt })} setProblem={setProblem} />
-        {text('caption', 'Caption (optional)', { maxLength: LIMITS.short })}
-      </>
+const isWord = (file) => /\.docx?$/i.test(file.name)
+const hasFiles = (e) => [...(e.dataTransfer?.types ?? [])].includes('Files')
+
+// Upload a Word file: ask what to do with writing that is already there, load it, then say what came in.
+function WordFile({ word, busy, started, onFile, onAnswer, onRestore, onClose }) {
+  const input = useRef(null)
+  if (word?.step === 'ask')
+    return (
+      <section className="blog-word" aria-label="Word file" data-testid="blog-word">
+        <p><b>You have already started this blog.</b> What should happen to it?</p>
+        <div className="quiz-actions">
+          <Button autoFocus onClick={() => onAnswer('replace')}>Replace it</Button>
+          <Button onClick={() => onAnswer('add')}>Add to the end</Button>
+          <Button onClick={onClose}>Cancel</Button>
+        </div>
+      </section>
     )
-    case 'list': return (
-      <>
-        <Field id={`${id}-items`} label="List" as="textarea" rows={4} value={b.items.join('\n')} onChange={(e) => set({ items: e.target.value.split('\n') })} hint="One item on each line" />
-        <label className="blog-check"><input type="checkbox" checked={Boolean(b.ordered)} onChange={(e) => set({ ordered: e.target.checked })} /> Number the items</label>
-      </>
+  if (word?.step === 'done')
+    return (
+      <section className="blog-word is-done" aria-label="Word file" role="status" data-testid="blog-word">
+        <p><b>“{word.name}” is loaded.</b> This is how it will look. Click anywhere to change it.</p>
+        {word.notes.length > 0 && <ul>{word.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+        <div className="quiz-actions">
+          <Button onClick={onClose}>OK</Button>
+          <Button disabled={busy} onClick={onRestore}>Undo upload</Button>
+        </div>
+      </section>
     )
-    default: return null
-  }
+  return (
+    <section className="blog-word" aria-label="Word file" data-testid="blog-word">
+      <p role="status">{word?.step === 'reading' ? <b>{word.text}</b> : started ? 'Have more of it in Word?' : <><b>Already written it in Word?</b> Upload the file, or drop it here, and its text and pictures appear below.</>}</p>
+      <Button disabled={busy || word?.step === 'reading'} onClick={() => input.current.click()}>Upload Word file</Button>
+      <input ref={input} type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden data-testid="blog-word-file" onChange={(e) => { const [file] = e.target.files; e.target.value = ''; if (file) onFile(file) }} />
+    </section>
+  )
 }
 
-export default function Editor({ draft, topics, busy, problem, setProblem, update, onSave, onRemove, onNew }) {
+export default function Editor({ draft, topics, busy: saving, problem, setProblem, update, onSave, onRemove, onNew }) {
   const { values, saved } = draft
   const [preview, setPreview] = useState(false)
   const [tried, setTried] = useState(null) // the last button pressed: its missing fields stay marked until filled in
+  const [word, setWord] = useState(null) // the Word upload: { step: 'ask' | 'reading' | 'done', ... }
+  const [adding, setAdding] = useState(false) // a picture is on its way into the text
   const formRef = useRef(null)
+  const pictureRef = useRef(null)
+  const alive = useRef(true)
+  const busy = saving || adding || word?.step === 'reading'
   const blog = tidyBlog({ ...values, tags: values.tags.split(',') })
+  const tooLong = findTooLong(values.body)
   const errors = tried ? findProblems(blog, topics, tried === 'publish') : {}
+  if (tried && tooLong) errors.body = tooLong
   const set = (key) => (e) => update({ [key]: e.target.value })
-  const setBody = (change) => update((v) => ({ body: change(v.body) }))
   const focusOn = (selector) => requestAnimationFrame(() => formRef.current?.querySelector(selector)?.focus())
+
+  const handlers = useRef({})
+  const editor = useEditor({
+    extensions,
+    content: toDocument(values.body),
+    shouldRerenderOnTransaction: false,
+    onUpdate: ({ editor: e }) => handlers.current.changed(toBody(e.getJSON())),
+    editorProps: {
+      attributes: { class: 'write-page', role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Blog text' },
+      // Copied text is kept as text; only a picture copied by itself is uploaded.
+      handlePaste: (view, e) => {
+        const html = e.clipboardData?.getData('text/html') ?? ''
+        const files = [...(e.clipboardData?.files ?? [])].filter((f) => f.type.startsWith('image/'))
+        if (!files.length || e.clipboardData.getData('text/plain').trim() || new DOMParser().parseFromString(html, 'text/html').body.textContent.trim()) return false
+        handlers.current.addPictures(files)
+        return true
+      },
+      handleDrop: (view, e, slice, moved) => {
+        const files = [...(e.dataTransfer?.files ?? [])]
+        if (moved || !files.length) return false
+        const at = view.posAtCoords({ left: e.clientX, top: e.clientY })?.pos
+        if (!files.some(isWord)) handlers.current.addPictures(files, at)
+        return !files.some(isWord)
+      },
+    },
+  })
+  const at = useEditorState({ editor, selector: ({ editor: e }) => whereIs(e) })
+  useEffect(() => { editor?.setEditable(!busy, false) }, [editor, busy])
+  useEffect(() => {
+    alive.current = true
+    return () => { alive.current = false }
+  }, [])
+
+  handlers.current = {
+    changed: (body) => update({ body }),
+    async addPictures(files, at) {
+      setProblem('')
+      setAdding(true)
+      try {
+        for (const file of files) {
+          const media = await uploadPicture(file)
+          if (!alive.current) return
+          const node = { type: 'picture', attrs: { media, alt: '', caption: '' } }
+          const { $to } = editor.state.selection
+          const place = Math.min(at ?? ($to.depth ? $to.after(1) : $to.pos), editor.state.doc.content.size)
+          // An empty line is used up instead of being left above the picture.
+          const empty = at === undefined && $to.depth === 1 && $to.parent.type.name === 'paragraph' && !$to.parent.content.size
+          editor.commands.insertContentAt(empty ? { from: $to.before(1), to: $to.after(1) } : place, node)
+        }
+      } catch (error) {
+        if (alive.current) setProblem(error.message)
+      } finally {
+        if (alive.current) setAdding(false)
+      }
+    },
+  }
+
+  const started = Boolean(values.title.trim() || values.dek.trim() || values.image || blog.body.length)
+  const chooseWord = (file) => {
+    if (busy) return
+    setProblem('')
+    setPreview(false)
+    if (started) setWord({ step: 'ask', file })
+    else load(file, 'replace')
+  }
+  async function load(file, how) {
+    setWord({ step: 'reading', text: 'Reading the file…' })
+    const before = values
+    try {
+      const { loadWord } = await import('./word')
+      const { meta, body, notes } = await loadWord(file, { upload: uploadPicture, onProgress: (n, of) => alive.current && setWord({ step: 'reading', text: `Adding picture ${n} of ${of}…` }) })
+      if (!alive.current) return
+      if (!body.length && !meta.title) throw new Error('There is no text in this Word file.')
+      const topic = topics.find((t) => t.name.toLowerCase() === meta.topic.toLowerCase())?.id
+      const found = Object.fromEntries(Object.entries({ ...meta, topic }).filter(([, v]) => v))
+      // Adding to a blog never changes what was already filled in.
+      const next = how === 'replace'
+        ? { title: '', dek: '', tags: '', image: '', imageAlt: '', topic: values.topic, author: values.author, ...found, body }
+        : { body: [...before.body, ...body] }
+      editor.commands.setContent(toDocument(next.body), { emitUpdate: false })
+      update(next)
+      setTried(null)
+      setWord({ step: 'done', name: file.name, notes, before })
+    } catch (error) {
+      if (!alive.current) return
+      setWord(null)
+      setProblem(error.message)
+    }
+  }
+  function restore() {
+    editor.commands.setContent(toDocument(word.before.body), { emitUpdate: false })
+    update(word.before)
+    setWord(null)
+  }
 
   function save(action) {
     setTried(action)
-    if (Object.keys(findProblems(blog, topics, action === 'publish')).length) {
+    if (tooLong || Object.keys(findProblems(blog, topics, action === 'publish')).length) {
       setPreview(false)
       requestAnimationFrame(() => focusOn('[aria-invalid=true], [data-problem]'))
       return
     }
     onSave(action, blog)
   }
-  function add(type) {
-    const block = newBlock(type)
-    setBody((body) => [...body, block])
-    focusOn(`[data-block="${block.key}"] :is(input:not([type=file]), textarea, button.studio-btn-secondary:not([data-tool]))`)
-  }
-  const move = (i, by) =>
-    setBody((body) => {
-      const next = [...body]
-      next.splice(i + by, 0, ...next.splice(i, 1))
-      return next
-    })
 
   const pending = saved?.changed || draft.dirty
   const state = !saved
@@ -106,7 +207,16 @@ export default function Editor({ draft, topics, busy, problem, setProblem, updat
       : (saved.original ? 'The original is on the website, this draft is not' : 'Draft, not on the website') + (draft.dirty ? ', with unsaved changes' : '')
   const site = import.meta.env.VITE_MAIN_SITE_URL?.trim().replace(/\/$/, '')
   return (
-    <div ref={formRef}>
+    <div
+      ref={formRef}
+      onDragOver={(e) => hasFiles(e) && e.preventDefault()}
+      onDrop={(e) => {
+        if (!hasFiles(e)) return
+        e.preventDefault()
+        const file = [...e.dataTransfer.files].find(isWord)
+        if (file) chooseWord(file)
+      }}
+    >
       <div className="quiz-question-top">
         <p className="quiz-summary" data-testid="blog-state">{state}</p>
         <div className="quiz-actions">
@@ -114,51 +224,46 @@ export default function Editor({ draft, topics, busy, problem, setProblem, updat
           {saved?.live && site && <a className="studio-btn studio-btn-secondary" href={`${site}/journal/stories/${saved.slug}`} target="_blank" rel="noreferrer">View on website</a>}
         </div>
       </div>
-      {preview ? (
-        <Preview blog={blog} topics={topics} />
-      ) : (
-        <fieldset className="blog-form" disabled={busy}>
-          <Field id="blog-title" label="Title" maxLength={LIMITS.title} value={values.title} onChange={set('title')} error={errors.title} />
-          <Field id="blog-dek" label="Summary" as="textarea" rows={2} maxLength={LIMITS.dek} value={values.dek} onChange={set('dek')} hint="One or two sentences, shown under the title" error={errors.dek} />
-          <div className="quiz-row">
+      {preview && <Preview blog={blog} topics={topics} />}
+      <div hidden={preview}>
+        <WordFile
+          word={word}
+          busy={busy}
+          started={started}
+          onFile={chooseWord}
+          onAnswer={(how) => load(word.file, how)}
+          onRestore={restore}
+          onClose={() => setWord(null)}
+        />
+        <fieldset className="blog-form blog-desk" disabled={busy}>
+          <div className="blog-main">
+            <div className="blog-title">
+              <Field id="blog-title" label="Title" placeholder="Title" maxLength={LIMITS.title} value={values.title} onChange={set('title')} error={errors.title} />
+            </div>
+            <div className={'write' + (errors.body ? ' is-wrong' : '')} data-testid="blog-write">
+              {editor && <Toolbar editor={editor} at={at} busy={busy || word?.step === 'ask'} onPicture={() => pictureRef.current.click()} />}
+              <EditorContent editor={editor} />
+            </div>
+            <input ref={pictureRef} type="file" accept="image/*" multiple hidden data-testid="blog-picture-file" onChange={(e) => { const files = [...e.target.files]; e.target.value = ''; if (files.length) handlers.current.addPictures(files) }} />
+            <p className={'quiz-help' + (errors.body ? ' is-error' : '')} data-problem={errors.body ? '' : undefined} tabIndex={errors.body ? -1 : undefined}>
+              {errors.body || (adding ? 'Adding the picture…' : `${readingMinutes(blog.body)} min read`)}
+            </p>
+          </div>
+          <aside className="blog-side" aria-label="Blog settings">
+            <Field id="blog-dek" label="Summary" as="textarea" rows={3} maxLength={LIMITS.dek} value={values.dek} onChange={set('dek')} hint="One or two sentences, shown under the title" error={errors.dek} />
             <Field id="blog-author" label="Author" maxLength={LIMITS.author} value={values.author} onChange={set('author')} error={errors.author} />
             <Field id="blog-topic" label="Topic" as="select" value={values.topic} onChange={set('topic')} error={errors.topic}>
               <option value="">Choose</option>
               {topics.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
             </Field>
             <Field id="blog-tags" label="Tags" value={values.tags} onChange={set('tags')} hint={`Up to ${LIMITS.tags}, with commas between`} />
-          </div>
-          <section className="blog-block" aria-label="Cover picture">
-            <h3>Cover picture <span>optional</span></h3>
-            <Picture id="blog-cover" label="cover picture" value={values.image} alt={values.imageAlt} error={errors.imageAlt} setProblem={setProblem} onPicture={(image) => update({ image, imageAlt: '' })} onAlt={(imageAlt) => update({ imageAlt })} />
-          </section>
-
-          {values.body.map((b, i) => {
-            const name = `${BLOCKS[b.type].name} ${i + 1}`
-            return (
-              <section key={b.key} className="blog-block" data-block={b.key} data-testid="blog-block" aria-label={name}>
-                <div className="quiz-question-top">
-                  <h3>{BLOCKS[b.type].name}</h3>
-                  <div className="quiz-actions">
-                    <Button data-tool disabled={i === 0} aria-label={`Move ${name} up`} onClick={() => move(i, -1)}>Up</Button>
-                    <Button data-tool disabled={i === values.body.length - 1} aria-label={`Move ${name} down`} onClick={() => move(i, 1)}>Down</Button>
-                    <ConfirmButton data-tool confirm="Confirm" aria-label={`Remove ${name}`} skip={!tidyBlog({ body: [b] }).body.length} onConfirm={() => setBody((body) => body.filter((x) => x.key !== b.key))}>Remove</ConfirmButton>
-                  </div>
-                </div>
-                <BlockFields block={b} id={`block-${b.key}`} setProblem={setProblem} set={(change) => setBody((body) => body.map((x) => (x.key === b.key ? { ...x, ...change } : x)))} />
-              </section>
-            )
-          })}
-          {errors.body && <p className="quiz-help is-error" data-problem tabIndex={-1}>{errors.body}</p>}
-          <div className="blog-add" role="group" aria-label="Add to the blog">
-            <p>Add</p>
-            {Object.entries(BLOCKS).map(([type, { name }]) => (
-              <Button key={type} disabled={values.body.length >= LIMITS.blocks} onClick={() => add(type)}>{name}</Button>
-            ))}
-          </div>
-          <p className="quiz-help">In text you can write *emphasis*, `code` and [words](https://address) for a link.</p>
+            <section className="blog-block" aria-label="Cover picture">
+              <h3>Cover picture <span>optional</span></h3>
+              <Picture id="blog-cover" label="cover picture" value={values.image} alt={values.imageAlt} error={errors.imageAlt} setProblem={setProblem} onPicture={(image) => update({ image, imageAlt: '' })} onAlt={(imageAlt) => update({ imageAlt })} />
+            </section>
+          </aside>
         </fieldset>
-      )}
+      </div>
       {problem && <p className="quiz-problem" role="alert">{problem}</p>}
       <div className="quiz-publish">
         <div className="quiz-actions">

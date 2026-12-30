@@ -1,11 +1,12 @@
 import { api } from '../api'
 
 const UNREADABLE = 'This picture could not be read. Try a JPG or PNG.'
+const unreadable = () => Object.assign(new Error(UNREADABLE), { unreadable: true })
 export async function openPicture(file) {
   try {
     return await createImageBitmap(file)
   } catch {
-    throw new Error(UNREADABLE)
+    throw unreadable()
   }
 }
 
@@ -36,7 +37,7 @@ export const toText = (blob) =>
     reader.readAsDataURL(blob)
   })
 async function pair(full, small) {
-  if (!full || small?.type !== full.type) throw new Error(UNREADABLE)
+  if (!full || small?.type !== full.type) throw unreadable()
   return { data: await toText(full), small: await toText(small) }
 }
 

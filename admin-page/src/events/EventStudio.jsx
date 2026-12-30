@@ -156,7 +156,7 @@ export default function EventStudio({ admin, start, draft, setDraft, onBack, onL
   const missing = book?.originals.filter((o) => !book.events.some((e) => e.id === o.id)) ?? []
   return (
     <main className="studio-stage" data-testid="event-studio">
-      <StageHeader admin={admin} onLogout={onLogout}>
+      <StageHeader admin={admin} onLogout={onLogout} busy={busy}>
         <Button onClick={onBack} disabled={busy} data-testid="to-cards">All cards</Button>
       </StageHeader>
       <section className="quiz-panel">

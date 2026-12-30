@@ -7,6 +7,7 @@ export const CARDS = [
   {
     id: 'create-quiz',
     label: 'Create a quiz',
+    short: 'Quiz',
     color: '#ff9900',
     num: '01',
     options: [
@@ -26,6 +27,7 @@ export const CARDS = [
   {
     id: 'upload-blog',
     label: 'Upload a blog',
+    short: 'Blog',
     color: '#b497ff',
     editorial: true,
     num: '02',
@@ -46,6 +48,7 @@ export const CARDS = [
   {
     id: 'gallery-updation',
     label: 'Gallery updation',
+    short: 'Gallery',
     color: '#8bcbff',
     num: '03',
     options: [
@@ -63,6 +66,7 @@ export const CARDS = [
   {
     id: 'showcase-event',
     label: 'Showcase an event',
+    short: 'Events',
     color: '#9de5c6',
     num: '04',
     options: [

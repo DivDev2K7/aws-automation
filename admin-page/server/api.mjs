@@ -97,8 +97,37 @@ export function createApi({ members, studio, verifyGoogle, googleClientId, secre
   const gallery = createGallery(studio, Refusal)
   const events = createEvents(studio, Refusal)
 
+  // Numbers and one example of each job, for the dashboard and the cards. Editorial members get the blog only.
+  async function summary({ person }) {
+    const blogPart = async () => {
+      const { blogs: all } = await blogs.routes['GET /blogs'][1]()
+      const latest = all.find((b) => b.live)
+      const image = latest && (await blogs.routes['GET /blogs/*'][1]({ id: latest.slug })).content.image
+      return { live: all.filter((b) => b.live).length, drafts: all.filter((b) => !b.live || b.changed).length, latest: latest ? { title: latest.title, image: image || null } : null }
+    }
+    if (person.role !== 'admin') return { blog: await blogPart() }
+    const [blog, wall, book, counts, sample] = await Promise.all([
+      blogPart(),
+      gallery.routes['GET /gallery'][1](),
+      events.routes['GET /events'][1](),
+      studio.query(`select (select count(*)::int from questions) as questions,
+        (select count(*)::int from quizzes where status = 'draft') as drafts, (select count(*)::int from quizzes where status = 'published') as published`),
+      studio.query('select text, options from questions order by created_at desc, id limit 1'),
+    ])
+    const last = book.events.at(-1)
+    // Changed and added photos first.
+    const tiles = [...wall.tiles.filter((t) => t.kind !== 'original').reverse(), ...wall.tiles.filter((t) => t.kind === 'original')]
+    return {
+      blog,
+      quiz: { ...counts.rows[0], sample: sample.rows[0] ?? null },
+      gallery: { photos: wall.tiles.length, tiles: tiles.slice(0, 4).map((t) => t.id) },
+      event: { count: book.events.length, last: last ? { title: last.title, day: last.day, series: last.series, accent: last.accent } : null },
+    }
+  }
+
   // 'METHOD /path' -> which roles may use it, and what it does (`true`: it answers with a file, not JSON). A trailing /* passes the last part of the address as `id`.
   const routes = {
+    'GET /summary': [['admin', 'editorial'], summary],
     'GET /questions': [ADMINS, async () => (await studio.query(`select ${QUESTION} from questions order by created_at, id`)).rows],
     'POST /questions': [ADMINS, async ({ body }) => {
       if (!Array.isArray(body) || !body.length) throw new Refusal(400, 'There are no questions to add.')

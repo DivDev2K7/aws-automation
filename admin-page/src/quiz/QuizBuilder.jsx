@@ -351,7 +351,7 @@ export default function QuizBuilder({ admin, draft, setDraft, onBack, onLogout }
 
   return (
     <main className="studio-stage" data-testid="quiz-builder">
-      <StageHeader admin={admin} onLogout={onLogout}>
+      <StageHeader admin={admin} onLogout={onLogout} busy={busy}>
         <Button onClick={onBack} disabled={busy} data-testid="to-cards">All cards</Button>
       </StageHeader>
       <section className="quiz-panel">
@@ -363,7 +363,7 @@ export default function QuizBuilder({ admin, draft, setDraft, onBack, onLogout }
           ))}
         </nav>
         {tab === 'quiz' && <p className="studio-eyebrow">{draft.type} quiz</p>}
-        <h2 ref={headingRef} tabIndex={-1}>{title}</h2>
+        <h2 ref={headingRef} tabIndex={-1} className={tab === 'quiz' && reviewing ? 'is-own' : undefined}>{title}</h2>
         {body}
       </section>
       <p className={'quiz-message' + (message ? ' is-shown' : '')} role="status" data-testid="quiz-message">

@@ -1,18 +1,6 @@
 // What a blog is made of, and the rules for it. The editor and the server both use this file.
 export const LIMITS = { title: 200, dek: 400, author: 80, tags: 6, tag: 30, blocks: 200, text: 6000, short: 300 }
 
-// The kinds of block the SBG Journal can show, in the order the editor offers them.
-export const BLOCKS = {
-  text: { name: 'Paragraph', blank: { text: '' } },
-  heading: { name: 'Heading', blank: { text: '' } },
-  image: { name: 'Picture', blank: { media: '', alt: '', caption: '' } },
-  list: { name: 'List', blank: { items: [], ordered: false } },
-  quote: { name: 'Quote', blank: { text: '', cite: '' } },
-  code: { name: 'Code', blank: { lang: '', code: '', caption: '' } },
-  note: { name: 'Note', blank: { text: '' } },
-  qa: { name: 'Question and answer', blank: { q: '', a: '' } },
-}
-
 const line = (value, max) => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max)
 const long = (value, max) => String(value ?? '').replace(/\r\n?/g, '\n').slice(0, max)
 const list = (value) => (Array.isArray(value) ? value : [])
@@ -92,6 +80,19 @@ export function findProblems(blog, topics, publishing) {
 export function readingMinutes(body) {
   const words = body.flatMap((b) => [b.text, b.q, b.a, ...(b.items ?? [])]).filter(Boolean).join(' ').split(/\s+/).filter(Boolean)
   return Math.max(1, Math.round(words.length / 200))
+}
+
+// Tidying cuts what is too long, so the writer is told first. `body` is the untidied text.
+export function findTooLong(body) {
+  const { blocks, text, short } = LIMITS
+  const used = body.filter((b) => tidyBlock(b).length).length
+  if (used > blocks) return `This blog has ${used} parts and the most is ${blocks}. Join some paragraphs, or make two blogs.`
+  const over = (b) => {
+    if (b.type === 'heading') return b.text.length > short
+    return [b.type === 'qa' ? b.a : b.text, b.code, ...(b.items ?? [])].some((t) => t?.length > text) || [b.q, b.cite, b.caption].some((t) => t?.length > short)
+  }
+  const long = body.find(over)
+  return long ? `One part is too long: “${(long.text || long.q || long.code || long.items?.[0] || '').slice(0, 40)}…”. Split it in two.` : ''
 }
 
 export const slugOf = (title) =>

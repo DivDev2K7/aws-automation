@@ -1,17 +1,15 @@
 import React from 'react'
 import { readingMinutes } from './content'
+import { readMarks } from './marks'
 import { pictureUrl } from './picture'
 
-// The same marks as the website: `code`, *emphasis* and [words](https://address). Never HTML.
-const MARKS = /(`[^`]+`|\*[^*]+\*|\[[^\]]{1,300}\]\((?:https?:\/\/|mailto:)[^)\s]{1,2000}\))/i
-const LINK = /^\[([^\]]+)\]\(([^)\s]+)\)$/
 const inline = (text) =>
-  text.split(MARKS).map((part, i) => {
-    if (i % 2 === 0) return part
-    if (part[0] === '`') return <code key={i}>{part.slice(1, -1)}</code>
-    if (part[0] === '*') return <em key={i}>{part.slice(1, -1)}</em>
-    const [, words, address] = LINK.exec(part)
-    return <a key={i} href={address} target="_blank" rel="noopener noreferrer">{words}</a>
+  readMarks(text).map(({ text: words, bold, italic, code, href }, i) => {
+    let shown = code ? <code>{words}</code> : words
+    if (href) shown = <a href={href} target="_blank" rel="noopener noreferrer">{shown}</a>
+    if (italic) shown = <em>{shown}</em>
+    if (bold) shown = <strong>{shown}</strong>
+    return <React.Fragment key={i}>{shown}</React.Fragment>
   })
 
 function Block({ b }) {

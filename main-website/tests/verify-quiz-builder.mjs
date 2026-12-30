@@ -67,7 +67,7 @@ const field = (page, name) => page.getByLabel(name)
 const texts = (page) => page.getByTestId('quiz-question').locator('h3').allInnerTexts()
 const overflows = (page) => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
 
-const tab = (page, name) => page.getByRole('navigation').getByRole('button', { name, exact: true }).click()
+const tab = (page, name) => page.getByRole('navigation', { name: 'Quiz', exact: true }).getByRole('button', { name, exact: true }).click()
 const button = (page, name) => page.getByRole('button', { name, exact: true })
 const says = (page, text) => page.getByTestId('quiz-message').getByText(text, { exact: true }).waitFor()
 const csv = (text, name = 'bank.csv') => ({ name, mimeType: 'text/csv', buffer: Buffer.from(text) })

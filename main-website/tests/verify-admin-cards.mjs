@@ -44,6 +44,7 @@ async function mockServer(ctx, { logoutMode, role = 'admin' } = {}) {
       person = null
       return json({})
     }
+    if (path === '/api/summary') return json({ blog: { live: 27, drafts: 1, latest: { title: 'A blog', image: null } }, quiz: { questions: 44, drafts: 0, published: 0, sample: { text: 'What is EC2?', options: ['A server', 'A file'] } }, gallery: { photos: 62, tiles: [] }, event: { count: 6, last: { title: 'Data Nexus', day: '19th June', series: 'AWS 104', accent: '#ff9900' } } })
     throw new Error('Unexpected request: ' + path)
   })
 }

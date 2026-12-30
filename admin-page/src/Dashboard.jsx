@@ -1,9 +1,10 @@
 import React, { useEffect, useRef } from 'react'
 import { cardsFor } from './cards'
+import { statusOf } from './summary'
 import StageHeader from './StageHeader'
 import { createParticleSystem } from './particles'
 
-export default function Dashboard({ admin, onLogout, onOpen, cameFrom }) {
+export default function Dashboard({ admin, summary, onLogout, onOpen, onGo, cameFrom }) {
   const canvasRef = useRef(null)
   const openRef = useRef(null)
   const membersRef = useRef(null)
@@ -49,13 +50,16 @@ export default function Dashboard({ admin, onLogout, onOpen, cameFrom }) {
       <div className="stage-arena">
         <section className="home-panel">
           <h2>Dashboard</h2>
-          <p className="home-lead">Use the red button to update the main website. You can work on:</p>
+          <p className="home-lead">Pick one to start, or use the red button for the cards.</p>
           <ul className="home-list">
             {cardsFor(admin).map((card) => (
               <li key={card.id} style={{ '--card-accent': card.color }}>
-                {card.icon}
-                <strong>{card.label}</strong>
-                <span>{card.options.map((o) => o.label + (o.tba ? ' (TBA)' : '')).join(' / ')}</span>
+                <button type="button" onClick={() => onGo(card.id)} data-testid={`go-${card.id}`}>
+                  {card.icon}
+                  <strong>{card.label}</strong>
+                  <span>{summary ? statusOf(card.id, summary) : summary === null ? card.options.map((o) => o.label).join(' / ') : ''}</span>
+                  <svg className="home-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 4l6 6-6 6" /></svg>
+                </button>
               </li>
             ))}
           </ul>

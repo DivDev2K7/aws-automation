@@ -1,9 +1,9 @@
 import React,{useContext,useState} from 'react'
 import Media,{MediaLibrary} from './Media'
-// Inline marks allowed in content: `code`, *emphasis* and [links](https://...). Content is never treated as HTML.
+// Inline marks allowed in content: `code`, *emphasis*, **strong** and [links](https://...). Content is never treated as HTML.
 // The lengths are limited so that no text, however odd, can keep the browser searching for a closing bracket.
 const link=/^\[([^\]]{1,300})\]\(((?:https?:\/\/|mailto:)[^)\s]{1,2000})\)$/i
-export const inline=text=>String(text??'').split(/(`[^`]+`|\*[^*]+\*|\[[^\]]{1,300}\]\((?:https?:\/\/|mailto:)[^)\s]{1,2000}\))/i).map((s,i)=>s[0]==='`'&&s.length>2?<code key={i}>{s.slice(1,-1)}</code>:s[0]==='*'&&s.length>2?<em key={i}>{inline(s.slice(1,-1))}</em>:link.test(s)?<a key={i} href={s.match(link)[2]} rel="noopener noreferrer">{s.match(link)[1]}</a>:s)
+export const inline=text=>String(text??'').split(/(`[^`]+`|\*{3}[^*]+\*{3}|\*{2}[^*]+\*{2}|\*[^*]+\*|\[[^\]]{1,300}\]\((?:https?:\/\/|mailto:)[^)\s]{1,2000}\))/i).map((s,i)=>i%2===0?s:s[0]==='`'?<code key={i}>{s.slice(1,-1)}</code>:s.startsWith('**')?<strong key={i}>{inline(s.slice(2,-2))}</strong>:s[0]==='*'?<em key={i}>{inline(s.slice(1,-1))}</em>:link.test(s)?<a key={i} href={s.match(link)[2]} rel="noopener noreferrer">{s.match(link)[1]}</a>:s)
 
 function Code({block}){
  const [copied,setCopied]=useState('')

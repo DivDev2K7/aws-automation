@@ -40,7 +40,7 @@ export function ConfirmButton({ confirm, skip, onConfirm, children, ...props }) 
       return
     }
     setAsking(true)
-    timer.current = setTimeout(() => setAsking(false), 5000)
+    timer.current = setTimeout(() => setAsking(false), 8000)
   }
   return (
     <Button {...props} onClick={click} onBlur={() => setAsking(false)}>

@@ -55,7 +55,7 @@ Layouts: `cover`, `contents`, `letter`, `type`, `columns`, `quote`, `feature`, `
 
 The usual way to make an issue is from a folder of Word files: see `JOURNAL-WRITERS.md`. By hand: add its file, add its summary (including `pageCount`) and media to `index.json`, give each of its stories a `print: {issue, page}` (page counts from 0), and set `current`. Use an even number of pages so the back cover closes the book.
 
-Text is never treated as HTML. Only `` `code` ``, `*emphasis*` and `[words](https://address)` are recognised. A `list` with `ordered: true` is numbered. An issue's optional `on` colour is used for text on its `colour`; without it, `ink` is.
+Text is never treated as HTML. Only `` `code` ``, `*emphasis*`, `**strong**` and `[words](https://address)` are recognised. A `list` with `ordered: true` is numbered. An issue's optional `on` colour is used for text on its `colour`; without it, `ink` is.
 
 ## Safety
 
